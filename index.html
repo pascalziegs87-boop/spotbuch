@@ -510,7 +510,7 @@ h3 .sum{font-weight:500;color:var(--mute);margin-left:6px}h3 .sum.over{color:#c2
 .wr.on input[type=text]{text-decoration:line-through;color:var(--mute)}.wr.ct{flex-wrap:wrap}.wr.ct input[type=text]{flex:1 1 40%}.wr.ct input[type=tel]{flex:1 1 60%}
 a.mini{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
 .tdw{display:block;color:var(--mute);font-size:12px}
-.seg>button{white-space:nowrap;padding:8px 3px;flex:1 1 auto;font-size:13px;letter-spacing:-.2px}.wr.fdue{flex-wrap:wrap}.wr.fdue input[type=text]{flex:1 1 calc(100% - 70px)}.wr.fdue input.due{flex:0 0 150px;margin-left:28px;font-size:14px!important}.seg .cn,.envrow .cn{font-style:normal;font-size:11px;background:var(--line);border-radius:8px;padding:1px 5px;margin-left:2px}.seg .cn.r{background:#d64545;color:#fff}
+.seg>button{white-space:nowrap;padding:8px 3px;flex:1 1 auto;font-size:13px;letter-spacing:-.2px}.wr.fdue{flex-wrap:wrap}.wr.fdue input[type=text]{flex:1 1 calc(100% - 70px)}.wr.fdue input.due{flex:0 0 150px;margin-left:28px;font-size:14px!important}.seg .cn,.envrow .cn{font-style:normal;font-size:11px;background:var(--line);border-radius:8px;padding:1px 5px;margin-left:2px}.seg .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d64545;margin-left:3px;vertical-align:2px}
 .tqa{display:flex;gap:8px;margin:6px 0 4px}.tqa input{flex:1;margin:0}.tqa .btn{flex:0 0 48px;padding:0}
 .tkl{background:var(--panel);border-radius:14px;overflow:hidden}.tkl .swr{border-bottom:1px solid var(--line)}.tkl .swr:last-child,.tkl>.tk:last-child{border-bottom:0}
 .tk{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel)}.tkl>.tk{border-bottom:1px solid var(--line)}
@@ -518,7 +518,7 @@ a.mini{display:inline-flex;align-items:center;justify-content:center;text-decora
 .tkb b{display:block;font-size:15px;font-weight:600}.tkb small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .tk.on .tkb b{text-decoration:line-through;color:var(--mute);font-weight:500}.tk.prio{box-shadow:inset 3px 0 0 #d64545}
 .ovd{color:#d64545;font-weight:600}.soon{color:#d9822b;font-weight:600}.who{border-radius:6px;padding:0 5px;background:var(--soft);font-weight:600}.who.wP{color:#3a7bd5}.who.wD{color:#4a8c5a}
-.tkdt{margin:14px 0 6px;font-weight:600}.h3l{float:right;font-size:13px;font-weight:600}
+.tkdt{margin:14px 0 6px;font-weight:600}.nach{margin-top:14px;display:flex;flex-direction:column;gap:6px}.nach span{color:var(--mute);font-size:14px}.nach .btn{margin-top:4px}.wn .chk b{font-weight:600}.h3l{float:right;font-size:13px;font-weight:600}
 .wr.pl{flex-wrap:wrap}.wr.pl select{flex:1;margin:0;min-width:0}.wr.pl input[type=text]{flex:1 1 100%}.mapb{width:auto!important;padding:0 10px;gap:4px;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
 /* iOS: Datum/Zeit-Felder nicht breiter als die Spalte, kein Auto-Zoom */
 .f input[type=date],.f input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left}
@@ -2064,8 +2064,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.11.0',APPV='v'+VERSION;
+const VERSION='2.12.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.12.0','Nacharbeit nach der Hochzeit: Sichten, Bearbeiten, Galerie, Danke-Mail und Bewertung mit einem Tipp als Aufgaben – mit Deadlines und Zuständigkeit; Hinweis, wenn sie nach der Hochzeit noch fehlt'],
  ['2.11.0','Neuer Bereich „Aufgaben“ in der Orga: To-dos für Zweistil mit Bereich, Deadline, Zuständigkeit (Pascal/Dennis), Wichtig-Markierung und Kalender-Erinnerung; Messe-Aufgaben bekommen Deadlines und erscheinen dort mit'],
  ['2.10.0','Neue Posen-Kategorie „Männer & Bräutigam“ – auch bei Hochzeits-Shootings vorgeschlagen'],
  ['2.9.2','Regenradar schließt zuverlässig und macht beim Sonnenstand-Planer Platz; kein Zoomen mehr durch Doppeltippen'],
@@ -2355,7 +2356,7 @@ function orgItems(){const s=S.shoots.filter(x=>!x.wedDay).map(x=>({k:'s',id:x.id
 function orgRow(it){const d=it.date?new Date(it.date+'T12:00'):null;
   return swr(it.k,it.id,`<button class="li orow" data-og="${it.k==='w'?'wed':it.k==='f'?'fair':'shoot'}" data-id="${it.id}"><span class="dbox ${it.k==='w'?'w':it.k==='f'?'fm':''}">${d?`<b>${d.getDate()}</b><small>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</small>`:'<b>?</b><small>offen</small>'}</span>
    <span class="tx"><b>${it.k==='w'?'💍 ':it.k==='f'?'🎪 ':''}${esc(it.title)}</b><small>${esc(it.sub)}${it.time!=null&&it.time!==''?' · '+hm(it.time):''}</small><small>${d?cd(it.date)+(d.getFullYear()!==new Date().getFullYear()?' · '+d.getFullYear():''):'Noch kein Termin'}${it.open?` · ${it.open} offene Aufgabe${it.open===1?'':'n'}`:''}</small></span>${stChip(it.st,it.list)}</button>`)}
-function orgSeg(cur){return `<div class="seg" role="group" aria-label="Orga-Bereich"><button data-og="segov" aria-pressed="${cur==='ov'}">Übersicht</button><button data-og="segsh" aria-pressed="${cur==='sh'}">Shootings</button><button data-og="segwd" aria-pressed="${cur==='wd'}">Hochzeiten</button><button data-og="segms" aria-pressed="${cur==='ms'}">Messen</button><button data-og="segtk" aria-pressed="${cur==='tk'}">Aufgaben${(()=>{const n=S.tasks.filter(x=>!x.done&&x.due&&x.due<=todayISO()).length;return n?` <i class="cn r">${n}</i>`:''})()}</button></div>`}
+function orgSeg(cur){return `<div class="seg" role="group" aria-label="Orga-Bereich"><button data-og="segov" aria-pressed="${cur==='ov'}">Übersicht</button><button data-og="segsh" aria-pressed="${cur==='sh'}">Shootings</button><button data-og="segwd" aria-pressed="${cur==='wd'}">Hochzeiten</button><button data-og="segms" aria-pressed="${cur==='ms'}">Messen</button><button data-og="segtk" aria-pressed="${cur==='tk'}">Aufgaben${(()=>{const n=S.tasks.filter(x=>!x.done&&x.due&&x.due<=todayISO()).length;return n?`<i class="dot"></i>`:''})()}</button></div>`}
 function renderOrga(){S.view='orga';const t=todayISO(),all=[...orgItems(),...fairItems()],live=all.filter(i=>i.st!=='abgesagt');
   const next=live.filter(i=>i.date&&i.date>=t).sort((a,b)=>a.date.localeCompare(b.date)||(+a.time||0)-(+b.time||0));
   const undated=live.filter(i=>!i.date&&!DONE.has(i.st));
@@ -2395,7 +2396,7 @@ function renderWed(id){const x=wed(id);if(!x)return renderOrga();S.view='wed';S.
   const kv=[];if(x.time!==''&&x.time!=null)kv.push(['Trauung',hm(x.time)+' Uhr']);if(x.pkg||x.hours)kv.push(['Paket',[x.pkg,x.hours?x.hours+' Std.':''].filter(Boolean).join(' · ')]);
   if(x.price)kv.push(['Honorar',`${eur(x.price)}${x.deposit?` · Anzahlung ${eur(x.deposit)} ${x.depPaid?'✓':'offen'}`:''} · Rest ${x.restPaid?'✓ bezahlt':eur((+x.price||0)-(+x.deposit||0))+' offen'}`]);
   if(s0&&x.date){const tt=Sun.times(new Date(x.date+'T12:00'),s0.lat,s0.lng);kv.push(['Licht',`Goldene Stunde ${fmtT(tt.goldA)}–${fmtT(tt.blueA)} · Sonnenuntergang ${fmtT(tt.set)}`])}
-  const empty=!kv.length&&!places.length&&!tl.length&&!linked.length&&!todos.length&&!groups.length&&!contacts.length&&!x.notes;
+  const empty=!kv.length&&!places.length&&!tl.length&&!linked.length&&!todos.length&&!groups.length&&!contacts.length&&!x.notes&&!nachTasks(x).length;
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.couple||'Hochzeit ohne Namen')}</h2><div class="meta"><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(x.status||'anfrage',WSTAT)}</div></div><button class="ib" data-og="back" aria-label="Zurück">${ic('back')}</button></div>
    <div class="qa"><button class="q pri" data-og="wedit">${ic('edit')}<span>Bearbeiten</span></button><button class="q" data-og="wics" ${x.date?'':'disabled'}>${ic('cal')}<span>Kalender</span></button><button class="q" data-og="wshoot">${ic('plus')}<span>Shooting</span></button>${s0?`<button class="q" data-og="wsun">${ic('sun')}<span>Licht</span></button>`:''}</div>
    ${empty?`<div class="empty static">${ic('edit')}<b>Noch nichts eingetragen</b><span>Tippe auf „Bearbeiten“ und trage Datum, Orte, Ablauf, Kontakte und Aufgaben ein. Hier siehst du danach alles übersichtlich.</span></div>`:''}
@@ -2407,6 +2408,7 @@ function renderWed(id){const x=wed(id);if(!x)return renderOrga();S.view='wed';S.
      const q=tlPlace(x,r);return `<div class="tlr"><div class="tlt">${esc(r.t||'–')}</div><div class="tlb"><b>${esc(r.title||'')}</b>${q?`<div class="tlp">${ic('pin')}<span>${esc(placeTxt(q))}</span><button class="mini mapb" data-wmapq="${esc(JSON.stringify({name:q.name||'',addr:q.addr||''}))}">${ic('route')}</button></div>`:''}${r.note?`<p>${telify(r.note)}</p>`:''}</div></div>`}).join('')}</div>`:''}
    ${contacts.length?`<h3>Kontakte</h3><div class="card rl">${contacts.map(c=>`<div class="rp"><div><small>${esc(c.role||'Kontakt')}</small><b>${esc(c.name||c.tel)}</b>${c.name&&c.tel?`<span>${esc(c.tel)}</span>`:''}</div>${c.tel?`<a class="mini mapb" href="tel:${esc(c.tel.replace(/[^\d+]/g,''))}">${ic('phone')} Anrufen</a>`:''}</div>`).join('')}</div>`:''}
    ${todos.length?`<h3>Aufgaben <span class="sum">${todos.filter(r=>r.done).length} von ${todos.length} erledigt</span></h3><div class="card pack">${(x.todos||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-wl="todos.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}${r.due?`<small class="tdw">bis ${new Date(r.due+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</small>`:''}</span></label>`:'').join('')}</div>`:''}
+   ${nachHTML(x)}
    ${groups.length?`<h3>Gruppenfotos <span class="sum">${groups.filter(r=>r.done).length} von ${groups.length}</span></h3><div class="card pack">${(x.groups||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-wl="groups.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}</span></label>`:'').join('')}</div>`:''}
    ${linked.filter(s=>!s.wedDay).length?`<h3>Weitere Shootings</h3>${linked.filter(s=>!s.wedDay).map(s=>orgRow(orgItems().find(i=>i.k==='s'&&i.id===s.id))).join('')}`:''}
    ${x.notes?`<h3>Notizen</h3><div class="card prose">${telify(x.notes)}</div>`:''}`,true);
@@ -2478,7 +2480,7 @@ body.addEventListener('click',async e=>{
       await saveWed(x);wRe();if(wa.dataset.wa==='add'){const ins=body.querySelectorAll(`[data-wl^="${l}.${x[l].length-1}."]`);const f=[...ins].find(i=>i.type==='text')||ins[0];if(f)f.focus()}return}}
   const b=e.target.closest('[data-og]');if(!b)return;const a=b.dataset.og;
   if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
-  if(a==='wed')return renderWed(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
+  if(a==='wed')return renderWed(b.dataset.id);if(a==='wnach')return renderWedNach(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
   if(a==='newshoot')return renderShootEdit(null);
   if(a==='newwed'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
   const x=wed(S.wedId);if(!x)return;
@@ -2594,7 +2596,7 @@ async function saveTask(x){await DB.put('tasks',x);if(!S.tasks.includes(x))S.tas
 const dShort=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 const dueTxt=d=>{if(!d)return '';const n=days(d);return n<0?`überfällig seit ${-n} Tag${n===-1?'':'en'}`:n===0?'heute':n===1?'morgen':n<7?dShort(d):'bis '+dShort(d)};
 /* offene Aufgaben inkl. Messe-Aufgaben */
-function taskRows(){const out=S.tasks.map(x=>({src:'t',id:x.id,t:x.t,due:x.due||'',cat:x.cat||'sonst',who:x.who||'',prio:!!x.prio,done:!!x.done,doneAt:x.doneAt||0,ctx:x.fairId&&fair(x.fairId)?(fair(x.fairId).name||'Messe'):''}));
+function taskRows(){const out=S.tasks.map(x=>({src:'t',id:x.id,t:x.t,due:x.due||'',cat:x.cat||'sonst',who:x.who||'',prio:!!x.prio,done:!!x.done,doneAt:x.doneAt||0,ctx:x.fairId&&fair(x.fairId)?(fair(x.fairId).name||'Messe'):x.wedId&&wed(x.wedId)?'💍 '+(wed(x.wedId).couple||'Hochzeit'):''}));
   for(const f of S.fairs){if(f.status==='abgesagt')continue;(f.todos||[]).forEach((td,i)=>{if(td.t)out.push({src:'f',id:f.id,i,t:td.t,due:td.due||'',cat:'messe',who:td.who||'',prio:false,done:!!td.done,doneAt:0,ctx:f.name||'Messe'})})}
   return out}
 const tkSort=(a,b)=>(b.prio-a.prio)||(a.due||'9999').localeCompare(b.due||'9999')||a.t.localeCompare(b.t);
@@ -2643,10 +2645,10 @@ body.addEventListener('click',async e=>{
     const du=e.target.closest('[data-tkdue]');if(du){x.due=du.dataset.tkdue;await saveTask(x);return tkRe()}}
   const b=e.target.closest('[data-tk]');if(!b)return;const a=b.dataset.tk;
   if(a==='add')return addTask();if(a==='donetog'){S.tkShowDone=!S.tkShowDone;return tkRe()}
-  if(a==='edit'){S.tkBack=S.view==='fair'?S.fairId:null;return renderTaskEdit(b.dataset.id)}if(a==='fair')return renderFairEdit(b.dataset.id);
-  if(a==='newfair'){S.tkBack=S.fairId;const x={id:uid(),t:'',cat:'messe',fairId:S.fairId,due:'',who:'',prio:false,done:false,notes:'',created:Date.now()};await saveTask(x);renderTaskEdit(x.id);const i=body.querySelector('[data-tkk=t]');if(i)i.focus();return}
+  if(a==='edit'){S.tkBack=S.view==='fair'?{f:S.fairId}:S.view==='wed'?{w:S.wedId}:null;return renderTaskEdit(b.dataset.id)}if(a==='fair')return renderFairEdit(b.dataset.id);
+  if(a==='newfair'){S.tkBack={f:S.fairId};const x={id:uid(),t:'',cat:'messe',fairId:S.fairId,due:'',who:'',prio:false,done:false,notes:'',created:Date.now()};await saveTask(x);renderTaskEdit(x.id);const i=body.querySelector('[data-tkk=t]');if(i)i.focus();return}
   const x=task(S.taskId);if(!x)return;
-  if(a==='done'){if(!String(x.t||'').trim()){await DB.del('tasks',x.id);S.tasks=S.tasks.filter(q=>q!==x)}const bk=S.tkBack;S.tkBack=null;return bk&&fair(bk)?renderFair(bk):renderTasks()}
+  if(a==='done'){if(!String(x.t||'').trim()){await DB.del('tasks',x.id);S.tasks=S.tasks.filter(q=>q!==x)}const bk=S.tkBack;S.tkBack=null;return bk&&bk.f&&fair(bk.f)?renderFair(bk.f):bk&&bk.w&&wed(bk.w)?renderWed(bk.w):renderTasks()}
   if(a==='ics')return deliver(new Blob([taskIcs(x)],{type:'text/calendar'}),`Aufgabe ${x.t}.ics`.replace(/[\/\\:&?*"<>|]/g,'-').slice(0,80));
   if(a==='del'&&confirm(`Aufgabe „${x.t||'ohne Titel'}“ löschen?`)){await DB.del('tasks',x.id);S.tasks=S.tasks.filter(q=>q!==x);toast('Aufgabe gelöscht','Rückgängig',async()=>{await saveTask(x);if(S.view==='tasks')renderTasks()},6000);return renderTasks()}});
 /* Abhaken – in Aufgaben, Orga-Übersicht und Messe */
@@ -2655,9 +2657,35 @@ body.addEventListener('change',async e=>{const el=e.target;
   if(el.matches('[data-tkf]')){const f=fair(el.dataset.tkf);if(!f)return;f.todos[+el.dataset.i].done=el.checked;await saveFair(f);const r=el.closest('.tk');if(r)r.classList.toggle('on',el.checked);setTimeout(tkAfter,450);return}
   if(S.view!=='taskEdit')return;const k=el.dataset.tkk;if(!k)return;const x=task(S.taskId);if(!x)return;
   x[k]=el.type==='checkbox'?el.checked:el.value;if(k==='done')x.doneAt=el.checked?Date.now():0;await saveTask(x);if(k==='due'||k==='fairId')tkRe()});
-function tkAfter(){const sc=body.scrollTop;if(S.view==='tasks')renderTasks();else if(S.view==='orga')renderOrga();else if(S.view==='fair')renderFair(S.fairId);else return;body.scrollTop=sc}
+function tkAfter(){const sc=body.scrollTop;if(S.view==='tasks')renderTasks();else if(S.view==='orga')renderOrga();else if(S.view==='fair')renderFair(S.fairId);else if(S.view==='wed')renderWed(S.wedId);else return;body.scrollTop=sc}
 let tkT;body.addEventListener('input',e=>{if(S.view==='taskEdit'&&e.target.matches('[data-tkk]')&&e.target.type!=='checkbox'&&e.target.type!=='date'){clearTimeout(tkT);tkT=setTimeout(async()=>{const x=task(S.taskId);if(!x)return;x[e.target.dataset.tkk]=e.target.value;await saveTask(x)},400)}});
 body.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tkNew'){e.preventDefault();addTask()}});
+
+/* ---------- Nacharbeit nach der Hochzeit ---------- */
+const WNACH=[['sichten','Bilder sichten & aussortieren',7],['edit','Bilder bearbeiten',28],['galerie','Galerie hochladen & ans Paar schicken',35],['danke','Danke-Mail ans Paar',36],['review','Bewertung anfragen',42]];
+const nachTasks=w=>S.tasks.filter(t=>t.wedId===w.id);
+const addDays=(d,n)=>{const x=new Date((d||todayISO())+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+function nachHTML(x){const L=nachTasks(x),t=todayISO();
+  if(L.length){const d=L.filter(q=>q.done).length;return `<h3>Nacharbeit <span class="sum">${d} von ${L.length} erledigt</span></h3><div class="tkl">${L.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).map(q=>tkRow({src:'t',id:q.id,t:q.t,due:q.done?'':(q.due||''),cat:'kunden',who:q.who||'',prio:!!q.prio,done:!!q.done,ctx:''})).join('')}</div>
+    <button class="lnk" data-wn="open" style="margin-top:6px">${ic('plus')} Weitere Nacharbeit</button>`}
+  if(x.status==='abgesagt'||!x.date||(x.date>t&&x.status!=='bearbeitung'))return '';
+  return `<div class="card nach"><b>Nacharbeit planen</b><span>Sichten, bearbeiten, Galerie, Danke-Mail und Bewertung als Aufgaben mit Deadline – und wer sich kümmert.</span><button class="btn acc" data-wn="open">${ic('list')} Nacharbeit einfügen</button></div>`}
+function renderWedNach(id){const x=wed(id);if(!x)return renderOrga();S.view='wedNach';S.wedId=id;const def=ls.get('nachWho',{}),have=new Set(nachTasks(x).map(q=>q.nk));
+  showSheet(`<div class="f stf"><div class="hd"><div style="flex:1"><h2>Nacharbeit</h2><div class="meta"><span>${esc(x.couple||'Hochzeit')}${x.date?' · '+fmtD(x.date):''}</span></div></div><button class="ib" data-wn="back" aria-label="Zurück">${ic('back')}</button></div>
+   <p class="ex">Deadlines sind ab dem Hochzeitstag vorbelegt. Wer sich worum kümmert, merkt sich die App für die nächste Hochzeit.</p>
+   ${WNACH.map(([k,title,n])=>`<section class="grp wn" data-k="${k}"><label class="chk"><input type="checkbox" data-wnon ${have.has(k)?'':'checked'}><b>${esc(title)}</b>${have.has(k)?' <small class="tdw">schon angelegt</small>':''}</label>
+     <label>Deadline<input type="date" data-wndue value="${addDays(x.date,n)}"></label><div class="lab">Wer kümmert sich?<div class="opts" data-wnwho>${TWHO.map(w=>`<button type="button" data-v="${w[0]}" aria-pressed="${(def[k]||'')===w[0]}">${w[1]}</button>`).join('')}</div></div></section>`).join('')}
+   <button class="btn acc big" data-wn="make">Aufgaben anlegen</button></div>`,true)}
+body.addEventListener('click',async e=>{
+  if(S.view==='wedNach'){const o=e.target.closest('[data-wnwho] button');if(o){const on=o.getAttribute('aria-pressed')==='true';o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));if(!on)o.setAttribute('aria-pressed','true');return}}
+  const b=e.target.closest('[data-wn]');if(!b)return;const a=b.dataset.wn,x=wed(S.wedId);if(!x)return;
+  if(a==='open')return renderWedNach(x.id);if(a==='back')return renderWed(x.id);
+  if(a==='make'){const def=ls.get('nachWho',{});let n=0;
+    for(const sec of body.querySelectorAll('.wn')){const k=sec.dataset.k,w=sec.querySelector('[data-wnwho] [aria-pressed=true]'),who=w?w.dataset.v:'';def[k]=who;
+      if(!sec.querySelector('[data-wnon]').checked)continue;const title=WNACH.find(q=>q[0]===k)[1];
+      await saveTask({id:uid(),t:`${title} – ${x.couple||'Hochzeit'}`,cat:'kunden',wedId:x.id,nk:k,due:sec.querySelector('[data-wndue]').value||'',who,prio:false,done:false,notes:'',created:Date.now()+n});n++}
+    ls.set('nachWho',def);if(x.status&&['vertrag','anzahlung','vorbereitung'].includes(x.status)&&x.date&&x.date<=todayISO()){x.status='bearbeitung';await saveWed(x)}
+    toast(n?`${n} Aufgabe${n===1?'':'n'} angelegt`:'Nichts ausgewählt');return renderWed(x.id)}});
 
 
 /* ---------- Hinweise, Badge & Erinnerungen ---------- */
@@ -2672,6 +2700,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
   const due=(list,owner,og,id)=>(list||[]).forEach(td=>{if(td.t&&!td.done&&td.due){const n=dd(td.due);if(n<=2)out.push({hi:n<=0,n,txt:`${n<0?'Überfällig':n===0?'Heute fällig':n===1?'Morgen fällig':'Fällig in 2 Tagen'}: ${td.t} (${owner})`,og,id})}});
   for(const w of S.weds){if(w.status==='abgesagt')continue;due(w.todos,w.couple||'Hochzeit','wed',w.id);
     if(w.date){const n=dd(w.date);if(w.deposit&&!w.depPaid&&n>=0&&n<=30)out.push({hi:n<=14,n,txt:`Anzahlung offen: ${w.couple||'Hochzeit'} (${eur(w.deposit)})`,og:'wed',id:w.id});
+      if(n<0&&n>=-60&&!DONE.has(w.status)&&!S.tasks.some(q=>q.wedId===w.id))out.push({hi:n<=-3,n,txt:`Nacharbeit planen: ${w.couple||'Hochzeit'}`,og:'wnach',id:w.id});
       if(n<-28&&!DONE.has(w.status))out.push({hi:n<-56,n,txt:`Noch nicht geliefert: ${w.couple||'Hochzeit'} – Hochzeit war vor ${-n} Tagen`,og:'wed',id:w.id});
       if(w.price&&!w.restPaid&&n<-14&&w.status==='geliefert')out.push({hi:false,n,txt:`Restzahlung offen: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id})}}
   for(const x of S.tasks)due([x],tcat(x.cat)[1],'task',x.id);
