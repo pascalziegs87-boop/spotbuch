@@ -518,7 +518,7 @@ a.mini{display:inline-flex;align-items:center;justify-content:center;text-decora
 .tkb b{display:block;font-size:15px;font-weight:600}.tkb small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .tk.on .tkb b{text-decoration:line-through;color:var(--mute);font-weight:500}.tk.prio{box-shadow:inset 3px 0 0 #d64545}
 .ovd{color:#d64545;font-weight:600}.soon{color:#d9822b;font-weight:600}.who{border-radius:6px;padding:0 5px;background:var(--soft);font-weight:600}.who.wP{color:#3a7bd5}.who.wD{color:#4a8c5a}
-.tkdt{margin:14px 0 6px;font-weight:600}.nach{margin-top:14px;display:flex;flex-direction:column;gap:6px}.nach span{color:var(--mute);font-size:14px}.nach .btn{margin-top:4px}.wn .chk b{font-weight:600}.wr.vp input.eur{flex:0 0 84px;text-align:right}.opts.vb{flex-wrap:wrap}.opts.vb button{font-size:13px}.vsum .kv b{font-variant-numeric:tabular-nums}.h3l{float:right;font-size:13px;font-weight:600}
+.tkdt{margin:14px 0 6px;font-weight:600}.nach{margin-top:14px;display:flex;flex-direction:column;gap:6px}.nach span{color:var(--mute);font-size:14px}.nach .btn{margin-top:4px}.wn .chk b{font-weight:600}.vtr .vn{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;margin-right:8px;vertical-align:1px}.vlist{display:grid;gap:10px}.vrow{display:grid;gap:0}.vbt{display:flex;justify-content:flex-end;gap:2px}.vbt .mini{width:36px;height:28px;font-size:15px}.vtr textarea.ag{min-height:46px;resize:none;overflow:hidden;line-height:1.4;padding:11px 12px;width:100%;box-sizing:border-box}.vpos{display:grid;gap:6px;background:var(--bg);border-radius:14px;padding:8px}.vpr{display:flex;align-items:center;justify-content:space-between;gap:8px}.eurl{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0}.eurl input{width:120px;text-align:right;font-variant-numeric:tabular-nums}.eurl span{font-weight:600}.vsig{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:8px}.vsig.ok{box-shadow:inset 3px 0 0 #2fa84f}.vsh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.vsh span{color:var(--mute);font-size:13px}.vsig img{max-height:70px;max-width:100%;justify-self:start;background:#fff;border-radius:8px;padding:6px}.vsa{display:flex;gap:14px;align-items:center}.vout{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vbx summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}.vbx .opts{margin-top:6px}.sigpad{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px}.sigbox{background:var(--panel);border-radius:18px;padding:14px;width:min(680px,100%);display:grid;gap:10px}.sigh{display:grid;gap:2px}.sigh span{color:var(--mute);font-size:13px}.sigc{position:relative;height:min(220px,45vh);background:#fff;border-radius:12px;border:1px solid var(--line);overflow:hidden}.sigc canvas{position:absolute;inset:0}.sigl{position:absolute;left:18px;right:18px;bottom:46px;border-bottom:1px dashed #b5b5b5;pointer-events:none}.siga{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}.wr.vp input.eur{flex:0 0 84px;text-align:right}.opts.vb{flex-wrap:wrap}.opts.vb button{font-size:13px}.vsum .kv b{font-variant-numeric:tabular-nums}.h3l{float:right;font-size:13px;font-weight:600}
 .wr.pl{flex-wrap:wrap}.wr.pl select{flex:1;margin:0;min-width:0}.wr.pl input[type=text]{flex:1 1 100%}.mapb{width:auto!important;padding:0 10px;gap:4px;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
 /* iOS: Datum/Zeit-Felder nicht breiter als die Spalte, kein Auto-Zoom */
 .f input[type=date],.f input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left}
@@ -2065,8 +2065,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.13.1',APPV='v'+VERSION;
+const VERSION='2.14.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.14.0','Vertrag: breite, mitwachsende Felder, Reihenfolge per Pfeil, Pascal und Dennis unterschreiben digital (eingebettet), Ausgabe als PDF und Word'],
  ['2.13.1','Regenradar vorerst aus der Karte genommen; auf der Startseite steht dafür „Aufgaben“'],
  ['2.13.0','Hochzeitsvertrag in der App: Positionen mit Preisen, 30/70-Aufteilung automatisch, Papierkram-Angebot einlesen und Vertrag als PDF für Adobe Sign erzeugen'],
  ['2.12.0','Nacharbeit nach der Hochzeit: Sichten, Bearbeiten, Galerie, Danke-Mail und Bewertung mit einem Tipp als Aufgaben – mit Deadlines und Zuständigkeit; Hinweis, wenn sie nach der Hochzeit noch fehlt'],
@@ -2704,42 +2705,82 @@ const vSum=c=>(c.pos||[]).reduce((a,p)=>a+num(p.p),0);
 function vSplit(c){const T=vSum(c),pct=num(c.pct)||30,A=Math.round(T*pct)/100;return {T,pct,A,R:Math.round((T-A)*100)/100}}
 async function vSync(x){const c=x.contract,{T,A}=vSplit(c);if(T){x.price=T;x.deposit=A}if(c.date&&!x.date)x.date=c.date;await saveWed(x)}
 function vtrCard(x){const c=x.contract;if(!c)return x.status==='abgesagt'?'':`<div class="card nach"><b>Vertrag</b><span>Dienstleistungsvertrag ausfüllen – gern direkt aus eurem Papierkram-Angebot – und als PDF für Adobe Sign erzeugen.</span><button class="btn" data-vt="open">${ic('edit')} Vertrag erstellen</button></div>`;
-  const {T}=vSplit(c);return `<h3>Vertrag</h3><div class="card rl"><div class="rp"><div><b>${esc(c.names||'Kunde fehlt')}</b><span>${T?eurV(T):'Noch kein Preis'} · ${(c.svc||[]).filter(Boolean).length} Leistungen${c.pdfAt?' · PDF vom '+new Date(c.pdfAt).toLocaleDateString('de-DE'):''}</span></div><button class="mini mapb" data-vt="open">${ic('edit')} Öffnen</button></div></div>`}
-function renderVtr(id){const x=wed(id);if(!x)return renderOrga();S.view='vtr';S.wedId=id;const c=vtrOf(x),{T,pct,A,R}=vSplit(c);
+  const {T}=vSplit(c);return `<h3>Vertrag</h3><div class="card rl"><div class="rp"><div><b>${esc(c.names||'Kunde fehlt')}</b><span>${T?eurV(T):'Noch kein Preis'} · ${(c.svc||[]).filter(Boolean).length} Leistungen${vtrCardStatus(c)?' · '+vtrCardStatus(c):''}</span></div><button class="mini mapb" data-vt="open">${ic('edit')} Öffnen</button></div></div>`}
+const VWHO={P:'Pascal Ziegs',D:'Dennis Vanselow'};
+const vSigners=c=>{if(!Array.isArray(c.signers))c.signers=c.signer==='Dennis Vanselow'?['D']:c.signer==='Pascal Ziegs'&&c.sig?['P']:['P','D'];return c.signers};
+function vHash(c){const s=JSON.stringify([c.names,c.street,c.city,c.date,c.pkg,(c.svc||[]).map(x=>String(x).trim()).filter(Boolean),(c.pos||[]).map(p=>[String(p.t||'').trim(),num(p.p)]),num(c.pct)||30]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+const vSigOk=(c,k)=>{const g=c.sig&&c.sig[k];return !!(g&&g.img&&g.h===vHash(c))};
+function vtrCardStatus(c){const sg=vSigners(c),ok=sg.filter(k=>vSigOk(c,k)).length;return sg.length?`${ok} von ${sg.length} unterschrieben`:''}
+function renderVtr(id){const x=wed(id);if(!x)return renderOrga();S.view='vtr';S.wedId=id;const c=vtrOf(x),{T,pct,A,R}=vSplit(c),sg=vSigners(c);
   const F=(l,k,type='text',ph='')=>`<label>${l}<input type="${type}" data-vk="${k}" value="${esc(c[k]??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
-  showSheet(`<div class="f stf"><div class="hd"><div style="flex:1"><h2>Vertrag</h2><div class="meta"><span>${esc(x.couple||'Hochzeit')}</span></div></div><button class="ib" data-vt="back" aria-label="Zurück">${ic('back')}</button></div>
+  const mv=(l,i,n)=>`<div class="vbt">${i>0?`<button type="button" class="mini" data-vt="up" data-l="${l}" data-i="${i}" aria-label="Nach oben">↑</button>`:'<span></span>'}${i<n-1?`<button type="button" class="mini" data-vt="dn" data-l="${l}" data-i="${i}" aria-label="Nach unten">↓</button>`:'<span></span>'}<button type="button" class="mini" data-vt="del" data-l="${l}" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`;
+  const svc=c.svc||[],pos=c.pos||[];
+  const sigRow=k=>{const g=c.sig&&c.sig[k],ok=vSigOk(c,k),old=g&&g.img&&!ok;
+    return `<div class="vsig ${ok?'ok':''}"><div class="vsh"><b>${VWHO[k]}</b><span>${ok?`unterschrieben am ${new Date(g.at).toLocaleDateString('de-DE')}`:old?'<em class="ovd">Vertrag danach geändert – bitte neu unterschreiben</em>':'noch nicht unterschrieben'}</span></div>
+      ${ok?`<img src="${g.img}" alt="Unterschrift ${VWHO[k]}">`:''}
+      <div class="vsa"><button type="button" class="btn ${ok?'sm':'acc sm'}" data-vt="sign" data-k="${k}">${ic('edit')} ${ok?'Neu unterschreiben':'Jetzt unterschreiben'}</button>${g&&g.img?`<button type="button" class="lnk dng" data-vt="unsign" data-k="${k}">Entfernen</button>`:''}</div></div>`};
+  showSheet(`<div class="f stf vtr"><div class="hd"><div style="flex:1"><h2>Vertrag</h2><div class="meta"><span>${esc(x.couple||'Hochzeit')}${T?' · '+eurV(T):''}</span></div></div><button class="ib" data-vt="back" aria-label="Zurück">${ic('back')}</button></div>
    <button class="btn" data-vt="imp" style="width:100%">${ic('list')} Angebot aus Papierkram einlesen (PDF)</button><input type="file" id="vtrPdf" accept="application/pdf,.pdf" hidden>
    ${c.offerNo?`<p class="ex">Übernommen aus Angebot ${esc(c.offerNo)} – bitte kurz prüfen.</p>`:''}
-   <section class="grp"><h4>Kunde</h4>${F('Name(n)','names','text','Vorname Nachname & Vorname Nachname')}${F('Straße & Nr.','street')}${F('PLZ & Ort','city')}</section>
-   <section class="grp"><h4>Leistung</h4>${F('Hochzeitsdatum','date','date')}${F('Gebuchte Leistung','pkg','text','ein individuelles 4 Stunden Paket')}
-    <div class="lab">Umfasst folgende Leistungen</div>${(c.svc||[]).map((s,i)=>`<div class="wr"><input type="text" data-vl="svc.${i}" value="${esc(s)}"><button type="button" class="mini" data-vt="dsvc" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`).join('')}
-    <button type="button" class="btn sm" data-vt="asvc" style="margin-top:8px">${ic('plus')} Leistung</button>
-    <div class="lab" style="margin-top:10px">Bausteine antippen zum Hinzufügen</div><div class="opts vb">${VBAUS.filter(b=>!(c.svc||[]).includes(b)).map(b=>`<button type="button" data-vb="${esc(b)}">+ ${esc(b)}</button>`).join('')}</div></section>
-   <section class="grp"><h4>Vergütung</h4>${(c.pos||[]).map((p,i)=>`<div class="wr vp"><input type="text" data-vl="pos.${i}.t" value="${esc(p.t||'')}" placeholder="Position, z. B. 2. Fotograf zur Trauung"><input type="text" inputmode="decimal" class="eur" data-vl="pos.${i}.p" value="${esc(String(p.p??'').replace('.',','))}" placeholder="€"><button type="button" class="mini" data-vt="dpos" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`).join('')}
-    <button type="button" class="btn sm" data-vt="apos" style="margin-top:8px">${ic('plus')} Position</button>
-    <div class="card kvs vsum" style="margin-top:10px"><div class="kv"><span>Gesamt</span><b id="vT">${eurV(T)}</b></div><div class="kv"><span>Anzahlung (${pct} %)</span><b id="vA">${eurV(A)}</b></div><div class="kv"><span>Rest nach Lieferung</span><b id="vR">${eurV(R)}</b></div></div>
+   <section class="grp"><h4><i class="vn">1</i>Kunde</h4>${F('Name(n)','names','text','Vorname Nachname & Vorname Nachname')}${F('Straße & Nr.','street')}${F('PLZ & Ort','city')}</section>
+   <section class="grp"><h4><i class="vn">2</i>Leistung</h4>${F('Hochzeitsdatum','date','date')}
+    <label>Gebuchte Leistung<textarea class="ag" rows="1" data-vk="pkg" placeholder="ein individuelles 4 Stunden Paket">${esc(c.pkg||'')}</textarea></label>
+    <div class="lab">Umfasst folgende Leistungen</div>
+    <div class="vlist">${svc.map((s,i)=>`<div class="vrow"><textarea class="ag" rows="1" data-vl="svc.${i}" placeholder="Leistung beschreiben">${esc(s)}</textarea>${mv('svc',i,svc.length)}</div>`).join('')}</div>
+    <button type="button" class="btn sm" data-vt="asvc">${ic('plus')} Eigene Leistung</button>
+    <details class="vbx"><summary>Bausteine zum Antippen</summary><div class="opts vb">${VBAUS.filter(b=>!svc.includes(b)).map(b=>`<button type="button" data-vb="${esc(b)}">+ ${esc(b)}</button>`).join('')}</div></details></section>
+   <section class="grp"><h4><i class="vn">3</i>Vergütung</h4>
+    <div class="vlist">${pos.map((p,i)=>`<div class="vpos"><textarea class="ag" rows="1" data-vl="pos.${i}.t" placeholder="Position, z. B. 2. Fotograf nur zur Trauung">${esc(p.t||'')}</textarea><div class="vpr"><label class="eurl"><input type="text" inputmode="decimal" data-vl="pos.${i}.p" value="${esc(String(p.p??'').replace('.',','))}" placeholder="0"><span>€</span></label>${mv('pos',i,pos.length)}</div></div>`).join('')}</div>
+    <button type="button" class="btn sm" data-vt="apos">${ic('plus')} Position</button>
+    <div class="card kvs vsum"><div class="kv"><span>Gesamt</span><b id="vT">${eurV(T)}</b></div><div class="kv"><span>Anzahlung (${pct} %)</span><b id="vA">${eurV(A)}</b></div><div class="kv"><span>Rest nach Lieferung</span><b id="vR">${eurV(R)}</b></div></div>
     ${F('Anzahlung in %','pct','number')}</section>
-   <section class="grp"><h4>Unterschrift</h4><div class="two">${F('Ort','place')}${F('Datum','signDate','date')}</div>
-    <div class="lab">Für Zweistil unterschreibt</div><div class="opts" data-vsg>${VSIGN.map(n=>`<button type="button" data-v="${n}" aria-pressed="${c.signer===n}">${n}</button>`).join('')}</div></section>
-   <button class="btn acc big" data-vt="pdf">${ic('list')} PDF erstellen</button>
-   <p class="ex">Das PDF öffnest du über „Teilen“ in Adobe Acrobat und schickst es dort zur Unterschrift. Preis und Anzahlung werden in die Hochzeit übernommen.</p></div>`,true)}
+   <section class="grp"><h4><i class="vn">4</i>Unterschrift Zweistil</h4>
+    <div class="two">${F('Ort','place')}${F('Datum','signDate','date')}</div>
+    <div class="lab">Wer unterschreibt?</div><div class="opts" data-vsg>${[['P','Pascal'],['D','Dennis'],['PD','Beide']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${sg.join('')===v}">${l}</button>`).join('')}</div>
+    ${sg.map(sigRow).join('')}
+    <p class="ex">Jeder unterschreibt auf seinem eigenen Handy – die Unterschrift kommt per Sync zum anderen. Ändert sich danach etwas am Vertrag, muss neu unterschrieben werden.</p></section>
+   <section class="grp"><h4><i class="vn">5</i>Ausgeben</h4>
+    <div class="vout"><button class="btn acc" data-vt="pdf">${ic('list')} PDF</button><button class="btn" data-vt="docx">${ic('list')} Word (.docx)</button></div>
+    <p class="ex">${sg.every(k=>vSigOk(c,k))?'Eure Unterschriften sind eingebettet. Das Paar unterschreibt dann über Adobe Sign.':'Ohne eure Unterschrift bleibt das Feld leer – ihr könnt dann auch in Adobe Sign unterschreiben.'} Preis und Anzahlung landen automatisch im Honorar der Hochzeit.</p></section></div>`,true);
+  agAll()}
+const agFit=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
+function agAll(){body.querySelectorAll('textarea.ag').forEach(agFit)}
 const vRe=()=>{const sc=body.scrollTop;renderVtr(S.wedId);body.scrollTop=sc};
 function vLive(){const x=wed(S.wedId);if(!x)return;const {T,pct,A,R}=vSplit(x.contract),s=(i,v)=>{const e=$('#'+i);if(e)e.textContent=v};s('vT',eurV(T));s('vA',eurV(A));s('vR',eurV(R));const l=body.querySelector('.vsum .kv:nth-child(2) span');if(l)l.textContent=`Anzahlung (${pct} %)`}
 const vSet=el=>{const x=wed(S.wedId);if(!x||!x.contract)return null;const c=x.contract;
-  if(el.dataset.vk)c[el.dataset.vk]=el.value;else{const [l,i,f]=el.dataset.vl.split('.');if(!c[l]||!c[l][+i]&&c[l][+i]!=='')return x;if(f)c[l][+i][f]=el.value;else c[l][+i]=el.value}return x};
-body.addEventListener('change',async e=>{if(S.view!=='vtr')return;const el=e.target.closest('[data-vk],[data-vl]');if(!el)return;const x=vSet(el);if(!x)return;vLive();await vSync(x)});
+  if(el.dataset.vk)c[el.dataset.vk]=el.value;else{const [l,i,f]=el.dataset.vl.split('.');if(!c[l]||c[l][+i]==null)return x;if(f)c[l][+i][f]=el.value;else c[l][+i]=el.value}return x};
 body.addEventListener('change',e=>{if(e.target.id==='vtrPdf'&&e.target.files[0]){const x=wed(S.wedId);if(x)vImport(x,e.target.files[0])}});
-let vT;body.addEventListener('input',e=>{if(S.view!=='vtr')return;const el=e.target.closest('[data-vk],[data-vl]');if(!el)return;const x=vSet(el);if(!x)return;vLive();clearTimeout(vT);vT=setTimeout(()=>vSync(x),400)});
+body.addEventListener('change',async e=>{if(S.view!=='vtr')return;const el=e.target.closest('[data-vk],[data-vl]');if(!el)return;const x=vSet(el);if(!x)return;vLive();await vSync(x);if(el.type==='date'||el.dataset.vk==='pct')vRe()});
+let vT;body.addEventListener('input',e=>{if(S.view!=='vtr')return;if(e.target.matches('textarea.ag'))agFit(e.target);const el=e.target.closest('[data-vk],[data-vl]');if(!el)return;const x=vSet(el);if(!x)return;vLive();clearTimeout(vT);vT=setTimeout(()=>vSync(x),400)});
 body.addEventListener('click',async e=>{const x=wed(S.wedId);
-  const sg=S.view==='vtr'&&e.target.closest('[data-vsg] button');if(sg&&x){x.contract.signer=sg.dataset.v;await saveWed(x);return vRe()}
-  const vb=S.view==='vtr'&&e.target.closest('[data-vb]');if(vb&&x){const c=x.contract;const i=c.svc.findIndex(s=>/^Begleitung bis/.test(s));c.svc.splice(i<0?c.svc.length:i,0,vb.dataset.vb);await saveWed(x);return vRe()}
+  const sg=S.view==='vtr'&&e.target.closest('[data-vsg] button');if(sg&&x){x.contract.signers=sg.dataset.v.split('');await saveWed(x);return vRe()}
+  const vb=S.view==='vtr'&&e.target.closest('[data-vb]');if(vb&&x){const c=x.contract;const i=c.svc.findIndex(s=>/^Begleitung bis/.test(s));c.svc.splice(i<0?c.svc.length:i,0,vb.dataset.vb);await saveWed(x);toast('Leistung hinzugefügt');return vRe()}
   const b=e.target.closest('[data-vt]');if(!b||!x)return;const a=b.dataset.vt,c=vtrOf(x);
   if(a==='open'){await saveWed(x);return renderVtr(x.id)}if(a==='back')return renderWed(x.id);
-  if(a==='asvc'||a==='apos'){if(a==='asvc')c.svc.push('');else c.pos.push({t:'',p:''});await saveWed(x);vRe();const f=body.querySelectorAll(a==='asvc'?'[data-vl^="svc."]':'[data-vl$=".t"]');const l=f[f.length-1];if(l)l.focus();return}
-  if(a==='dsvc'||a==='dpos'){(a==='dsvc'?c.svc:c.pos).splice(+b.dataset.i,1);await vSync(x);return vRe()}
+  if(a==='asvc'||a==='apos'){if(a==='asvc')c.svc.push('');else c.pos.push({t:'',p:''});await saveWed(x);vRe();const f=body.querySelectorAll(a==='asvc'?'[data-vl^="svc."]':'[data-vl$=".t"]');const l=f[f.length-1];if(l){l.focus();l.scrollIntoView({block:'center'})}return}
+  if(a==='del'||a==='up'||a==='dn'){const L=c[b.dataset.l],i=+b.dataset.i;if(a==='del'){const [gone]=L.splice(i,1);await vSync(x);vRe();if(gone&&(gone.t||String(gone).trim()))toast('Entfernt','Rückgängig',async()=>{L.splice(i,0,gone);await vSync(x);vRe()},5000);return}
+    const j=a==='up'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];await saveWed(x);return vRe()}
   if(a==='imp'){const i=$('#vtrPdf');i.value='';return i.click()}
-  if(a==='pdf'){if(!vSum(c))return toast('Bitte mindestens eine Position mit Preis eintragen');if(!String(c.names||'').trim())return toast('Bitte den Kunden eintragen');
-    busy(true);try{const blob=await vtrPdf(c);c.pdfAt=Date.now();await vSync(x);await deliver(blob,`Vertrag ${c.names}.pdf`.replace(/[\/\\:?*"<>|]/g,'-').replace(/\s+/g,' '))}catch(err){console.error(err);toast('PDF konnte nicht erstellt werden: '+err.message)}finally{busy(false)}}});
+  if(a==='sign')return vSignPad(x,b.dataset.k);
+  if(a==='unsign'){if(c.sig)delete c.sig[b.dataset.k];await saveWed(x);return vRe()}
+  if(a==='pdf'||a==='docx'){if(!vSum(c))return toast('Bitte mindestens eine Position mit Preis eintragen');if(!String(c.names||'').trim())return toast('Bitte den Kunden eintragen');
+    busy(true);try{const blob=a==='pdf'?await vtrPdf(c):await vtrDocx(c);c.pdfAt=Date.now();await vSync(x);await deliver(blob,`Vertrag ${c.names}.${a}`.replace(/[\/\\:?*"<>|]/g,'-').replace(/\s+/g,' '))}catch(err){console.error(err);toast('Datei konnte nicht erstellt werden: '+err.message)}finally{busy(false)}}});
+
+/* Unterschrift zeichnen */
+function vSignPad(x,k){const ov=document.createElement('div');ov.className='sigpad';ov.innerHTML=`<div class="sigbox"><div class="sigh"><b>Unterschrift ${VWHO[k]}</b><span>Mit dem Finger auf der Linie unterschreiben</span></div><div class="sigc"><canvas></canvas><div class="sigl"></div></div><div class="siga"><button class="btn" data-s="clr">Löschen</button><button class="btn" data-s="x">Abbrechen</button><button class="btn acc" data-s="ok">Übernehmen</button></div></div>`;
+  document.body.appendChild(ov);const cv=ov.querySelector('canvas'),wrap=ov.querySelector('.sigc'),dpr=Math.max(2,devicePixelRatio||1);const W=wrap.clientWidth,H=wrap.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';g.lineJoin='round';g.strokeStyle='#1a2a6c';let drawing=false,last=null,any=false,lw=2.4;
+  const P=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,t:e.timeStamp}};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;last=P(e);g.beginPath();g.arc(last.x,last.y,1.2,0,7);g.fillStyle=g.strokeStyle;g.fill();any=true});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=P(e),d=Math.hypot(p.x-last.x,p.y-last.y),v=d/Math.max(1,p.t-last.t);lw=lw*.7+Math.max(1.2,Math.min(3.4,3.4-v*1.4))*.3;g.lineWidth=lw;g.beginPath();g.moveTo(last.x,last.y);g.lineTo(p.x,p.y);g.stroke();last=p});
+  const end=()=>{drawing=false};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.style.touchAction='none';
+  ov.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;
+    if(s==='clr'){g.clearRect(0,0,W,H);any=false;return}if(s==='x')return ov.remove();
+    if(!any)return toast('Bitte erst unterschreiben');const img=sigTrim(cv);const c=x.contract;c.sig=c.sig||{};c.sig[k]={img,at:Date.now(),h:vHash(c)};await saveWed(x);ov.remove();toast('Unterschrift gespeichert');vRe()})}
+function sigTrim(cv){const g=cv.getContext('2d'),{width:w,height:h}=cv,d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const pad=12;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w,x1+pad);y1=Math.min(h,y1+pad);const sc=Math.min(1,600/(x1-x0));
+  const o=document.createElement('canvas');o.width=Math.max(1,Math.round((x1-x0)*sc));o.height=Math.max(1,Math.round((y1-y0)*sc));o.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o.toDataURL('image/png')}
 
 /* Papierkram-Angebot einlesen */
 async function vImport(x,file){busy(true);try{const P=await import('./vendor/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',location.href).href;
@@ -2785,26 +2826,81 @@ function vtrDoc(c){const {T,pct,A,R}=vSplit(c),pos=(c.pos||[]).filter(p=>p.t||nu
   H('6. Gerichtsstand und anwendbares Recht');P('Für alle Streitigkeiten aus oder im Zusammenhang mit diesem Vertrag gilt ausnahmslos das deutsche Recht. Gerichtsstand ist stets Ort des Beklagten.');
   H('7. Sonstiges');P('Änderungen oder Ergänzungen dieses Vertrags bedürfen der Schriftform.');P('Dieser Vertrag tritt am Datum der Unterzeichnung in Kraft und wird von beiden Parteien unterzeichnet.');
   out.push({k:'sign'});return out}
+
+/* Ausgabe: gemeinsame Bausteine */
+const vTitle=c=>[['Zwischen',10],['Dennis Vanselow & Pascal Ziegs GbR – Zweistil Fotografie',4],['Hohfuhrstraße 16, 58509 Lüdenscheid',4],['(im Folgenden „Fotograf“ genannt)',10],['und',10],[c.names,4],[[c.street,c.city].filter(Boolean).join(', '),4],['(im Folgenden „Kunde“ genannt)',30]].filter(r=>r[0]);
+const vCustNames=c=>{const n=String(c.names||'').split(/\s*(?:&|\bund\b)\s*/).map(s=>s.trim()).filter(Boolean);return n.length>1?n.slice(0,2):[c.names||'']};
+const vSigsFor=c=>vSigners(c).map(k=>({name:VWHO[k],img:vSigOk(c,k)?c.sig[k].img:null,at:vSigOk(c,k)?c.sig[k].at:0}));
+const durl2bytes=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const pngSize=a=>({w:(a[16]<<24|a[17]<<16|a[18]<<8|a[19])>>>0,h:(a[20]<<24|a[21]<<16|a[22]<<8|a[23])>>>0});
+
 async function vtrPdf(c){const {PDFDocument,StandardFonts,rgb}=await loadPdfLib();const d=await PDFDocument.create();d.setTitle('Dienstleistungsvertrag '+c.names);d.setAuthor('Zweistil Fotografie');d.setCreator('Zweistil-App');
   const F=await d.embedFont(StandardFonts.Helvetica),FB=await d.embedFont(StandardFonts.HelveticaBold);let logo=null;try{logo=await d.embedPng(await (await fetch('logo.png')).arrayBuffer())}catch(e){}
   const clean=(s,f=F)=>[...String(s||'')].map(ch=>{try{f.widthOfTextAtSize(ch,10);return ch}catch(e){return ({'‚':"'",'‘':"'",'’':"'",'…':'...',' ':' ',' ':' '})[ch]||''}}).join('');
-  const W=595.28,Hh=841.89,ML=72,MR=72,TW=W-ML-MR,TOP=Hh-128,BOT=60,ink=rgb(.13,.13,.13);let pg,y;
+  const W=595.28,Hh=841.89,ML=72,MR=72,TW=W-ML-MR,TOP=Hh-128,BOT=60,ink=rgb(.13,.13,.13),grey=rgb(.55,.55,.55);let pg,y;
   const np=()=>{pg=d.addPage([W,Hh]);if(logo){const w=58,h=w*logo.height/logo.width;pg.drawImage(logo,{x:ML-6,y:Hh-36-h,width:w,height:h})}y=TOP};
   const wrap=(t,f,sz,w)=>{const out=[];for(const para of clean(t,f).split('\n')){let line='';for(const word of para.split(' ')){const tt=line?line+' '+word:word;if(f.widthOfTextAtSize(tt,sz)>w&&line){out.push(line);line=word}else line=tt}out.push(line)}return out};
   const txt=(t,{f=F,sz=10.5,x=ML,w=TW,lh=15.5,center=false,after=6,ind=0}={})=>{const ls=wrap(t,f,sz,w-ind);for(const [i,l] of ls.entries()){if(y-lh<BOT)np();y-=lh;const lx=center?(W-f.widthOfTextAtSize(l,sz))/2:x+(i?ind:0);pg.drawText(l,{x:lx,y,size:sz,font:f,color:ink})}y-=after};
-  np();const names=String(c.names||'').split(/\s*(?:&|\bund\b)\s*/).map(s=>s.trim()).filter(Boolean);
+  const col=async(x,w,name,img,sub)=>{if(img){const im=await d.embedPng(durl2bytes(img)),sc=Math.min(w/im.width,44/im.height);pg.drawImage(im,{x:x+4,y:y+4,width:im.width*sc,height:im.height*sc})}
+    pg.drawLine({start:{x,y},end:{x:x+w,y},thickness:.6,color:grey});pg.drawText(clean(name),{x,y:y-14,size:9.5,font:F,color:ink});if(sub)pg.drawText(clean(sub),{x,y:y-26,size:8,font:F,color:grey})};
+  np();
   for(const b of vtrDoc(c)){
-    if(b.k==='title'){y=Hh-150;txt('Dienstleistungsvertrag',{f:FB,sz:15,center:true,after:2});txt('-für die fotografische Begleitung eurer Hochzeit-',{center:true,after:22});
-      for(const [t,a] of [['Zwischen',10],['Dennis Vanselow & Pascal Ziegs GbR – Zweistil Fotografie',4],['Hohfuhrstraße 16, 58509 Lüdenscheid',4],['(im Folgenden „Fotograf“ genannt)',10],['und',10],[c.names,4],[[c.street,c.city].filter(Boolean).join(', '),4],['(im Folgenden „Kunde“ genannt)',30]])if(t)txt(t,{center:true,after:a})}
+    if(b.k==='title'){y=Hh-150;txt('Dienstleistungsvertrag',{f:FB,sz:15,center:true,after:2});txt('-für die fotografische Begleitung eurer Hochzeit-',{center:true,after:22});for(const [t,a] of vTitle(c))txt(t,{center:true,after:a})}
     else if(b.k==='h'){if(y-60<BOT)np();y-=8;txt(b.t,{f:FB,sz:11,after:4})}
     else if(b.k==='b')txt('- '+b.t,{after:5,ind:8})
     else if(b.k==='p')txt(b.t,{after:7})
-    else if(b.k==='sign'){if(y-160<BOT)np();y-=14;txt(`${c.place||'Lüdenscheid'}, der ${deDate(c.signDate)||'__________'}`,{after:16});
-      const yl=y;txt('Fotograf:',{after:0});y=yl;txt('Kunde:',{x:300,after:0});y-=62;
-      const ln=(x1,x2,label)=>{pg.drawLine({start:{x:x1,y},end:{x:x2,y},thickness:.6,color:rgb(.55,.55,.55)});pg.drawText(clean(label),{x:x1,y:y-14,size:9.5,font:F,color:ink})};
-      ln(ML,ML+170,c.signer||'Pascal Ziegs');const cn=names.length>1?names:[c.names||''];cn.slice(0,2).forEach((n,i)=>ln(cn.length>1?300+i*128:300,cn.length>1?300+i*128+112:520,n))}}
-  const n=d.getPageCount();d.getPages().forEach((p,i)=>{const s=`Seite ${i+1} von ${n}`;p.drawText(s,{x:W-MR-F.widthOfTextAtSize(s,8),y:32,size:8,font:F,color:rgb(.55,.55,.55)})});
+    else if(b.k==='sign'){if(y-250<BOT)np();y-=14;txt(`${c.place||'Lüdenscheid'}, der ${deDate(c.signDate)||'__________'}`,{after:18});
+      const cw=(TW-30)/2;txt('Fotograf:',{after:0});y-=58;const sg=vSigsFor(c);
+      for(const [i,s] of sg.entries())await col(ML+i*(cw+30),cw,s.name,s.img,s.at?'digital unterschrieben am '+new Date(s.at).toLocaleDateString('de-DE'):'');
+      y-=48;txt('Kunde:',{after:0});y-=58;vCustNames(c).forEach((n,i)=>col(ML+i*(cw+30),cw,n,null,''))}}
+  const n=d.getPageCount();d.getPages().forEach((p,i)=>{const s=`Seite ${i+1} von ${n}`;p.drawText(s,{x:W-MR-F.widthOfTextAtSize(s,8),y:32,size:8,font:F,color:grey})});
   return new Blob([await d.save()],{type:'application/pdf'})}
+
+/* Word (.docx) – ohne Bibliothek: OOXML + ZIP selbst gebaut */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=a=>{let c=0xFFFFFFFF;for(let i=0;i<a.length;i++)c=CRC[(c^a[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,data);
+    const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(10,0,true);cd.setUint16(12,0,true);cd.setUint16(14,0x21,true);cd.setUint32(16,crc,true);cd.setUint32(20,data.length,true);cd.setUint32(24,data.length,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,off,true);
+    cen.push(new Uint8Array(cd.buffer),nm);off+=30+nm.length+data.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+async function vtrDocx(c){const X=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const media=[],rels=[];let pid=1;
+  const addImg=(bytes,name,wPt,relsArr)=>{const {w,h}=pngSize(bytes),id='rId'+(10+media.length);media.push({name:'word/media/'+name,data:bytes});relsArr.push(`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${name}"/>`);
+    const cx=Math.round(wPt*12700),cy=Math.round(wPt*h/w*12700),n=pid++;
+    return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Bild ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
+  const R=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}${o.col?`<w:color w:val="${o.col}"/>`:''}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const Pp=(inner,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}<w:spacing w:before="${o.before||0}" w:after="${o.after??120}" w:line="${o.line||300}" w:lineRule="auto"/>${o.ind?`<w:ind w:left="${o.ind}" w:hanging="${o.ind}"/>`:''}${o.center?'<w:jc w:val="center"/>':''}${o.border?'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="8C8C8C"/></w:pBdr>':''}</w:pPr>${inner}</w:p>`;
+  const body=[];
+  for(const b of vtrDoc(c)){
+    if(b.k==='title'){body.push(Pp(R('Dienstleistungsvertrag',{b:1,sz:30}),{center:1,before:400,after:40}),Pp(R('-für die fotografische Begleitung eurer Hochzeit-'),{center:1,after:440}));for(const [t,a] of vTitle(c))body.push(Pp(R(t),{center:1,after:a*20}))}
+    else if(b.k==='h')body.push(Pp(R(b.t,{b:1,sz:22}),{before:240,after:80,keep:1}));
+    else if(b.k==='b')body.push(Pp(R('- '+b.t),{ind:170,after:100}));
+    else if(b.k==='p')body.push(Pp(R(b.t),{after:140}));
+    else if(b.k==='sign'){body.push(Pp(R(`${c.place||'Lüdenscheid'}, der ${deDate(c.signDate)||'__________'}`),{before:280,after:300,keep:1}));
+      const cell=(name,img,sub)=>`<w:tc><w:tcPr><w:tcW w:w="4400" w:type="dxa"/></w:tcPr>${Pp(img?addImg(durl2bytes(img),'sig'+media.length+'.png',140,rels):'',{after:0,border:1,keep:1,line:img?240:900})}${Pp(R(name,{sz:19}),{after:0,keep:1})}${Pp(sub?R(sub,{sz:16,col:'8C8C8C'}):'',{after:0,keep:1})}</w:tc>`;
+      const row=cells=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells.join('')}${cells.length<2?'<w:tc><w:tcPr><w:tcW w:w="4400" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:keepNext/></w:pPr></w:p></w:tc>':''}</w:tr>`;
+      const lab=(t,a)=>`<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="9070" w:type="dxa"/><w:gridSpan w:val="2"/></w:tcPr>${Pp(t?R(t):'',{before:a,after:120,keep:1})}</w:tc></w:tr>`;
+      body.push(`<w:tbl><w:tblPr><w:tblW w:w="9070" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="270" w:type="dxa"/></w:tblCellMar><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4535"/><w:gridCol w:w="4535"/></w:tblGrid>${lab('Fotograf:',0)}${row(vSigsFor(c).map(s=>cell(s.name,s.img,s.at?'digital unterschrieben am '+new Date(s.at).toLocaleDateString('de-DE'):'')))}${lab('Kunde:',300)}${row(vCustNames(c).map(n=>cell(n,null,'')))}</w:tbl>`,Pp('',{after:0}))}}
+  const hrels=[];let logoRun='';try{const lb=new Uint8Array(await (await fetch('logo.png')).arrayBuffer());logoRun=addImg(lb,'logo.png',58,hrels)}catch(e){}
+  const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const fr='<w:rPr><w:color w:val="8C8C8C"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr>',fld=f=>`<w:r>${fr}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${fr}<w:instrText xml:space="preserve"> ${f} </w:instrText></w:r><w:r>${fr}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${fr}<w:t>1</w:t></w:r><w:r>${fr}<w:fldChar w:fldCharType="end"/></w:r>`;
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body.join('')}<w:sectPr><w:headerReference w:type="default" r:id="rIdH"/><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="2268" w:right="1418" w:bottom="1134" w:left="1418" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const hdr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:ind w:left="-120"/></w:pPr>${logoRun}</w:p></w:hdr>`;
+  const ftr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}><w:p><w:pPr><w:jc w:val="right"/><w:rPr><w:sz w:val="16"/></w:rPr></w:pPr><w:r><w:rPr><w:color w:val="8C8C8C"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">Seite </w:t></w:r>${fld('PAGE')}<w:r><w:rPr><w:color w:val="8C8C8C"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve"> von </w:t></w:r>${fld('NUMPAGES')}</w:p></w:ftr>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:color w:val="222222"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Standard"><w:name w:val="Normal"/></w:style></w:styles>`;
+  const rel=(a)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${a.join('')}</Relationships>`;
+  const files=[
+   {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`},
+   {name:'_rels/.rels',data:rel(['<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>','<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'])},
+   {name:'docProps/core.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${X('Dienstleistungsvertrag '+c.names)}</dc:title><dc:creator>Zweistil Fotografie</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`},
+   {name:'word/document.xml',data:doc},{name:'word/styles.xml',data:styles},{name:'word/header1.xml',data:hdr},{name:'word/footer1.xml',data:ftr},
+   {name:'word/_rels/document.xml.rels',data:rel(['<Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>','<Relationship Id="rIdH" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>','<Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>',...rels])},
+   {name:'word/_rels/header1.xml.rels',data:rel(hrels)},...media];
+  return zipStore(files)}
 
 
 /* ---------- Hinweise, Badge & Erinnerungen ---------- */
