@@ -510,6 +510,15 @@ h3 .sum{font-weight:500;color:var(--mute);margin-left:6px}h3 .sum.over{color:#c2
 .wr.on input[type=text]{text-decoration:line-through;color:var(--mute)}.wr.ct{flex-wrap:wrap}.wr.ct input[type=text]{flex:1 1 40%}.wr.ct input[type=tel]{flex:1 1 60%}
 a.mini{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
 .tdw{display:block;color:var(--mute);font-size:12px}
+.seg>button{white-space:nowrap;padding:8px 3px;flex:1 1 auto;font-size:13px;letter-spacing:-.2px}.wr.fdue{flex-wrap:wrap}.wr.fdue input[type=text]{flex:1 1 calc(100% - 70px)}.wr.fdue input.due{flex:0 0 150px;margin-left:28px;font-size:14px!important}.seg .cn,.envrow .cn{font-style:normal;font-size:11px;background:var(--line);border-radius:8px;padding:1px 5px;margin-left:2px}.seg .cn.r{background:#d64545;color:#fff}
+.tqa{display:flex;gap:8px;margin:6px 0 4px}.tqa input{flex:1;margin:0}.tqa .btn{flex:0 0 48px;padding:0}
+.tkl{background:var(--panel);border-radius:14px;overflow:hidden}.tkl .swr{border-bottom:1px solid var(--line)}.tkl .swr:last-child,.tkl>.tk:last-child{border-bottom:0}
+.tk{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel)}.tkl>.tk{border-bottom:1px solid var(--line)}
+.tk input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--pin)}.tkb{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--ink)}
+.tkb b{display:block;font-size:15px;font-weight:600}.tkb small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.tk.on .tkb b{text-decoration:line-through;color:var(--mute);font-weight:500}.tk.prio{box-shadow:inset 3px 0 0 #d64545}
+.ovd{color:#d64545;font-weight:600}.soon{color:#d9822b;font-weight:600}.who{border-radius:6px;padding:0 5px;background:var(--soft);font-weight:600}.who.wP{color:#3a7bd5}.who.wD{color:#4a8c5a}
+.tkdt{margin:14px 0 6px;font-weight:600}.h3l{float:right;font-size:13px;font-weight:600}
 .wr.pl{flex-wrap:wrap}.wr.pl select{flex:1;margin:0;min-width:0}.wr.pl input[type=text]{flex:1 1 100%}.mapb{width:auto!important;padding:0 10px;gap:4px;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
 /* iOS: Datum/Zeit-Felder nicht breiter als die Spalte, kein Auto-Zoom */
 .f input[type=date],.f input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left}
@@ -702,8 +711,8 @@ const Sun=(()=>{
 /* ---------- IndexedDB ---------- */
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const DB={db:null,
-  open(){return new Promise((res,rej)=>{const r=indexedDB.open('spotbuch',6);
-    r.onupgradeneeded=()=>{const d=r.result,h=n=>d.objectStoreNames.contains(n);if(!h('shots'))d.createObjectStore('shots',{keyPath:'id'});if(!h('weddings'))d.createObjectStore('weddings',{keyPath:'id'});if(!h('fairs'))d.createObjectStore('fairs',{keyPath:'id'});if(!h('kv'))d.createObjectStore('kv',{keyPath:'k'});if(!h('spots'))d.createObjectStore('spots',{keyPath:'id'});if(!h('photos'))d.createObjectStore('photos',{keyPath:'id'}).createIndex('spot','spotId');if(!h('poses'))d.createObjectStore('poses',{keyPath:'id'});if(!h('shoots'))d.createObjectStore('shoots',{keyPath:'id'});if(!h('setups'))d.createObjectStore('setups',{keyPath:'id'})};
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('spotbuch',7);
+    r.onupgradeneeded=()=>{const d=r.result,h=n=>d.objectStoreNames.contains(n);if(!h('shots'))d.createObjectStore('shots',{keyPath:'id'});if(!h('weddings'))d.createObjectStore('weddings',{keyPath:'id'});if(!h('fairs'))d.createObjectStore('fairs',{keyPath:'id'});if(!h('tasks'))d.createObjectStore('tasks',{keyPath:'id'});if(!h('kv'))d.createObjectStore('kv',{keyPath:'k'});if(!h('spots'))d.createObjectStore('spots',{keyPath:'id'});if(!h('photos'))d.createObjectStore('photos',{keyPath:'id'}).createIndex('spot','spotId');if(!h('poses'))d.createObjectStore('poses',{keyPath:'id'});if(!h('shoots'))d.createObjectStore('shoots',{keyPath:'id'});if(!h('setups'))d.createObjectStore('setups',{keyPath:'id'})};
     r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
   st(n,m='readonly'){return this.db.transaction(n,m).objectStore(n)},
   all(n){return rq(this.st(n).getAll())},put(n,v,keep){if(!keep&&(n!=='kv'||v.k==='gear')){v.updated=Date.now();bumpChanges();tombSet(n+'/'+(n==='kv'?v.k:v.id),0);scheduleSync()}if(typeof updateAlerts==='function')updateAlerts();return rq(this.st(n,'readwrite').put(v))},del(n,id,keep){if(!keep){tombSet(n+'/'+id,Date.now());bumpChanges();scheduleSync()}return rq(this.st(n,'readwrite').delete(id))}
@@ -1147,7 +1156,7 @@ async function backup(){busy(true);try{const photos=[];for(const list of S.photo
   const poses=[];for(const r of await DB.all('poses')){const {blob,thumb,orig,...m}=r;poses.push({...m,data:blob?await blobToData(blob):null,thumbData:thumb?await blobToData(thumb):null})}
   const setups=[];for(const x of S.setups){const ph=[];for(const p of x.photos||[]){const {blob,thumb,...m}=p;ph.push({...m,data:await blobToData(blob),thumbData:await blobToData(thumb||blob)})}setups.push({...x,photos:ph})}
   const shots=[];for(const x of S.shots){const {blob,thumb,...m}=x;shots.push({...m,data:await blobToData(blob),thumbData:await blobToData(thumb||blob)})}
-  const json=JSON.stringify({app:'spotbuch',version:5,exported:new Date().toISOString(),spots:S.spots,photos,poses,shoots:await Promise.all(S.shoots.map(async x=>x.refs&&x.refs.length?{...x,refs:await Promise.all(x.refs.map(async r=>({id:r.id,created:r.created,data:await blobToData(r.blob),thumbData:await blobToData(r.thumb||r.blob)})))}:x)),setups,shots,gear:S.gear,weddings:S.weds,fairs:S.fairs});
+  const json=JSON.stringify({app:'spotbuch',version:5,exported:new Date().toISOString(),spots:S.spots,photos,poses,shoots:await Promise.all(S.shoots.map(async x=>x.refs&&x.refs.length?{...x,refs:await Promise.all(x.refs.map(async r=>({id:r.id,created:r.created,data:await blobToData(r.blob),thumbData:await blobToData(r.thumb||r.blob)})))}:x)),setups,shots,gear:S.gear,weddings:S.weds,fairs:S.fairs,tasks:S.tasks});
   await deliver(new Blob([json],{type:'application/json'}),`zweistil-backup-${stamp()}.json`);ls.set('lastBackup',Date.now());ls.set('chg',0)}finally{busy(false)}}
 async function restore(file){busy(true);let ns=0,np=0;try{const d=JSON.parse(await file.text());if(d.app!=='spotbuch')throw new Error('Kein Backup dieser App');
   for(const s of d.spots||[]){migrate(s);const ex=spot(s.id);if(!ex||(s.updated||0)>(ex.updated||0)){await DB.put('spots',s);if(ex)Object.assign(ex,s);else S.spots.push(s);ns++}}
@@ -1162,6 +1171,7 @@ async function restore(file){busy(true);let ns=0,np=0;try{const d=JSON.parse(awa
     const rec={...x,photos:ph};await DB.put('setups',rec);if(ex)Object.assign(ex,rec);else S.setups.push(rec);nsh++}
   for(const x of d.shots||[]){const ex=shot(x.id);if(ex&&(x.updated||0)<=(ex.updated||0))continue;const {data,thumbData,...m}=x;const rec={...m,blob:await (await fetch(data)).blob(),thumb:await (await fetch(thumbData||data)).blob()};await DB.put('shots',rec);if(ex)Object.assign(ex,rec);else S.shots.push(rec);nsh++}
   for(const x of d.fairs||[]){const ex=fair(x.id);if(ex&&(x.updated||0)<=(ex.updated||0))continue;await DB.put('fairs',x,true);if(ex)Object.assign(ex,x);else S.fairs.push(x);nsh++}
+  for(const x of d.tasks||[]){const ex=task(x.id);if(ex&&(x.updated||0)<=(ex.updated||0))continue;await DB.put('tasks',x,true);if(ex)Object.assign(ex,x);else S.tasks.push(x);nsh++}
   for(const x of d.weddings||[]){const ex=wed(x.id);if(ex&&(x.updated||0)<=(ex.updated||0))continue;await DB.put('weddings',x,true);if(ex)Object.assign(ex,x);else S.weds.push(x);nsh++}
   if(d.gear){S.gear=d.gear;await DB.put('kv',{k:'gear',v:S.gear})}
   renderMarkers();if(S.view==='welcome'||S.view==='settings'){sheet.hidden=true;S.view=null}toast(`${ns} Spots, ${np} Fotos${nsh?`, ${nsh} Shootings`:''} übernommen`)}catch(e){toast('Backup konnte nicht gelesen werden: '+e.message)}finally{busy(false)}}
@@ -2054,8 +2064,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.10.0',APPV='v'+VERSION;
+const VERSION='2.11.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.11.0','Neuer Bereich „Aufgaben“ in der Orga: To-dos für Zweistil mit Bereich, Deadline, Zuständigkeit (Pascal/Dennis), Wichtig-Markierung und Kalender-Erinnerung; Messe-Aufgaben bekommen Deadlines und erscheinen dort mit'],
  ['2.10.0','Neue Posen-Kategorie „Männer & Bräutigam“ – auch bei Hochzeits-Shootings vorgeschlagen'],
  ['2.9.2','Regenradar schließt zuverlässig und macht beim Sonnenstand-Planer Platz; kein Zoomen mehr durch Doppeltippen'],
  ['2.9.1','Hinweis, wenn der verschlüsselte NAS-Ordner gesperrt ist'],
@@ -2266,7 +2277,7 @@ function backupReminder(){const last=ls.get('lastBackup',0),chg=ls.get('chg',0),
   toast(last?`Letzte Sicherung vor ${days} Tag${days===1?'':'en'} – jetzt sichern?`:'Noch keine Sicherung – jetzt sichern?','Sichern',()=>backup(),10000)}
 
 /* ---------- Sync mit dem NAS ---------- */
-const SYNC_STORES=['spots','photos','poses','shoots','setups','shots','weddings','fairs','kv'];
+const SYNC_STORES=['spots','photos','poses','shoots','setups','shots','weddings','fairs','tasks','kv'];
 const SY={busy:false,again:false,t:null,msg:'',get url(){return String(ls.get('syncUrl','')||'').trim().replace(/\/+$/,'')},get tok(){return String(ls.get('syncTok','')||'').trim()},get on(){return !!(this.url&&this.tok)}};
 function tombSet(k,v){const t=ls.get('tomb',{});if(v)t[k]=v;else delete t[k];ls.set('tomb',t)}
 async function syApi(path,opt={}){let r;try{r=await fetch(SY.url+path,{...opt,cache:'no-store',headers:{...(opt.headers||{}),Authorization:'Bearer '+SY.tok}})}
@@ -2301,9 +2312,9 @@ async function syncNow(manual){if(!SY.on)return;if(SY.busy){SY.again=true;return
   catch(e){syShow('Fehler: '+e.message);if(manual)toast('Sync fehlgeschlagen: '+e.message,null,null,6000)}
   finally{SY.busy=false;if(SY.again){SY.again=false;scheduleSync(2000)}}}
 async function reloadAll(){S.spots=await DB.all('spots');S.photos=new Map();for(const p of await DB.all('photos')){p.exif=p.exif||{};if(!S.photos.has(p.spotId))S.photos.set(p.spotId,[]);S.photos.get(p.spotId).push(p)}
-  for(const l of S.photos.values())l.sort((a,b)=>a.created-b.created);mergePoses(await DB.all('poses'));S.shoots=await DB.all('shoots');S.setups=await DB.all('setups');S.shots=await DB.all('shots');S.weds=await DB.all('weddings');S.fairs=await DB.all('fairs');await loadGear();
+  for(const l of S.photos.values())l.sort((a,b)=>a.created-b.created);mergePoses(await DB.all('poses'));S.shoots=await DB.all('shoots');S.setups=await DB.all('setups');S.shots=await DB.all('shots');S.weds=await DB.all('weddings');S.fairs=await DB.all('fairs');S.tasks=await DB.all('tasks');await loadGear();
   for(const u of S.urls.values())URL.revokeObjectURL(u);S.urls.clear();renderMarkers();
-  if(!sheet.hidden){const v=S.view;if(v==='lib')renderLib();else if(v==='setups')renderSetups();else if(v==='shoots')renderShoots();else if(v==='orga')renderOrga();else if(v==='weds')renderWeds();else if(v==='wed')renderWed(S.wedId);else if(v==='fairs')renderFairs();else if(v==='fair')renderFair(S.fairId)}}
+  if(!sheet.hidden){const v=S.view;if(v==='lib')renderLib();else if(v==='setups')renderSetups();else if(v==='shoots')renderShoots();else if(v==='orga')renderOrga();else if(v==='weds')renderWeds();else if(v==='wed')renderWed(S.wedId);else if(v==='fairs')renderFairs();else if(v==='fair')renderFair(S.fairId);else if(v==='tasks')renderTasks();else if(v==='taskEdit')renderTaskEdit(S.taskId)}}
 function syncSection(){return `<h3>Sync mit dem NAS</h3><div class="f"><label>Adresse des Sync-Servers<input type="url" id="syUrl" value="${esc(SY.url)}" placeholder="https://zweistil-sync.deinname.synology.me" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
   <label>Token<input type="text" id="syTok" value="${esc(SY.tok)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Token einfügen" style="font-family:ui-monospace,Menlo,monospace;font-size:14px"></label></div>
   <p class="note" id="syMsg">${syStatus()}</p><div class="acts"><button class="btn pri" data-act="sysave">Speichern & verbinden</button>${SY.on?'<button class="btn" data-act="synow">Jetzt synchronisieren</button><button class="btn" data-act="syoff">Sync ausschalten</button>':''}</div>`}
@@ -2344,14 +2355,15 @@ function orgItems(){const s=S.shoots.filter(x=>!x.wedDay).map(x=>({k:'s',id:x.id
 function orgRow(it){const d=it.date?new Date(it.date+'T12:00'):null;
   return swr(it.k,it.id,`<button class="li orow" data-og="${it.k==='w'?'wed':it.k==='f'?'fair':'shoot'}" data-id="${it.id}"><span class="dbox ${it.k==='w'?'w':it.k==='f'?'fm':''}">${d?`<b>${d.getDate()}</b><small>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</small>`:'<b>?</b><small>offen</small>'}</span>
    <span class="tx"><b>${it.k==='w'?'💍 ':it.k==='f'?'🎪 ':''}${esc(it.title)}</b><small>${esc(it.sub)}${it.time!=null&&it.time!==''?' · '+hm(it.time):''}</small><small>${d?cd(it.date)+(d.getFullYear()!==new Date().getFullYear()?' · '+d.getFullYear():''):'Noch kein Termin'}${it.open?` · ${it.open} offene Aufgabe${it.open===1?'':'n'}`:''}</small></span>${stChip(it.st,it.list)}</button>`)}
-function orgSeg(cur){return `<div class="seg" role="group" aria-label="Orga-Bereich"><button data-og="segov" aria-pressed="${cur==='ov'}">Übersicht</button><button data-og="segsh" aria-pressed="${cur==='sh'}">Shootings</button><button data-og="segwd" aria-pressed="${cur==='wd'}">Hochzeiten</button><button data-og="segms" aria-pressed="${cur==='ms'}">Messen</button></div>`}
+function orgSeg(cur){return `<div class="seg" role="group" aria-label="Orga-Bereich"><button data-og="segov" aria-pressed="${cur==='ov'}">Übersicht</button><button data-og="segsh" aria-pressed="${cur==='sh'}">Shootings</button><button data-og="segwd" aria-pressed="${cur==='wd'}">Hochzeiten</button><button data-og="segms" aria-pressed="${cur==='ms'}">Messen</button><button data-og="segtk" aria-pressed="${cur==='tk'}">Aufgaben${(()=>{const n=S.tasks.filter(x=>!x.done&&x.due&&x.due<=todayISO()).length;return n?` <i class="cn r">${n}</i>`:''})()}</button></div>`}
 function renderOrga(){S.view='orga';const t=todayISO(),all=[...orgItems(),...fairItems()],live=all.filter(i=>i.st!=='abgesagt');
   const next=live.filter(i=>i.date&&i.date>=t).sort((a,b)=>a.date.localeCompare(b.date)||(+a.time||0)-(+b.time||0));
   const undated=live.filter(i=>!i.date&&!DONE.has(i.st));
   const deliver=live.filter(i=>i.k!=='f'&&i.date&&i.date<t&&!DONE.has(i.st)).sort((a,b)=>a.date.localeCompare(b.date));
   const todos=[];for(const w of S.weds)if(w.status!=='abgesagt')(w.todos||[]).forEach((td,i)=>{if(!td.done)todos.push({w,td,i})});
   for(const f of S.fairs)if(f.status!=='abgesagt')(f.todos||[]).forEach((td,i)=>{if(td.t&&!td.done)todos.push({w:{id:f.id,couple:'🎪 '+(f.name||'Messe'),date:f.date,fair:1},td,i})});
-  todos.sort((a,b)=>(a.td.due||'9999').localeCompare(b.td.due||'9999')||(a.w.date||'9999').localeCompare(b.w.date||'9999'));
+  for(const x of S.tasks)if(!x.done&&x.t)todos.push({w:{id:x.id,couple:tcat(x.cat)[2]+' '+tcat(x.cat)[1],task:1},td:x,i:0});
+  todos.sort((a,b)=>(b.td.prio?1:0)-(a.td.prio?1:0)||(a.td.due||'9999').localeCompare(b.td.due||'9999')||(a.w.date||'9999').localeCompare(b.w.date||'9999'));
   const y=new Date().getFullYear(),wy=S.weds.filter(w=>w.date&&+w.date.slice(0,4)===y&&w.status!=='abgesagt').length,wn=S.weds.filter(w=>w.date&&+w.date.slice(0,4)===y+1&&w.status!=='abgesagt').length,m30=next.filter(i=>days(i.date)<=30).length;
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Orga')}</div><button class="ib" data-act="card" aria-label="Visitenkarte">${ic('qr')}</button><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
    ${orgSeg('ov')}
@@ -2361,7 +2373,7 @@ function renderOrga(){S.view='orga';const t=todayISO(),all=[...orgItems(),...fai
    <h3>Nächste Termine</h3>${next.length?next.slice(0,12).map(orgRow).join(''):'<p class="ex">Keine Termine geplant.</p>'}
    ${undated.length?`<h3>Ohne Termin <span class="sum">${undated.length}</span></h3>${undated.map(orgRow).join('')}`:''}
    ${deliver.length?`<h3>Noch zu liefern <span class="sum over">${deliver.length}</span></h3>${deliver.map(orgRow).join('')}`:''}
-   ${todos.length?`<h3>Offene Aufgaben <span class="sum">${todos.length}</span></h3><div class="card pack">${todos.slice(0,8).map(({w,td,i})=>`<label class="pk"><input type="checkbox" ${w.fair?'data-otf':'data-otd'}="${w.id}" data-i="${i}"><span>${esc(td.t)}<small class="tdw">${esc(w.couple||'Hochzeit')}${td.due?' · bis '+new Date(td.due+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'}):''}</small></span></label>`).join('')}</div>`:''}`,true)}
+   ${todos.length?`<h3>Offene Aufgaben <span class="sum">${todos.length}</span><button class="lnk h3l" data-og="segtk">Alle ›</button></h3><div class="card pack">${todos.slice(0,8).map(({w,td,i})=>`<label class="pk"><input type="checkbox" ${w.task?'data-tkc':w.fair?'data-otf':'data-otd'}="${w.id}" data-i="${i}"><span>${td.prio?'❗ ':''}${esc(td.t)}<small class="tdw">${esc(w.couple||'Hochzeit')}${td.due?' · bis '+new Date(td.due+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'}):''}</small></span></label>`).join('')}</div>`:''}`,true)}
 function renderWeds(){S.view='weds';const arr=[...S.weds].sort((a,b)=>(a.date||'0000').localeCompare(b.date||'0000'));const nod=arr.filter(w=>!w.date),years=[...new Set(arr.filter(w=>w.date).map(w=>w.date.slice(0,4)))].sort().reverse();
   const it=x=>orgItems().find(i=>i.k==='w'&&i.id===x.id);
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Hochzeiten')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${orgSeg('wd')}
@@ -2465,7 +2477,7 @@ body.addEventListener('click',async e=>{
       else x[l].push(l==='timeline'?{t:'',title:'',pl:'',addr:'',note:''}:l==='contacts'?{role:'',name:'',tel:''}:l==='places'?{id:uid(),type:'location',name:'',addr:''}:{t:'',done:false});
       await saveWed(x);wRe();if(wa.dataset.wa==='add'){const ins=body.querySelectorAll(`[data-wl^="${l}.${x[l].length-1}."]`);const f=[...ins].find(i=>i.type==='text')||ins[0];if(f)f.focus()}return}}
   const b=e.target.closest('[data-og]');if(!b)return;const a=b.dataset.og;
-  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='fair')return renderFair(b.dataset.id);
+  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
   if(a==='wed')return renderWed(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
   if(a==='newshoot')return renderShootEdit(null);
   if(a==='newwed'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
@@ -2506,7 +2518,7 @@ function renderFair(id){const x=fair(id);if(!x)return renderFairs();S.view='fair
   const kv=[];if(x.from||x.to)kv.push(['Zeit',[x.from,x.to].filter(Boolean).join('–')+' Uhr'+(x.build?` · Aufbau ab ${x.build} Uhr`:'')]);else if(x.build)kv.push(['Aufbau',`ab ${x.build} Uhr`]);
   if(x.booth)kv.push(['Stand',x.booth]);if(x.fee)kv.push(['Standgebühr',eur(x.fee)+(x.feePaid?' · bezahlt ✓':' · offen')]);
   if(L.length)kv.push(['Ergebnis',`${L.length} Kontakt${L.length===1?'':'e'} · ${bk} gebucht${x.fee&&bk?` · ${eur(x.fee/bk)} pro Buchung`:''}`]);
-  const chk=(key,list)=>(x[key]||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-fl="${key}.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}</span></label>`:'').join('');
+  const chk=(key,list)=>(x[key]||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-fl="${key}.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}${r.due&&!r.done?`<small class="tdw ${days(r.due)<0?'ovd':''}">${dueTxt(r.due)}</small>`:''}</span></label>`:'').join('');
   const nT=(x.todos||[]).filter(r=>r.t),nP=(x.pack||[]).filter(r=>r.t);
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.name||'Hochzeitsmesse')}</h2><div class="meta"><span>${fRange(x)}${x.date?' · '+cd(x.date):''}</span>${stChip(x.status||'idee',FSTAT)}</div></div><button class="ib" data-fg="back" aria-label="Zurück">${ic('back')}</button></div>
    <div class="qa"><button class="q pri" data-fg="edit">${ic('edit')}<span>Bearbeiten</span></button><button class="q" data-fg="ics" ${x.date?'':'disabled'}>${ic('cal')}<span>Kalender</span></button><button class="q" data-act="card">${ic('qr')}<span>Visitenkarte</span></button></div>
@@ -2517,11 +2529,13 @@ function renderFair(id){const x=fair(id);if(!x)return renderFairs();S.view='fair
    <div class="card ldf"><input type="text" id="ldN" placeholder="Brautpaar / Name"><label class="ldl">Hochzeitsdatum (falls bekannt)<input type="date" id="ldD"></label><input type="text" id="ldC" placeholder="Telefon oder E-Mail"><input type="text" id="ldX" placeholder="Notiz, z. B. Location, Budget, Wunsch"><button class="btn acc" data-fg="lead">${ic('plus')} Kontakt speichern</button></div>
    ${L.length?`<div class="card rl">${L.map((l,i)=>`<div class="rp ld"><div><b>${esc(l.name||'Ohne Namen')}</b><span>${[l.wdate?'Hochzeit '+fmtD(l.wdate):'',l.contact].filter(Boolean).map(esc).join(' · ')}</span>${l.note?`<span>${esc(l.note)}</span>`:''}</div>${l.wedId&&wed(l.wedId)?`<button class="mini mapb" data-og="wed" data-id="${l.wedId}">💍 Öffnen</button>`:`<button class="mini mapb" data-fg="towed" data-i="${i}">→ Hochzeit</button>`}<button class="mini" data-fg="ldel" data-i="${i}" aria-label="Kontakt entfernen">${ic('x')}</button></div>`).join('')}</div>`:''}
    ${nT.length?`<h3>Aufgaben <span class="sum">${nT.filter(r=>r.done).length} von ${nT.length}</span></h3><div class="card pack">${chk('todos')}</div>`:''}
+   ${(()=>{const lt=S.tasks.filter(t=>t.fairId===x.id);return lt.length?`<h3>Weitere Aufgaben <span class="sum">${lt.filter(t=>t.done).length} von ${lt.length}</span></h3><div class="tkl">${lt.map(t=>tkRow({src:'t',id:t.id,t:t.t,due:t.due||'',cat:'messe',who:t.who||'',prio:!!t.prio,done:!!t.done,ctx:''})).join('')}</div>`:''})()}
+   <button class="btn sm" data-tk="newfair" style="margin-top:10px">${ic('plus')} Aufgabe mit Deadline</button>
    ${nP.length?`<h3>Packliste <span class="sum">${nP.filter(r=>r.done).length} von ${nP.length} eingepackt</span></h3><div class="card pack">${chk('pack')}</div>`:''}
    ${x.notes?`<h3>Notizen</h3><div class="card prose">${telify(x.notes)}</div>`:''}`,true)}
 function renderFairEdit(id){const x=fair(id);if(!x)return renderFairs();S.view='fairEdit';S.fairId=id;const pl=x.place||{},c=x.contact||{};
   const F=(label,key,val,type='text',ph='')=>`<label>${label}<input type="${type}" data-fk="${key}" value="${esc(val??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
-  const lst=key=>(x[key]||[]).map((r,i)=>`<div class="wr ${r.done?'on':''}"><input type="checkbox" data-fl="${key}.${i}.done" ${r.done?'checked':''} aria-label="Erledigt"><input type="text" data-fl="${key}.${i}.t" value="${esc(r.t||'')}" placeholder="${key==='pack'?'Was muss mit?':'Aufgabe'}"><button type="button" class="mini" data-fa="del" data-l="${key}" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`).join('');
+  const lst=key=>(x[key]||[]).map((r,i)=>`<div class="wr ${key==='todos'?'fdue':''} ${r.done?'on':''}"><input type="checkbox" data-fl="${key}.${i}.done" ${r.done?'checked':''} aria-label="Erledigt"><input type="text" data-fl="${key}.${i}.t" value="${esc(r.t||'')}" placeholder="${key==='pack'?'Was muss mit?':'Aufgabe'}">${key==='todos'?`<input type="date" class="due" data-fl="todos.${i}.due" value="${esc(r.due||'')}" aria-label="Deadline">`:''}<button type="button" class="mini" data-fa="del" data-l="${key}" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`).join('');
   const sec=(title,key,add,tpl)=>`<section class="grp"><h4>${title}</h4>${lst(key)}<div class="row2" style="margin-top:8px"><button type="button" class="btn sm" data-fa="add" data-l="${key}">${ic('plus')} ${add}</button>${!(x[key]||[]).length?`<button type="button" class="btn sm" data-fa="tpl" data-l="${key}">${tpl}</button>`:''}</div></section>`;
   showSheet(`<div class="f stf"><div class="hd"><div style="flex:1"><h2>Messe bearbeiten</h2></div><button class="btn acc sm" data-fg="done">Fertig</button></div>
    <section class="grp"><h4>Messe & Status</h4>${F('Name','name',x.name,'text','z. B. Hochzeitsmesse Lüdenscheid')}
@@ -2570,6 +2584,81 @@ body.addEventListener('change',fInput);
 let fT;body.addEventListener('input',e=>{if(S.view==='fairEdit'&&e.target.matches('input[type=text],input[type=tel],input[type=email],input[type=number],textarea')){clearTimeout(fT);fT=setTimeout(()=>fInput(e),400)}});
 body.addEventListener('keydown',e=>{if(e.key==='Enter'&&['ldN','ldC','ldX'].includes(e.target.id)){e.preventDefault();const b=body.querySelector('[data-fg=lead]');if(b)b.click()}});
 
+/* ---------- Aufgaben (Zweistil) ---------- */
+S.tasks=[];S.tkWho=S.tkWho||'';S.tkCat=S.tkCat||'';
+const TCAT=[['messe','Messen','🎪'],['marketing','Marketing','📣'],['social','Social Media','📱'],['web','Website','🌐'],['gear','Ausrüstung','📷'],['admin','Verwaltung & Finanzen','🧾'],['kunden','Kunden','💬'],['sonst','Sonstiges','📌']];
+const TWHO=[['P','Pascal'],['D','Dennis'],['B','Beide']];
+const tcat=k=>TCAT.find(c=>c[0]===k)||TCAT[TCAT.length-1];
+const task=id=>S.tasks.find(x=>x.id===id);
+async function saveTask(x){await DB.put('tasks',x);if(!S.tasks.includes(x))S.tasks.push(x)}
+const dShort=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+const dueTxt=d=>{if(!d)return '';const n=days(d);return n<0?`überfällig seit ${-n} Tag${n===-1?'':'en'}`:n===0?'heute':n===1?'morgen':n<7?dShort(d):'bis '+dShort(d)};
+/* offene Aufgaben inkl. Messe-Aufgaben */
+function taskRows(){const out=S.tasks.map(x=>({src:'t',id:x.id,t:x.t,due:x.due||'',cat:x.cat||'sonst',who:x.who||'',prio:!!x.prio,done:!!x.done,doneAt:x.doneAt||0,ctx:x.fairId&&fair(x.fairId)?(fair(x.fairId).name||'Messe'):''}));
+  for(const f of S.fairs){if(f.status==='abgesagt')continue;(f.todos||[]).forEach((td,i)=>{if(td.t)out.push({src:'f',id:f.id,i,t:td.t,due:td.due||'',cat:'messe',who:td.who||'',prio:false,done:!!td.done,doneAt:0,ctx:f.name||'Messe'})})}
+  return out}
+const tkSort=(a,b)=>(b.prio-a.prio)||(a.due||'9999').localeCompare(b.due||'9999')||a.t.localeCompare(b.t);
+function tkRow(r){const c=tcat(r.cat),who=r.who?(TWHO.find(w=>w[0]===r.who)||[])[1]:'',n=r.due?days(r.due):null;
+  const meta=[`${c[2]} ${c[1]}`,r.ctx,r.due?`<span class="${n<0?'ovd':n<=1?'soon':''}">${dueTxt(r.due)}</span>`:'',who?`<span class="who w${r.who}">${who}</span>`:''].filter(Boolean).join(' · ');
+  const key=r.src==='t'?`data-tkc="${r.id}"`:`data-tkf="${r.id}" data-i="${r.i}"`,open=r.src==='t'?`data-tk="edit" data-id="${r.id}"`:`data-tk="fair" data-id="${r.id}"`;
+  const html=`<div class="tk ${r.done?'on':''} ${r.prio?'prio':''}"><input type="checkbox" ${key} ${r.done?'checked':''} aria-label="Erledigt"><button class="tkb" ${open}><b>${r.prio?'❗ ':''}${esc(r.t)}</b><small>${meta}</small></button></div>`;
+  return r.src==='t'?swr('t',r.id,html):html}
+function renderTasks(){S.view='tasks';const t=todayISO(),all=taskRows();
+  const flt=r=>(!S.tkWho||r.who===S.tkWho||r.who==='B'||!r.who)&&(!S.tkCat||r.cat===S.tkCat);
+  const open=all.filter(r=>!r.done&&flt(r)).sort(tkSort),done=all.filter(r=>r.done&&r.src==='t'&&flt(r)).sort((a,b)=>b.doneAt-a.doneAt);
+  const g=[['Überfällig',r=>r.due&&r.due<t,'over'],['Heute',r=>r.due===t,''],['Nächste 7 Tage',r=>r.due>t&&days(r.due)<=7,''],['Später',r=>r.due&&days(r.due)>7,''],['Ohne Deadline',r=>!r.due,'']];
+  const cnt=k=>all.filter(r=>!r.done&&r.cat===k).length;
+  showSheet(`<div class="hd"><div style="flex:1">${LOGO('Aufgaben')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${orgSeg('tk')}
+   <div class="tqa"><input type="text" id="tkNew" placeholder="Neue Aufgabe für Zweistil …" enterkeyhint="done"><button class="btn acc" data-tk="add" aria-label="Aufgabe hinzufügen">${ic('plus')}</button></div>
+   <div class="envrow">${[['','Alle'],['P','Pascal'],['D','Dennis']].map(w=>`<button data-tkw="${w[0]}" aria-pressed="${S.tkWho===w[0]}">${w[1]}</button>`).join('')}</div>
+   <div class="envrow">${[['','Alle Bereiche',''],...TCAT].map(c=>`<button data-tkcat="${c[0]}" aria-pressed="${S.tkCat===c[0]}">${c[2]?c[2]+' ':''}${c[1]}${c[0]&&cnt(c[0])?` <i class="cn">${cnt(c[0])}</i>`:''}</button>`).join('')}</div>
+   ${!open.length?`<div class="empty static">${ic('check')}<b>${all.some(r=>!r.done)?'Nichts in diesem Filter':'Alles erledigt'}</b><span>Trag oben ein, was für Zweistil noch ansteht – mit Bereich, Deadline und wer sich kümmert. Aufgaben aus euren Messen tauchen hier automatisch mit auf.</span></div>`:''}
+   ${g.map(([h,f,cl])=>{const l=open.filter(f);return l.length?`<h3>${h} <span class="sum ${cl}">${l.length}</span></h3><div class="tkl">${l.map(tkRow).join('')}</div>`:''}).join('')}
+   ${done.length?`<button class="lnk tkdt" data-tk="donetog">${S.tkShowDone?'▾':'▸'} Erledigt (${done.length})</button>${S.tkShowDone?`<div class="tkl">${done.slice(0,30).map(tkRow).join('')}</div>`:''}`:''}`,true)}
+function renderTaskEdit(id){const x=task(id);if(!x)return renderTasks();S.view='taskEdit';S.taskId=id;const t=todayISO();
+  const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+  const fs=[...S.fairs].filter(f=>f.status!=='abgesagt').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  showSheet(`<div class="f stf"><div class="hd"><div style="flex:1"><h2>Aufgabe</h2></div><button class="btn acc sm" data-tk="done">Fertig</button></div>
+   <section class="grp"><label>Was ist zu tun?<input type="text" data-tkk="t" value="${esc(x.t||'')}" placeholder="z. B. Preisliste 2027 aktualisieren"></label>
+    <label class="chk"><input type="checkbox" data-tkk="prio" ${x.prio?'checked':''}>Wichtig – oben anzeigen</label>
+    <label class="chk"><input type="checkbox" data-tkk="done" ${x.done?'checked':''}>Erledigt</label></section>
+   <section class="grp"><h4>Bereich</h4><div class="opts" data-tkset="cat">${TCAT.map(c=>`<button type="button" data-v="${c[0]}" aria-pressed="${(x.cat||'sonst')===c[0]}">${c[2]} ${c[1]}</button>`).join('')}</div>
+    ${(x.cat==='messe'&&fs.length)?`<label>Zu welcher Messe?<select data-tkk="fairId"><option value="">– keine bestimmte –</option>${fs.map(f=>`<option value="${f.id}" ${x.fairId===f.id?'selected':''}>${esc(f.name||'Messe')}${f.date?' · '+fmtD(f.date):''}</option>`).join('')}</select></label>`:''}</section>
+   <section class="grp"><h4>Deadline</h4><label>Fällig am<input type="date" data-tkk="due" value="${esc(x.due||'')}"></label>
+    <div class="opts">${[['Heute',t],['Morgen',plus(1)],['In 1 Woche',plus(7)],['In 4 Wochen',plus(28)],['Keine','']].map(([l,v])=>`<button type="button" data-tkdue="${v}" aria-pressed="${(x.due||'')===v}">${l}</button>`).join('')}</div>
+    ${x.due?`<button type="button" class="btn sm" data-tk="ics" style="margin-top:8px">${ic('cal')} In den Kalender (mit Erinnerung)</button>`:''}</section>
+   <section class="grp"><h4>Wer kümmert sich?</h4><div class="opts" data-tkset="who">${TWHO.map(w=>`<button type="button" data-v="${w[0]}" aria-pressed="${x.who===w[0]}">${w[1]}</button>`).join('')}</div></section>
+   <section class="grp"><h4>Notizen</h4><label><textarea data-tkk="notes" rows="4" placeholder="Details, Links, Ansprechpartner …">${esc(x.notes||'')}</textarea></label></section>
+   <div class="foot"><span></span><span><button class="lnk dng" data-tk="del">${ic('trash')} Aufgabe löschen</button></span></div>
+   <button class="btn acc big" data-tk="done">Fertig</button></div>`,true)}
+function taskIcs(x){const e=s=>String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n'),d=x.due.replace(/-/g,''),n=new Date(x.due+'T12:00');n.setDate(n.getDate()+1);
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Zweistil Fotografie//DE','BEGIN:VEVENT','UID:'+x.id+'@zweistil-task','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+n.toISOString().slice(0,10).replace(/-/g,''),
+   'SUMMARY:'+e('☑ '+x.t),'DESCRIPTION:'+e([tcat(x.cat)[1],x.who?'Zuständig: '+(TWHO.find(w=>w[0]===x.who)||[])[1]:'',x.notes].filter(Boolean).join('\n')),VAL(e(x.t),'-P2D'),VAL(e(x.t),'PT9H'),'END:VEVENT','END:VCALENDAR'].join('\r\n')}
+const tkRe=()=>{const sc=body.scrollTop;(S.view==='taskEdit'?renderTaskEdit(S.taskId):renderTasks());body.scrollTop=sc};
+async function addTask(){const i=$('#tkNew');const v=(i&&i.value||'').trim();if(!v){if(i)i.focus();return}
+  const x={id:uid(),t:v,cat:S.tkCat||'sonst',due:'',who:S.tkWho==='P'||S.tkWho==='D'?S.tkWho:'',prio:false,done:false,notes:'',created:Date.now()};await saveTask(x);toast('Aufgabe angelegt','Details',()=>renderTaskEdit(x.id),5000);renderTasks();const n=$('#tkNew');if(n)n.focus()}
+body.addEventListener('click',async e=>{
+  if(S.view==='tasks'){const w=e.target.closest('[data-tkw]');if(w){S.tkWho=w.dataset.tkw;return tkRe()}const c=e.target.closest('[data-tkcat]');if(c){S.tkCat=c.dataset.tkcat;return tkRe()}}
+  if(S.view==='taskEdit'){const x=task(S.taskId);if(!x)return;const s=e.target.closest('[data-tkset] button');if(s){const k=s.parentNode.dataset.tkset;x[k]=k==='who'&&x.who===s.dataset.v?'':s.dataset.v;if(k==='cat'&&x.cat!=='messe')delete x.fairId;await saveTask(x);return tkRe()}
+    const du=e.target.closest('[data-tkdue]');if(du){x.due=du.dataset.tkdue;await saveTask(x);return tkRe()}}
+  const b=e.target.closest('[data-tk]');if(!b)return;const a=b.dataset.tk;
+  if(a==='add')return addTask();if(a==='donetog'){S.tkShowDone=!S.tkShowDone;return tkRe()}
+  if(a==='edit'){S.tkBack=S.view==='fair'?S.fairId:null;return renderTaskEdit(b.dataset.id)}if(a==='fair')return renderFairEdit(b.dataset.id);
+  if(a==='newfair'){S.tkBack=S.fairId;const x={id:uid(),t:'',cat:'messe',fairId:S.fairId,due:'',who:'',prio:false,done:false,notes:'',created:Date.now()};await saveTask(x);renderTaskEdit(x.id);const i=body.querySelector('[data-tkk=t]');if(i)i.focus();return}
+  const x=task(S.taskId);if(!x)return;
+  if(a==='done'){if(!String(x.t||'').trim()){await DB.del('tasks',x.id);S.tasks=S.tasks.filter(q=>q!==x)}const bk=S.tkBack;S.tkBack=null;return bk&&fair(bk)?renderFair(bk):renderTasks()}
+  if(a==='ics')return deliver(new Blob([taskIcs(x)],{type:'text/calendar'}),`Aufgabe ${x.t}.ics`.replace(/[\/\\:&?*"<>|]/g,'-').slice(0,80));
+  if(a==='del'&&confirm(`Aufgabe „${x.t||'ohne Titel'}“ löschen?`)){await DB.del('tasks',x.id);S.tasks=S.tasks.filter(q=>q!==x);toast('Aufgabe gelöscht','Rückgängig',async()=>{await saveTask(x);if(S.view==='tasks')renderTasks()},6000);return renderTasks()}});
+/* Abhaken – in Aufgaben, Orga-Übersicht und Messe */
+body.addEventListener('change',async e=>{const el=e.target;
+  if(el.matches('[data-tkc]')){const x=task(el.dataset.tkc);if(!x)return;x.done=el.checked;x.doneAt=el.checked?Date.now():0;await saveTask(x);const r=el.closest('.tk');if(r)r.classList.toggle('on',el.checked);if(el.checked)toast('Erledigt','Rückgängig',async()=>{x.done=false;x.doneAt=0;await saveTask(x);tkAfter()},5000);setTimeout(tkAfter,450);return}
+  if(el.matches('[data-tkf]')){const f=fair(el.dataset.tkf);if(!f)return;f.todos[+el.dataset.i].done=el.checked;await saveFair(f);const r=el.closest('.tk');if(r)r.classList.toggle('on',el.checked);setTimeout(tkAfter,450);return}
+  if(S.view!=='taskEdit')return;const k=el.dataset.tkk;if(!k)return;const x=task(S.taskId);if(!x)return;
+  x[k]=el.type==='checkbox'?el.checked:el.value;if(k==='done')x.doneAt=el.checked?Date.now():0;await saveTask(x);if(k==='due'||k==='fairId')tkRe()});
+function tkAfter(){const sc=body.scrollTop;if(S.view==='tasks')renderTasks();else if(S.view==='orga')renderOrga();else if(S.view==='fair')renderFair(S.fairId);else return;body.scrollTop=sc}
+let tkT;body.addEventListener('input',e=>{if(S.view==='taskEdit'&&e.target.matches('[data-tkk]')&&e.target.type!=='checkbox'&&e.target.type!=='date'){clearTimeout(tkT);tkT=setTimeout(async()=>{const x=task(S.taskId);if(!x)return;x[e.target.dataset.tkk]=e.target.value;await saveTask(x)},400)}});
+body.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tkNew'){e.preventDefault();addTask()}});
+
 
 /* ---------- Hinweise, Badge & Erinnerungen ---------- */
 const VAL=(d,t)=>`BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${d}\r\nTRIGGER:${t}\r\nEND:VALARM`;
@@ -2585,6 +2674,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
     if(w.date){const n=dd(w.date);if(w.deposit&&!w.depPaid&&n>=0&&n<=30)out.push({hi:n<=14,n,txt:`Anzahlung offen: ${w.couple||'Hochzeit'} (${eur(w.deposit)})`,og:'wed',id:w.id});
       if(n<-28&&!DONE.has(w.status))out.push({hi:n<-56,n,txt:`Noch nicht geliefert: ${w.couple||'Hochzeit'} – Hochzeit war vor ${-n} Tagen`,og:'wed',id:w.id});
       if(w.price&&!w.restPaid&&n<-14&&w.status==='geliefert')out.push({hi:false,n,txt:`Restzahlung offen: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id})}}
+  for(const x of S.tasks)due([x],tcat(x.cat)[1],'task',x.id);
   for(const f of S.fairs){if(f.status==='abgesagt')continue;due(f.todos,f.name||'Messe','fair',f.id);
     if(f.date&&f.fee&&!f.feePaid){const n=dd(f.date);if(n>=0&&n<=21)out.push({hi:n<=7,n,txt:`Standgebühr offen: ${f.name||'Messe'} (${eur(f.fee)})`,og:'fair',id:f.id})}
     if(f.date){const n=dd(f.date);if(n<0&&n>=-3&&(f.leads||[]).some(l=>!l.wedId))out.push({hi:true,n,txt:`Messe-Kontakte nachfassen: ${(f.leads||[]).filter(l=>!l.wedId).length} offen (${f.name||'Messe'})`,og:'fair',id:f.id})}}
@@ -2711,10 +2801,12 @@ body.addEventListener('touchend',()=>{if(!swS)return;const {r,on,dx,base}=swS;sw
 body.addEventListener('click',e=>{if(Date.now()-swBlock<350&&e.target.closest('.swr')){e.stopImmediatePropagation();e.preventDefault();return}
   const d=e.target.closest('[data-swdel]');if(d){e.stopImmediatePropagation();swDelete(d.closest('.swr'));return}
   if(swOpen&&!e.target.closest('.swr.open')){swClose();e.stopImmediatePropagation();e.preventDefault()}},true);
-function swRerender(){const sc=body.scrollTop,v=S.view;if(v==='orga')renderOrga();else if(v==='shoots')renderShoots();else if(v==='weds')renderWeds();else if(v==='wed')renderWed(S.wedId);else if(v==='fairs')renderFairs();body.scrollTop=sc}
+function swRerender(){const sc=body.scrollTop,v=S.view;if(v==='orga')renderOrga();else if(v==='shoots')renderShoots();else if(v==='weds')renderWeds();else if(v==='wed')renderWed(S.wedId);else if(v==='fairs')renderFairs();else if(v==='tasks')renderTasks();else if(v==='fair')renderFair(S.fairId);body.scrollTop=sc}
 async function swDelete(r){if(!r)return;swOpen=null;const k=r.dataset.swk,id=r.dataset.swid;
   if(k==='s'){const x=shoot(id);if(!x)return;await DB.del('shoots',id);S.shoots=S.shoots.filter(q=>q!==x);swRerender();
     toast(`„${x.name}“ gelöscht`,'Rückgängig',async()=>{await saveShoot(x);swRerender()},6000)}
+  else if(k==='t'){const x=task(id);if(!x)return;await DB.del('tasks',id);S.tasks=S.tasks.filter(q=>q!==x);if(S.view==='tasks')renderTasks();
+    toast(`Aufgabe gelöscht`,'Rückgängig',async()=>{await saveTask(x);if(S.view==='tasks')renderTasks()},6000)}
   else if(k==='f'){const x=fair(id);if(!x)return;await DB.del('fairs',id);S.fairs=S.fairs.filter(q=>q!==x);swRerender();
     toast(`Messe „${x.name||'ohne Namen'}“ gelöscht`,'Rückgängig',async()=>{await saveFair(x);swRerender()},6000)}
   else{const x=wed(id);if(!x)return;await DB.del('weddings',id);S.weds=S.weds.filter(q=>q!==x);swRerender();
@@ -2754,7 +2846,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act=card]')){e.
   mergePoses([]);
   try{await DB.open();S.spots=await DB.all('spots');for(const x of S.spots)if(migrate(x))DB.put('spots',x);for(const p of await DB.all('photos')){p.exif=p.exif||{};if(!S.photos.has(p.spotId))S.photos.set(p.spotId,[]);S.photos.get(p.spotId).push(p)}
     for(const l of S.photos.values())l.sort((a,b)=>a.created-b.created);
-    mergePoses(await DB.all('poses'));S.shoots=await DB.all('shoots');S.setups=await DB.all('setups');S.shots=await DB.all('shots');S.weds=await DB.all('weddings');S.fairs=await DB.all('fairs');await loadGear();if(SY.on)scheduleSync(2500);else setTimeout(backupReminder,2500);renderHome();window.hideSplash&&hideSplash();updateAlerts()}
+    mergePoses(await DB.all('poses'));S.shoots=await DB.all('shoots');S.setups=await DB.all('setups');S.shots=await DB.all('shots');S.weds=await DB.all('weddings');S.fairs=await DB.all('fairs');S.tasks=await DB.all('tasks');await loadGear();if(SY.on)scheduleSync(2500);else setTimeout(backupReminder,2500);renderHome();window.hideSplash&&hideSplash();updateAlerts()}
   catch(e){toast('Lokaler Speicher nicht verfügbar (privater Modus?) – Daten werden nicht gespeichert',null,null,8000)}
   renderMarkers();
   // kein Willkommensbildschirm beim Start
