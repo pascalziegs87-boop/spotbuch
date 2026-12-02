@@ -518,7 +518,7 @@ a.mini{display:inline-flex;align-items:center;justify-content:center;text-decora
 .tkb b{display:block;font-size:15px;font-weight:600}.tkb small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .tk.on .tkb b{text-decoration:line-through;color:var(--mute);font-weight:500}.tk.prio{box-shadow:inset 3px 0 0 #d64545}
 .ovd{color:#d64545;font-weight:600}.soon{color:#d9822b;font-weight:600}.who{border-radius:6px;padding:0 5px;background:var(--soft);font-weight:600}.who.wP{color:#3a7bd5}.who.wD{color:#4a8c5a}
-.tkdt{margin:14px 0 6px;font-weight:600}.nach{margin-top:14px;display:flex;flex-direction:column;gap:6px}.nach span{color:var(--mute);font-size:14px}.nach .btn{margin-top:4px}.wn .chk b{font-weight:600}.h3l{float:right;font-size:13px;font-weight:600}
+.tkdt{margin:14px 0 6px;font-weight:600}.nach{margin-top:14px;display:flex;flex-direction:column;gap:6px}.nach span{color:var(--mute);font-size:14px}.nach .btn{margin-top:4px}.wn .chk b{font-weight:600}.wr.vp input.eur{flex:0 0 84px;text-align:right}.opts.vb{flex-wrap:wrap}.opts.vb button{font-size:13px}.vsum .kv b{font-variant-numeric:tabular-nums}.h3l{float:right;font-size:13px;font-weight:600}
 .wr.pl{flex-wrap:wrap}.wr.pl select{flex:1;margin:0;min-width:0}.wr.pl input[type=text]{flex:1 1 100%}.mapb{width:auto!important;padding:0 10px;gap:4px;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
 /* iOS: Datum/Zeit-Felder nicht breiter als die Spalte, kein Auto-Zoom */
 .f input[type=date],.f input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left}
@@ -2064,8 +2064,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.12.0',APPV='v'+VERSION;
+const VERSION='2.13.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.13.0','Hochzeitsvertrag in der App: Positionen mit Preisen, 30/70-Aufteilung automatisch, Papierkram-Angebot einlesen und Vertrag als PDF für Adobe Sign erzeugen'],
  ['2.12.0','Nacharbeit nach der Hochzeit: Sichten, Bearbeiten, Galerie, Danke-Mail und Bewertung mit einem Tipp als Aufgaben – mit Deadlines und Zuständigkeit; Hinweis, wenn sie nach der Hochzeit noch fehlt'],
  ['2.11.0','Neuer Bereich „Aufgaben“ in der Orga: To-dos für Zweistil mit Bereich, Deadline, Zuständigkeit (Pascal/Dennis), Wichtig-Markierung und Kalender-Erinnerung; Messe-Aufgaben bekommen Deadlines und erscheinen dort mit'],
  ['2.10.0','Neue Posen-Kategorie „Männer & Bräutigam“ – auch bei Hochzeits-Shootings vorgeschlagen'],
@@ -2396,11 +2397,12 @@ function renderWed(id){const x=wed(id);if(!x)return renderOrga();S.view='wed';S.
   const kv=[];if(x.time!==''&&x.time!=null)kv.push(['Trauung',hm(x.time)+' Uhr']);if(x.pkg||x.hours)kv.push(['Paket',[x.pkg,x.hours?x.hours+' Std.':''].filter(Boolean).join(' · ')]);
   if(x.price)kv.push(['Honorar',`${eur(x.price)}${x.deposit?` · Anzahlung ${eur(x.deposit)} ${x.depPaid?'✓':'offen'}`:''} · Rest ${x.restPaid?'✓ bezahlt':eur((+x.price||0)-(+x.deposit||0))+' offen'}`]);
   if(s0&&x.date){const tt=Sun.times(new Date(x.date+'T12:00'),s0.lat,s0.lng);kv.push(['Licht',`Goldene Stunde ${fmtT(tt.goldA)}–${fmtT(tt.blueA)} · Sonnenuntergang ${fmtT(tt.set)}`])}
-  const empty=!kv.length&&!places.length&&!tl.length&&!linked.length&&!todos.length&&!groups.length&&!contacts.length&&!x.notes&&!nachTasks(x).length;
+  const empty=!kv.length&&!places.length&&!tl.length&&!linked.length&&!todos.length&&!groups.length&&!contacts.length&&!x.notes&&!nachTasks(x).length&&!x.contract;
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.couple||'Hochzeit ohne Namen')}</h2><div class="meta"><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(x.status||'anfrage',WSTAT)}</div></div><button class="ib" data-og="back" aria-label="Zurück">${ic('back')}</button></div>
    <div class="qa"><button class="q pri" data-og="wedit">${ic('edit')}<span>Bearbeiten</span></button><button class="q" data-og="wics" ${x.date?'':'disabled'}>${ic('cal')}<span>Kalender</span></button><button class="q" data-og="wshoot">${ic('plus')}<span>Shooting</span></button>${s0?`<button class="q" data-og="wsun">${ic('sun')}<span>Licht</span></button>`:''}</div>
    ${empty?`<div class="empty static">${ic('edit')}<b>Noch nichts eingetragen</b><span>Tippe auf „Bearbeiten“ und trage Datum, Orte, Ablauf, Kontakte und Aufgaben ein. Hier siehst du danach alles übersichtlich.</span></div>`:''}
    ${kv.length?`<div class="card kvs">${kv.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+   ${vtrCard(x)}
    ${s0&&x.date&&x.date>=t?`<h3>Wetter am Hochzeitstag</h3><div class="card wx" id="wxWed"></div>`:''}
    ${places.length?`<h3>Orte</h3><div class="card rl">${places.map(q=>`<div class="rp"><div><small>${esc(lab(WPL,q.type))}</small><b>${esc(q.name||q.addr)}</b>${q.name&&q.addr?`<span>${esc(q.addr)}</span>`:''}</div><button class="mini mapb" data-wmap="${q.id}">${ic('route')} Karten</button></div>`).join('')}</div>`:''}
    ${tl.length?`<h3>Ablauf & Begleitung</h3><div class="tlv">${tl.map(r=>{if(r.sh){const s=r.sh,q=wedPlaces(x).find(p=>p.id===s.wpl),np=s.items.filter(i=>i.kind!=='block').length,nr=(s.refs||[]).length;
@@ -2686,6 +2688,121 @@ body.addEventListener('click',async e=>{
       await saveTask({id:uid(),t:`${title} – ${x.couple||'Hochzeit'}`,cat:'kunden',wedId:x.id,nk:k,due:sec.querySelector('[data-wndue]').value||'',who,prio:false,done:false,notes:'',created:Date.now()+n});n++}
     ls.set('nachWho',def);if(x.status&&['vertrag','anzahlung','vorbereitung'].includes(x.status)&&x.date&&x.date<=todayISO()){x.status='bearbeitung';await saveWed(x)}
     toast(n?`${n} Aufgabe${n===1?'':'n'} angelegt`:'Nichts ausgewählt');return renderWed(x.id)}});
+
+/* ---------- Hochzeitsvertrag ---------- */
+const VBAUS=['Persönliches Vorgespräch','Getting Ready des Brautpaares','fotografische Begleitung der standesamtlichen Trauung','fotografische Begleitung der freien Trauung','fotografische Begleitung der kirchlichen Trauung','Sektempfang und Gratulationen','Porträt- und Gruppenfotos des Hochzeitspaares und der Gäste','Paarshooting (inkl. Beauty-Retusche)','Begleitung der Feier','zweiter Fotograf während der Trauung','Begleitung durch zwei Fotografen','Liebevolle Bearbeitung und Basic-Retusche der gesamten Fotos','Lieferung der bearbeiteten Fotos in digitaler Form'];
+const VSIGN=['Pascal Ziegs','Dennis Vanselow'];
+const deDate=d=>d?d.split('-').reverse().join('.'):'';
+const num=v=>{if(v===''||v==null)return 0;if(typeof v==='number')return v;let s=String(v).replace(/[€\s]/g,'');s=s.includes(',')?s.replace(/\./g,'').replace(',','.'):(/\.\d{3}$/.test(s)?s.replace(/\./g,''):s);const n=+s;return isFinite(n)?n:0};
+const eurV=n=>(Math.round(n*100)%100?n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(n).toLocaleString('de-DE'))+' €';
+function vtrOf(x){if(!x.contract){const h=+x.hours||0;x.contract={names:x.couple||'',street:'',city:'',date:x.date||'',pkg:h?`ein individuelles ${h} Stunden Paket`:'ein individuelles Paket',
+  svc:['fotografische Begleitung der standesamtlichen Trauung','Porträt- und Gruppenfotos des Hochzeitspaares und der Gäste','Paarshooting (inkl. Beauty-Retusche)','Liebevolle Bearbeitung und Basic-Retusche der gesamten Fotos','Lieferung der bearbeiteten Fotos in digitaler Form',`Begleitung bis ${h||'X'} Stunden (Zeitrahmen noch abzustimmen)`],
+  pos:[{t:'Fotografische Hochzeitsbegleitung',p:x.price||''}],pct:30,place:'Lüdenscheid',signDate:todayISO(),signer:'Pascal Ziegs'}}return x.contract}
+const vSum=c=>(c.pos||[]).reduce((a,p)=>a+num(p.p),0);
+function vSplit(c){const T=vSum(c),pct=num(c.pct)||30,A=Math.round(T*pct)/100;return {T,pct,A,R:Math.round((T-A)*100)/100}}
+async function vSync(x){const c=x.contract,{T,A}=vSplit(c);if(T){x.price=T;x.deposit=A}if(c.date&&!x.date)x.date=c.date;await saveWed(x)}
+function vtrCard(x){const c=x.contract;if(!c)return x.status==='abgesagt'?'':`<div class="card nach"><b>Vertrag</b><span>Dienstleistungsvertrag ausfüllen – gern direkt aus eurem Papierkram-Angebot – und als PDF für Adobe Sign erzeugen.</span><button class="btn" data-vt="open">${ic('edit')} Vertrag erstellen</button></div>`;
+  const {T}=vSplit(c);return `<h3>Vertrag</h3><div class="card rl"><div class="rp"><div><b>${esc(c.names||'Kunde fehlt')}</b><span>${T?eurV(T):'Noch kein Preis'} · ${(c.svc||[]).filter(Boolean).length} Leistungen${c.pdfAt?' · PDF vom '+new Date(c.pdfAt).toLocaleDateString('de-DE'):''}</span></div><button class="mini mapb" data-vt="open">${ic('edit')} Öffnen</button></div></div>`}
+function renderVtr(id){const x=wed(id);if(!x)return renderOrga();S.view='vtr';S.wedId=id;const c=vtrOf(x),{T,pct,A,R}=vSplit(c);
+  const F=(l,k,type='text',ph='')=>`<label>${l}<input type="${type}" data-vk="${k}" value="${esc(c[k]??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
+  showSheet(`<div class="f stf"><div class="hd"><div style="flex:1"><h2>Vertrag</h2><div class="meta"><span>${esc(x.couple||'Hochzeit')}</span></div></div><button class="ib" data-vt="back" aria-label="Zurück">${ic('back')}</button></div>
+   <button class="btn" data-vt="imp" style="width:100%">${ic('list')} Angebot aus Papierkram einlesen (PDF)</button><input type="file" id="vtrPdf" accept="application/pdf,.pdf" hidden>
+   ${c.offerNo?`<p class="ex">Übernommen aus Angebot ${esc(c.offerNo)} – bitte kurz prüfen.</p>`:''}
+   <section class="grp"><h4>Kunde</h4>${F('Name(n)','names','text','Vorname Nachname & Vorname Nachname')}${F('Straße & Nr.','street')}${F('PLZ & Ort','city')}</section>
+   <section class="grp"><h4>Leistung</h4>${F('Hochzeitsdatum','date','date')}${F('Gebuchte Leistung','pkg','text','ein individuelles 4 Stunden Paket')}
+    <div class="lab">Umfasst folgende Leistungen</div>${(c.svc||[]).map((s,i)=>`<div class="wr"><input type="text" data-vl="svc.${i}" value="${esc(s)}"><button type="button" class="mini" data-vt="dsvc" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`).join('')}
+    <button type="button" class="btn sm" data-vt="asvc" style="margin-top:8px">${ic('plus')} Leistung</button>
+    <div class="lab" style="margin-top:10px">Bausteine antippen zum Hinzufügen</div><div class="opts vb">${VBAUS.filter(b=>!(c.svc||[]).includes(b)).map(b=>`<button type="button" data-vb="${esc(b)}">+ ${esc(b)}</button>`).join('')}</div></section>
+   <section class="grp"><h4>Vergütung</h4>${(c.pos||[]).map((p,i)=>`<div class="wr vp"><input type="text" data-vl="pos.${i}.t" value="${esc(p.t||'')}" placeholder="Position, z. B. 2. Fotograf zur Trauung"><input type="text" inputmode="decimal" class="eur" data-vl="pos.${i}.p" value="${esc(String(p.p??'').replace('.',','))}" placeholder="€"><button type="button" class="mini" data-vt="dpos" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`).join('')}
+    <button type="button" class="btn sm" data-vt="apos" style="margin-top:8px">${ic('plus')} Position</button>
+    <div class="card kvs vsum" style="margin-top:10px"><div class="kv"><span>Gesamt</span><b id="vT">${eurV(T)}</b></div><div class="kv"><span>Anzahlung (${pct} %)</span><b id="vA">${eurV(A)}</b></div><div class="kv"><span>Rest nach Lieferung</span><b id="vR">${eurV(R)}</b></div></div>
+    ${F('Anzahlung in %','pct','number')}</section>
+   <section class="grp"><h4>Unterschrift</h4><div class="two">${F('Ort','place')}${F('Datum','signDate','date')}</div>
+    <div class="lab">Für Zweistil unterschreibt</div><div class="opts" data-vsg>${VSIGN.map(n=>`<button type="button" data-v="${n}" aria-pressed="${c.signer===n}">${n}</button>`).join('')}</div></section>
+   <button class="btn acc big" data-vt="pdf">${ic('list')} PDF erstellen</button>
+   <p class="ex">Das PDF öffnest du über „Teilen“ in Adobe Acrobat und schickst es dort zur Unterschrift. Preis und Anzahlung werden in die Hochzeit übernommen.</p></div>`,true)}
+const vRe=()=>{const sc=body.scrollTop;renderVtr(S.wedId);body.scrollTop=sc};
+function vLive(){const x=wed(S.wedId);if(!x)return;const {T,pct,A,R}=vSplit(x.contract),s=(i,v)=>{const e=$('#'+i);if(e)e.textContent=v};s('vT',eurV(T));s('vA',eurV(A));s('vR',eurV(R));const l=body.querySelector('.vsum .kv:nth-child(2) span');if(l)l.textContent=`Anzahlung (${pct} %)`}
+const vSet=el=>{const x=wed(S.wedId);if(!x||!x.contract)return null;const c=x.contract;
+  if(el.dataset.vk)c[el.dataset.vk]=el.value;else{const [l,i,f]=el.dataset.vl.split('.');if(!c[l]||!c[l][+i]&&c[l][+i]!=='')return x;if(f)c[l][+i][f]=el.value;else c[l][+i]=el.value}return x};
+body.addEventListener('change',async e=>{if(S.view!=='vtr')return;const el=e.target.closest('[data-vk],[data-vl]');if(!el)return;const x=vSet(el);if(!x)return;vLive();await vSync(x)});
+body.addEventListener('change',e=>{if(e.target.id==='vtrPdf'&&e.target.files[0]){const x=wed(S.wedId);if(x)vImport(x,e.target.files[0])}});
+let vT;body.addEventListener('input',e=>{if(S.view!=='vtr')return;const el=e.target.closest('[data-vk],[data-vl]');if(!el)return;const x=vSet(el);if(!x)return;vLive();clearTimeout(vT);vT=setTimeout(()=>vSync(x),400)});
+body.addEventListener('click',async e=>{const x=wed(S.wedId);
+  const sg=S.view==='vtr'&&e.target.closest('[data-vsg] button');if(sg&&x){x.contract.signer=sg.dataset.v;await saveWed(x);return vRe()}
+  const vb=S.view==='vtr'&&e.target.closest('[data-vb]');if(vb&&x){const c=x.contract;const i=c.svc.findIndex(s=>/^Begleitung bis/.test(s));c.svc.splice(i<0?c.svc.length:i,0,vb.dataset.vb);await saveWed(x);return vRe()}
+  const b=e.target.closest('[data-vt]');if(!b||!x)return;const a=b.dataset.vt,c=vtrOf(x);
+  if(a==='open'){await saveWed(x);return renderVtr(x.id)}if(a==='back')return renderWed(x.id);
+  if(a==='asvc'||a==='apos'){if(a==='asvc')c.svc.push('');else c.pos.push({t:'',p:''});await saveWed(x);vRe();const f=body.querySelectorAll(a==='asvc'?'[data-vl^="svc."]':'[data-vl$=".t"]');const l=f[f.length-1];if(l)l.focus();return}
+  if(a==='dsvc'||a==='dpos'){(a==='dsvc'?c.svc:c.pos).splice(+b.dataset.i,1);await vSync(x);return vRe()}
+  if(a==='imp'){const i=$('#vtrPdf');i.value='';return i.click()}
+  if(a==='pdf'){if(!vSum(c))return toast('Bitte mindestens eine Position mit Preis eintragen');if(!String(c.names||'').trim())return toast('Bitte den Kunden eintragen');
+    busy(true);try{const blob=await vtrPdf(c);c.pdfAt=Date.now();await vSync(x);await deliver(blob,`Vertrag ${c.names}.pdf`.replace(/[\/\\:?*"<>|]/g,'-').replace(/\s+/g,' '))}catch(err){console.error(err);toast('PDF konnte nicht erstellt werden: '+err.message)}finally{busy(false)}}});
+
+/* Papierkram-Angebot einlesen */
+async function vImport(x,file){busy(true);try{const P=await import('./vendor/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',location.href).href;
+  const doc=await P.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const lines=[];
+  for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n),tc=await pg.getTextContent(),rows=[];
+    for(const it of tc.items){const s=it.str;if(!s||!s.trim())continue;const y=it.transform[5],xx=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<2.5);if(!r){r={y,it:[]};rows.push(r)}r.it.push({x:xx,s:s.trim()})}
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.it.sort((a,b)=>a.x-b.x);r.txt=r.it.map(i=>i.s).join(' ');lines.push(r)})}
+  const r=parseOffer(lines);if(!r.pos.length&&!r.names)throw new Error('Kein Papierkram-Angebot erkannt');
+  const c=vtrOf(x);if(r.names)c.names=r.names;if(r.street)c.street=r.street;if(r.city)c.city=r.city;if(r.date)c.date=r.date;if(r.offerNo)c.offerNo=r.offerNo;
+  if(r.pos.length)c.pos=r.pos.map(p=>({t:p.t,p:p.p}));if(r.svc.length){const h=r.svc.join(' ').match(/(\d+)\s*Stunden/);c.svc=r.svc;if(h){c.pkg=`ein individuelles ${h[1]} Stunden Paket`;if(!c.svc.some(s=>/^Begleitung bis/.test(s)))c.svc.push(`Begleitung bis ${h[1]} Stunden (Zeitrahmen noch abzustimmen)`)}}
+  if(r.names&&!x.couple)x.couple=r.names;await vSync(x);toast(`Angebot ${r.offerNo||''} übernommen – bitte prüfen`);renderVtr(x.id)}
+  catch(err){console.error(err);toast('Angebot konnte nicht gelesen werden: '+err.message)}finally{busy(false)}}
+function parseOffer(L){const T=L.map(l=>l.txt),out={names:'',street:'',city:'',date:'',offerNo:'',pos:[],svc:[]},dt=s=>{const m=s.match(/(\d{2})\.(\d{2})\.(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''};
+  const pn=s=>num(String(s).replace(/[€\s]/g,''));
+  const si=T.findIndex(t=>/GbR/.test(t)&&/\|/.test(t)),bi=T.findIndex(t=>/^Betreff\b/.test(t));
+  if(si>=0&&bi>si){const rc=T.slice(si+1,bi).filter(t=>t.trim());out.names=(rc[0]||'').trim();if(rc.length>=3){out.street=rc[1];out.city=rc[rc.length-1]}else if(rc.length===2)out.city=rc[1]}
+  if(bi>=0&&T[bi+1]){const v=T[bi+1];out.date=dt(v);const o=v.match(/\bA-\d+(?:-\d+)?/);if(o)out.offerNo=o[0]}
+  const hi=T.findIndex(t=>/Pos\./.test(t)&&/Beschreibung/.test(t));
+  if(hi>=0){const H=L[hi].it,xd=(H.find(i=>/^Beschreibung/.test(i.s))||{x:H[0].x+15}).x,xm=(H.find(i=>/^Menge/.test(i.s))||{x:330}).x;let cur=null;
+    for(let k=hi+1;k<L.length;k++){const t=T[k];if(/^Gesamt\b/.test(t)||/Gemäß|Seite \d+ von/.test(t)||/^(Zwischensumme|Summe)/.test(t))break;
+      const it=L[k].it,no=it.find(i=>i.x<xd-3&&/^\d+\.?$/.test(i.s)),desc=it.filter(i=>i.x>=xd-3&&i.x<xm-3).map(i=>i.s).join(' ').trim(),nums=it.filter(i=>i.x>=xm-3).map(i=>i.s);
+      if(no){const prices=nums.filter(s=>/^-?[\d.]+,\d{2}$/.test(s));cur={t:'',p:prices.length?pn(prices[prices.length-1]):'',lines:[]};out.pos.push(cur)}
+      if(cur&&desc)cur.lines.push(desc)}
+    for(const p of out.pos){const parts=[''];for(const l of p.lines){if(/^[–•-]\s/.test(l))parts.push(l.replace(/^[–•-]\s+/,''));else parts[parts.length-1]+=(parts[parts.length-1]?' ':'')+l}
+      p.t=(parts.shift()||'').trim();p.t=p.t.charAt(0).toUpperCase()+p.t.slice(1);
+      for(const s of parts){const v=s.trim().replace(/\s+/g,' ');if(v)out.svc.push(v)}delete p.lines}}
+  return out}
+
+/* PDF erzeugen */
+let _pdfLib;function loadPdfLib(){return _pdfLib||(_pdfLib=new Promise((res,rej)=>{if(window.PDFLib)return res(window.PDFLib);const s=document.createElement('script');s.src='vendor/pdf-lib.min.js';s.onload=()=>res(window.PDFLib);s.onerror=()=>{_pdfLib=null;rej(new Error('PDF-Modul nicht geladen – Internet prüfen'))};document.head.appendChild(s)}))}
+function vtrDoc(c){const {T,pct,A,R}=vSplit(c),pos=(c.pos||[]).filter(p=>p.t||num(p.p)),svc=(c.svc||[]).map(s=>s.trim()).filter(Boolean),out=[];
+  const P=(t,o={})=>out.push({k:'p',t,...o}),H=t=>out.push({k:'h',t}),B=t=>out.push({k:'b',t});
+  out.push({k:'title'});
+  H('1. Vertragsgegenstand');P(`Der Fotograf verpflichtet sich, am ${deDate(c.date)||'__________'} die Hochzeitsfotografie für den Kunden durchzuführen. Die gebuchte Leistung ist ${c.pkg||'ein individuelles Paket'}, welches folgende Leistungen umfasst:`);svc.forEach(B);
+  H('2. Vergütung');
+  if(pos.length>1){P(`Die Vergütung für die erbrachten Dienstleistungen beträgt insgesamt ${eurV(T)} und setzt sich wie folgt zusammen:`);pos.forEach(p=>B(`${p.t}: ${eurV(num(p.p))}`));P('Die Vergütung ist wie folgt zu zahlen:')}
+  else P(`Die Vergütung für die erbrachten Dienstleistungen beträgt ${eurV(T)} und ist wie folgt zu zahlen:`);
+  B(`${eurV(A)} bei Vertragsunterzeichnung als Anzahlung direkt nach Zusendung der entsprechenden Rechnung (dies entspricht ${pct}% der Gesamtsumme)`);
+  B(`Der Restbetrag von ${eurV(R)} ist direkt nach Zusendung der Schlussrechnung zusammen mit den Fotos fällig (dies entspricht ${100-pct}% der Gesamtsumme).`);
+  H('3. Rechte und Nutzungsbedingungen');P('Der Fotograf behält sich das Urheberrecht an allen erstellten Fotos vor. Der Kunde erhält ein Nutzungsrecht für private Zwecke. Eine kommerzielle Nutzung bedarf der vorherigen schriftlichen Zustimmung des Fotografen.');
+  H('4. Stornierung und Änderungen');P('Stornierungen oder Änderungen des Termins müssen schriftlich erfolgen und können zu zusätzlichen Kosten führen.');P('Eine Stornierung ist bis 14 Tage vor dem vereinbarten Termin schriftlich möglich. Bei Stornierung behält der Fotograf die gesamte Anzahlung ein.');P('Bei einer Stornierung unter 14 Tagen ist die Restzahlung in voller Höhe fällig, abzgl. hinfälliger vereinbarter Druckleistungen (wie Fotoabzüge, Leinwanddruck o. ä.).');
+  H('5. Haftungsausschluss');P('Der Fotograf haftet nicht für Schäden oder Verluste, die durch höhere Gewalt oder unvorhergesehene Umstände entstehen.');
+  H('6. Gerichtsstand und anwendbares Recht');P('Für alle Streitigkeiten aus oder im Zusammenhang mit diesem Vertrag gilt ausnahmslos das deutsche Recht. Gerichtsstand ist stets Ort des Beklagten.');
+  H('7. Sonstiges');P('Änderungen oder Ergänzungen dieses Vertrags bedürfen der Schriftform.');P('Dieser Vertrag tritt am Datum der Unterzeichnung in Kraft und wird von beiden Parteien unterzeichnet.');
+  out.push({k:'sign'});return out}
+async function vtrPdf(c){const {PDFDocument,StandardFonts,rgb}=await loadPdfLib();const d=await PDFDocument.create();d.setTitle('Dienstleistungsvertrag '+c.names);d.setAuthor('Zweistil Fotografie');d.setCreator('Zweistil-App');
+  const F=await d.embedFont(StandardFonts.Helvetica),FB=await d.embedFont(StandardFonts.HelveticaBold);let logo=null;try{logo=await d.embedPng(await (await fetch('logo.png')).arrayBuffer())}catch(e){}
+  const clean=(s,f=F)=>[...String(s||'')].map(ch=>{try{f.widthOfTextAtSize(ch,10);return ch}catch(e){return ({'‚':"'",'‘':"'",'’':"'",'…':'...',' ':' ',' ':' '})[ch]||''}}).join('');
+  const W=595.28,Hh=841.89,ML=72,MR=72,TW=W-ML-MR,TOP=Hh-128,BOT=60,ink=rgb(.13,.13,.13);let pg,y;
+  const np=()=>{pg=d.addPage([W,Hh]);if(logo){const w=58,h=w*logo.height/logo.width;pg.drawImage(logo,{x:ML-6,y:Hh-36-h,width:w,height:h})}y=TOP};
+  const wrap=(t,f,sz,w)=>{const out=[];for(const para of clean(t,f).split('\n')){let line='';for(const word of para.split(' ')){const tt=line?line+' '+word:word;if(f.widthOfTextAtSize(tt,sz)>w&&line){out.push(line);line=word}else line=tt}out.push(line)}return out};
+  const txt=(t,{f=F,sz=10.5,x=ML,w=TW,lh=15.5,center=false,after=6,ind=0}={})=>{const ls=wrap(t,f,sz,w-ind);for(const [i,l] of ls.entries()){if(y-lh<BOT)np();y-=lh;const lx=center?(W-f.widthOfTextAtSize(l,sz))/2:x+(i?ind:0);pg.drawText(l,{x:lx,y,size:sz,font:f,color:ink})}y-=after};
+  np();const names=String(c.names||'').split(/\s*(?:&|\bund\b)\s*/).map(s=>s.trim()).filter(Boolean);
+  for(const b of vtrDoc(c)){
+    if(b.k==='title'){y=Hh-150;txt('Dienstleistungsvertrag',{f:FB,sz:15,center:true,after:2});txt('-für die fotografische Begleitung eurer Hochzeit-',{center:true,after:22});
+      for(const [t,a] of [['Zwischen',10],['Dennis Vanselow & Pascal Ziegs GbR – Zweistil Fotografie',4],['Hohfuhrstraße 16, 58509 Lüdenscheid',4],['(im Folgenden „Fotograf“ genannt)',10],['und',10],[c.names,4],[[c.street,c.city].filter(Boolean).join(', '),4],['(im Folgenden „Kunde“ genannt)',30]])if(t)txt(t,{center:true,after:a})}
+    else if(b.k==='h'){if(y-60<BOT)np();y-=8;txt(b.t,{f:FB,sz:11,after:4})}
+    else if(b.k==='b')txt('- '+b.t,{after:5,ind:8})
+    else if(b.k==='p')txt(b.t,{after:7})
+    else if(b.k==='sign'){if(y-160<BOT)np();y-=14;txt(`${c.place||'Lüdenscheid'}, der ${deDate(c.signDate)||'__________'}`,{after:16});
+      const yl=y;txt('Fotograf:',{after:0});y=yl;txt('Kunde:',{x:300,after:0});y-=62;
+      const ln=(x1,x2,label)=>{pg.drawLine({start:{x:x1,y},end:{x:x2,y},thickness:.6,color:rgb(.55,.55,.55)});pg.drawText(clean(label),{x:x1,y:y-14,size:9.5,font:F,color:ink})};
+      ln(ML,ML+170,c.signer||'Pascal Ziegs');const cn=names.length>1?names:[c.names||''];cn.slice(0,2).forEach((n,i)=>ln(cn.length>1?300+i*128:300,cn.length>1?300+i*128+112:520,n))}}
+  const n=d.getPageCount();d.getPages().forEach((p,i)=>{const s=`Seite ${i+1} von ${n}`;p.drawText(s,{x:W-MR-F.widthOfTextAtSize(s,8),y:32,size:8,font:F,color:rgb(.55,.55,.55)})});
+  return new Blob([await d.save()],{type:'application/pdf'})}
 
 
 /* ---------- Hinweise, Badge & Erinnerungen ---------- */
