@@ -647,6 +647,7 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 <script src="https://unpkg.com/leaflet-rotate@0.6.2/dist/leaflet-rotate.js"></script>
 <script src="qrcode.js"></script>
 <script>
+var RADAR_ON=false; /* Regenradar vorerst ausgeblendet */
 {
 /* ---------- Konstanten ---------- */
 const ENVS=[['wiese','Wiese & Feld','#7aa83f'],['wald','Wald','#2f6b45'],['wasser','See & Wasser','#2f7fb8'],['fluss','Fluss & Bach','#3fa0b5'],
@@ -787,7 +788,7 @@ const map=L.map('map',{zoomControl:false,attributionControl:true,doubleClickZoom
 map.attributionControl.setPrefix(false).setPosition('bottomleft');
 let base=null;
 function setLayer(k){if(!LAYERS[k])k='osm';if(base)map.removeLayer(base);base=L.tileLayer(LAYERS[k].url,LAYERS[k].o).addTo(map);map.getContainer().classList.toggle('dark-tiles',k!=='sat');ls.set('layer',k);
-  $('#layerMenu').innerHTML=Object.entries(LAYERS).map(([id,l])=>`<button data-layer="${id}" aria-pressed="${id===k}">${esc(l.name)}</button>`).join('')+`<button data-radar aria-pressed="${!!(window.RAD&&RAD.on)}">🌧 Regenradar</button>`}
+  $('#layerMenu').innerHTML=Object.entries(LAYERS).map(([id,l])=>`<button data-layer="${id}" aria-pressed="${id===k}">${esc(l.name)}</button>`).join('')+(RADAR_ON?`<button data-radar aria-pressed="${!!(window.RAD&&RAD.on)}">🌧 Regenradar</button>`:'')}
 setLayer(ls.get('layer','osm'));
 const markers=L.layerGroup().addTo(map),overlay=L.layerGroup().addTo(map);let meMarker=null;
 map.on('moveend',()=>ls.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
@@ -2064,8 +2065,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.13.0',APPV='v'+VERSION;
+const VERSION='2.13.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.13.1','Regenradar vorerst aus der Karte genommen; auf der Startseite steht dafür „Aufgaben“'],
  ['2.13.0','Hochzeitsvertrag in der App: Positionen mit Preisen, 30/70-Aufteilung automatisch, Papierkram-Angebot einlesen und Vertrag als PDF für Adobe Sign erzeugen'],
  ['2.12.0','Nacharbeit nach der Hochzeit: Sichten, Bearbeiten, Galerie, Danke-Mail und Bewertung mit einem Tipp als Aufgaben – mit Deadlines und Zuständigkeit; Hinweis, wenn sie nach der Hochzeit noch fehlt'],
  ['2.11.0','Neuer Bereich „Aufgaben“ in der Orga: To-dos für Zweistil mit Bereich, Deadline, Zuständigkeit (Pascal/Dennis), Wichtig-Markierung und Kalender-Erinnerung; Messe-Aufgaben bekommen Deadlines und erscheinen dort mit'],
@@ -2873,7 +2875,7 @@ function renderHome(){S.view='home';const now=new Date(),h=now.getHours(),t=toda
    ${week.length?`<h3>Diese Woche</h3>${week.map(e=>orgRow((e.k==='f'?fairItems():orgItems()).find(i=>i.k===e.k&&i.id===e.x.id))).join('')}`:''}
    <h3>Schnellzugriff</h3><div class="qgrid">
     <button data-hq="wed">${ic('plus')}<span>Hochzeit</span></button><button data-hq="shoot">${ic('plus')}<span>Shooting</span></button><button data-hq="spot">${ic('pin')}<span>Spot hier</span></button>
-    <button data-hq="radar"><span class="qe">🌧</span><span>Regenradar</span></button><button data-hq="poses">${ic('img')}<span>Posen</span></button><button data-act="card">${ic('qr')}<span>Visitenkarte</span></button></div>`,true);
+    ${RADAR_ON?`<button data-hq="radar"><span class="qe">🌧</span><span>Regenradar</span></button>`:`<button data-hq="tasks">${ic('check')}<span>Aufgaben</span></button>`}<button data-hq="poses">${ic('img')}<span>Posen</span></button><button data-act="card">${ic('qr')}<span>Visitenkarte</span></button></div>`,true);
   homeWeather().then(d=>{const el=$('#hwx');if(!el)return;const c=d.current,dd=d.daily;el.innerHTML=`<b>${Math.round(c.temperature_2m)}°</b><span>${esc(WXC[c.weather_code]||'')} · ${HOME.name}<br><small>${Math.round(dd.temperature_2m_min[0])}° / ${Math.round(dd.temperature_2m_max[0])}° · Regen ${dd.precipitation_probability_max[0]??0} % · Wind ${Math.round(c.wind_speed_10m)} km/h</small></span>`}).catch(()=>{const el=$('#hwx');if(el)el.innerHTML='<span class="ex">Wetter gerade nicht abrufbar.</span>'});
   if(nx){const q=evPlace(nx);if(q&&q.lat!=null&&days(nx.d)<=15)fillWeather($('#wxHome'),q.lat,q.lng,nx.d,nx.tm,+nx.x.duration||90)}}
 body.addEventListener('click',e=>{if(e.target.closest('[data-hset]')){$('#btnMenu').click();return}const m=e.target.closest('[data-hmap]');if(m){window.open(evMaps(JSON.parse(m.dataset.hmap)),'_blank');return}
@@ -2883,6 +2885,7 @@ body.addEventListener('click',e=>{if(e.target.closest('[data-hset]')){$('#btnMen
   if(a==='poses'){S.libTypes=[];return renderPoseLib()}
   if(a==='map'){closeSheet();return}
   if(a==='radar'){closeSheet();radarToggle(true);return}
+  if(a==='tasks')return renderTasks();
   if(a==='spot'){closeSheet();setTimeout(()=>{const h=document.querySelector('[data-add=here]');if(h)h.click()},250)}});
 
 
