@@ -1150,7 +1150,7 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
    <h3>Tipps</h3><p class="note">Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Als App gestartet bleiben die Daten dauerhaft und Standort/Kamera funktionieren.<br><br>KML lässt sich in Google My Maps oder Google Earth importieren, GPX in Navi- und Wander-Apps. Ein Backup kannst du auf einem zweiten Gerät einlesen; vorhandene Spots werden zusammengeführt.</p>`,true)}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function deliver(blob,name){const file=new File([blob],name,{type:blob.type});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const stamp=()=>todayISO();
 async function backup(){busy(true);try{const photos=[];for(const list of S.photos.values())for(const p of list){const {blob,thumb,...m}=p;photos.push({...m,data:await blobToData(blob),thumbData:await blobToData(thumb||blob)})}
@@ -2065,8 +2065,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.14.0',APPV='v'+VERSION;
+const VERSION='2.14.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.14.1','Beim Exportieren (PDF, Word, Backup …) entsteht keine zusätzliche Textdatei mehr'],
  ['2.14.0','Vertrag: breite, mitwachsende Felder, Reihenfolge per Pfeil, Pascal und Dennis unterschreiben digital (eingebettet), Ausgabe als PDF und Word'],
  ['2.13.1','Regenradar vorerst aus der Karte genommen; auf der Startseite steht dafür „Aufgaben“'],
  ['2.13.0','Hochzeitsvertrag in der App: Positionen mit Preisen, 30/70-Aufteilung automatisch, Papierkram-Angebot einlesen und Vertrag als PDF für Adobe Sign erzeugen'],
