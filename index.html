@@ -2095,8 +2095,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.35.0',APPV='v'+VERSION;
+const VERSION='2.35.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.35.1','Gutscheine: aus Papierkram übernommene Gutscheine können nicht neu erzeugt werden und bekommen keine neue Rechnung – dafür einen neuen Gutschein-Vorgang anlegen'],
  ['2.35.0','Gutscheine & Papierkram: Stornos richtig erkennen – stornierte Rechnungen und Storno-Belege (…-S, Minusbetrag) zählen nie als Verkauf oder Zahlung; Gutscheine mit stornierter Rechnung stehen unter „Storniert – nicht einlösen“. Bezahlte Rechnungen werden täglich nachgeprüft (falls später storniert). Import erkennt Einlösungen in späteren Rechnungen und verknüpft neu ausgestellte Rechnungen. Umsatz-Übersicht zählt Storno-Belege nicht mehr doppelt ab'],
  ['2.34.0','Gutscheine erzeugen: Druck-PDF (A5) und digitale Bilder im Zweistil-Design, personalisiert (Für, Von, persönliche Nachricht); jede Karte bekommt einen eindeutigen Prüfcode und QR-Code. Neu: „Gutschein prüfen / einlösen“ zeigt Echtheit, Zahlung, Gültigkeit und Restwert und erfasst die Einlösung'],
  ['2.33.0','Gutscheine: bestehende Gutscheine aus Papierkram-Rechnungen laden – Gutscheinnummer wird aus der Rechnung übernommen, ausgestellt am Rechnungsdatum, gültig 3 Jahre ab Rechnungsdatum; Rechnung wird verknüpft, doppelte werden übersprungen'],
@@ -3294,6 +3295,7 @@ function renderGs(){S.view='gs';gsFix();const L=[...S.gs],by=k=>L.filter(v=>gsSt
 async function newGs(){const t=Date.now(),d=todayISO(),v={id:uid(),no:gsNextNo(),code:gsNewCode(),buyer:'',from:'',to:'',msg:'',what:'Wertgutschein',value:'',issued:d,exp:gsExp(d),bill:'rg',red:[],docs:[],notes:'',created:t};await saveGs(v);renderGsEdit(v.id)}
 function gsRefOpts(sel){const L=[...S.weds.filter(w=>w.status!=='abgesagt').map(w=>['w:'+w.id,'💍 '+(w.couple||'Hochzeit'),w.date||'']),...S.shoots.filter(s=>!s.wedDay&&shootStatus(s)!=='abgesagt').map(s=>['s:'+s.id,'📷 '+(s.name||'Shooting'),s.date||''])].sort((a,b)=>b[2].localeCompare(a[2]));
   return `<option value="">– keinem Termin zugeordnet –</option>${L.map(([k,l,d])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(l)}${d?' · '+fmtD(d):''}</option>`).join('')}`}
+const gsImp=v=>!!v.imp||/^Aus Papierkram übernommen/.test(v.notes||'');
 const gsHead=v=>{const [sl,sc]=GSST[gsState(v)];return `<b style="color:${sc}">${sl}</b> · Restwert <b>${eurV(gsRest(v))}</b>${v.exp?` · gültig bis ${fmtD(v.exp)}`:''}`};
 function renderGsEdit(id){const v=gsGet(id);if(!v)return renderGs();S.view='gsv';S.gsId=id;const st=gsState(v),[sl,sc]=GSST[st],b=v.bill||'rg',ex=gsExp(v.issued);
   const F=(l,k,type='text',ph='')=>`<label>${l}<input type="${type}" data-gk="${k}" value="${esc(v[k]??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
@@ -3311,13 +3313,13 @@ function renderGsEdit(id){const v=gsGet(id);if(!v)return renderGs();S.view='gsv'
    ${v.exp!==ex?`<p class="ex">Gesetzlich gilt ein Gutschein mindestens 3 Jahre zum Jahresende (§§ 195, 199 BGB) – also bis ${fmtD(ex)}. <button type="button" class="lnk" data-gsa="exp">Übernehmen</button></p>`:''}
    <h3>Abrechnung</h3><div class="seg" data-gsb>${GSB.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${b===k}">${l}</button>`).join('')}</div>
    ${b==='rg'?`<div class="card pkc">${inv}${!gsInv(v).length?`<div class="two">${F('Rechnungs-Nr.','invNo','text','R-…')}${F('Betrag €','invAmt','text',String(v.value||''))}</div><div class="two">${F('Rechnungsdatum','invDate','date')}${F('Bezahlt am','invPaid','date')}</div>`:''}
-     <div class="pkbtn">${pkOn()?`<button type="button" class="btn" data-gsa="link">${ic('list')} Rechnung aus Papierkram verknüpfen</button>${!gsInv(v).length?`<button type="button" class="btn" data-gsa="pkinv">${ic('plus')} Rechnung als Entwurf in Papierkram</button>`:''}`:''}</div></div>`
+     <div class="pkbtn">${pkOn()&&!gsImp(v)&&!gsInv(v).length?`<button type="button" class="btn" data-gsa="link">${ic('list')} Rechnung aus Papierkram verknüpfen</button>${!String(v.invNo||'').trim()?`<button type="button" class="btn" data-gsa="pkinv">${ic('plus')} Rechnung als Entwurf in Papierkram</button>`:''}`:''}</div></div>`
    :b==='offen'?`<p class="ex">Noch keine Rechnung – der Umsatz kommt erst, wenn der Gutschein eingelöst und abgerechnet wird. Er zählt in der Übersicht als „kommt noch“.</p>`:`<p class="ex">Verschenkt, z. B. Gewinnspiel oder Kooperation – zählt nicht als Umsatz.</p>`}
-   <h3>Gutschein erzeugen</h3><div class="card"><label>Persönliche Nachricht (optional, Rückseite)<textarea data-gk="msg" rows="2" maxlength="160" placeholder="z. B. Alles Liebe zum Hochzeitstag!">${esc(v.msg||'')}</textarea></label>
+   ${gsImp(v)?`<h3>Gutschein</h3><div class="card"><p class="ex" style="margin:0 0 8px">Aus Papierkram übernommen – dieser Gutschein wurde schon ausgegeben. Hier wird deshalb kein neuer Gutschein erzeugt und keine neue Rechnung angelegt. Für einen neuen Gutschein bitte einen neuen Gutschein-Vorgang anlegen.</p><button type="button" class="btn" data-og="newgs">${ic('plus')} Neuer Gutschein-Vorgang</button></div>`:`<h3>Gutschein erzeugen</h3><div class="card"><label>Persönliche Nachricht (optional, Rückseite)<textarea data-gk="msg" rows="2" maxlength="160" placeholder="z. B. Alles Liebe zum Hochzeitstag!">${esc(v.msg||'')}</textarea></label>
      <div class="kv"><span>Prüfcode</span><b style="font-family:ui-monospace,monospace;letter-spacing:.06em">${v.code?gsCodeFmt(v.code):'wird beim Erzeugen vergeben'}</b></div>
      <p class="ex" style="margin:6px 0">${gsOutTxt(v)}${!gsPaidOk(v)?' · ⚠️ noch nicht bezahlt':''}</p>
      <div class="vadd"><button type="button" class="btn" data-gsa="mkp">${ic('share')} Druck-PDF (A5)</button><button type="button" class="btn" data-gsa="mkd">${ic('share')} Digital (Bilder)</button></div>
-     <p class="ex" style="margin:6px 0 0">Auf der Rückseite stehen Nummer, Prüfcode und ein QR-Code – damit prüft ihr Echtheit, Zahlung und Restwert.</p></div>
+     <p class="ex" style="margin:6px 0 0">Auf der Rückseite stehen Nummer, Prüfcode und ein QR-Code – damit prüft ihr Echtheit, Zahlung und Restwert.</p></div>`}
    <h3>Unterlagen</h3><div class="card rl">${docs||'<p class="ex" style="margin:0">Noch nichts hochgeladen.</p>'}<div class="vupb"><label class="chip">${ic('share')} Gutschein / Rechnung hochladen<input type="file" class="gsdoc" accept="application/pdf,image/*" hidden></label></div></div>
    <h3>Einlösungen</h3>${red||'<p class="ex">Noch nicht eingelöst.</p>'}
    <div class="vadd"><button type="button" class="btn sm" data-gsa="red">${ic('plus')} Einlösung</button><label class="vbook" style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" class="sw g" data-gsa="done" ${v.done?'checked':''}>komplett eingelöst</label></div>
@@ -3350,7 +3352,7 @@ body.addEventListener('click',async e=>{if(S.view!=='gsv')return;const v=gsGet(S
   if(a==='pkinv')return gsPkInvoice(v);
   if(a==='mkp'||a==='mkd'){await saveGs(v);return gsMake(v,a==='mkp'?'druck':'digital')}
   if(a==='del'&&confirm(`Gutschein ${v.no||''} löschen?`)){await DB.del('vouchers',v.id);S.gs=S.gs.filter(q=>q!==v);renderGs();toast('Gutschein gelöscht','Rückgängig',async()=>{await saveGs(v);renderGsEdit(v.id)},6000)}});
-async function gsPkInvoice(v){const T=num(v.value);if(!T)return toast('Erst den Wert eintragen');if(!String(v.buyer||'').trim())return toast('Erst eintragen, wer den Gutschein gekauft hat');
+async function gsPkInvoice(v){if(gsImp(v)||gsInv(v).length||String(v.invNo||'').trim())return toast('Für diesen Gutschein gibt es schon eine Rechnung – für einen neuen bitte einen neuen Gutschein-Vorgang anlegen');const T=num(v.value);if(!T)return toast('Erst den Wert eintragen');if(!String(v.buyer||'').trim())return toast('Erst eintragen, wer den Gutschein gekauft hat');
   if(!confirm(`Rechnung über ${eurV(T)} an ${v.buyer} als Entwurf in Papierkram anlegen?`))return;
   busy(true);try{let cust=v.pk&&v.pk.cust;if(!cust){const r=await pkApi('contact/companies',{method:'POST',json:{name:v.buyer.trim(),contact_type:'customer',postal_country:'Deutschland'}});if(!r||!r.id)throw new Error('Kunde konnte nicht angelegt werden');cust=r.id}
     const term=await pkTerm(),r=await pkApi('income/invoices',{method:'POST',json:{name:`Gutschein ${v.no||''}`.trim(),document_date:todayISO(),supply_date:v.issued||todayISO(),customer:{id:cust},payment_term:{id:term},
@@ -3393,7 +3395,7 @@ async function gsRender(v){const [fi,bi]=await Promise.all([gsImg('front'),gsImg
   return [f,b]}
 const gsJpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.9));
 function gsFile(v,ext,s=''){return `Gutschein_${(v.no||'Zweistil').replace(/[^\w-]+/g,'_')}${v.to?'_'+v.to.replace(/[^\wäöüÄÖÜß-]+/g,'_'):''}${s}.${ext}`}
-async function gsMake(v,fmt){if(gsStorno(v))return toast('Die Rechnung zu diesem Gutschein ist storniert – kein Gutschein erzeugen');if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
+async function gsMake(v,fmt){if(gsImp(v))return toast('Aus Papierkram übernommen – für einen neuen Gutschein bitte einen neuen Vorgang anlegen');if(gsStorno(v))return toast('Die Rechnung zu diesem Gutschein ist storniert – kein Gutschein erzeugen');if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
   if(S.gs.some(o=>o!==v&&o.no===v.no))return toast(`Die Nummer ${v.no} gibt es schon zweimal – bitte erst ändern`);
   if(!gsPaidOk(v)&&!confirm(v.bill==='rg'?'Die Rechnung ist noch nicht als bezahlt erfasst. Gutschein trotzdem schon erzeugen?':'Für diesen Gutschein ist keine Rechnung hinterlegt. Trotzdem erzeugen?'))return;
   if(!v.code)v.code=gsNewCode();clearTimeout(gsT);busy(true);
@@ -3477,7 +3479,7 @@ async function gsPkImport(){if(!pkOn())return toast('Erst Papierkram in den Eins
         if(old){if(gsStorno(old))relink.push([old,inv]);continue}   /* gleiche Nummer neu berechnet, nachdem die alte Rechnung storniert wurde */
         if(no&&found.some(f=>key(f.no)===key(no)))continue;
         const fm=gsToFrom(l.description);
-        found.push({id:uid(),no,buyer,to:fm,what:gsWhatFrom(l.name,no),value:val,issued:date,exp:gsAddY(date,3),expTouched:true,bill:'rg',red:[],docs:[],
+        found.push({id:uid(),imp:1,no,buyer,to:fm,what:gsWhatFrom(l.name,no),value:val,issued:date,exp:gsAddY(date,3),expTouched:true,bill:'rg',red:[],docs:[],
           notes:`Aus Papierkram übernommen (Rechnung ${invNo} vom ${fmtD(date)}). Einlösungen bitte prüfen.`,created:Date.now(),invDate:date,pk:{cust:cust.id||null,inv:[inv]}})}}}
   catch(err){busy(false);return toast('Papierkram: '+err.message)}
   busy(false);
