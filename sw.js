@@ -1,9 +1,9 @@
 // Zweistil Fotografie Service Worker: App offline verfügbar + besuchte Kartenkacheln zwischenspeichern
-const SHELL_CACHE = 'zweistil-shell-2.35.1';
+const SHELL_CACHE = 'zweistil-shell-2.36.0';
 const TILE_CACHE = 'spotbuch-tiles-v1';
 const MAX_TILES = 4000;
 const SHELL = [
-  './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './logo.png', './qrcode.js', './gs-front.jpg', './gs-back.jpg',
+  './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './logo.png', './qrcode.js', './gs-front.jpg', './gs-back.jpg', './vendor/jsQR.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/leaflet-rotate@0.6.2/dist/leaflet-rotate.js'
