@@ -11,7 +11,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Zweistil">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png" media="(prefers-color-scheme: light)">
+<link rel="apple-touch-icon" href="icon-180-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="favicon-dark.png" media="(prefers-color-scheme: dark)">
+<script>(function(){try{var d=matchMedia('(prefers-color-scheme: dark)').matches,l=document.createElement('link');l.rel='apple-touch-icon';l.href=d?'icon-180-dark.png':'icon-180.png';document.head.appendChild(l)}catch(e){}})()</script>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2089,8 +2093,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.29.3',APPV='v'+VERSION;
+const VERSION='2.29.4',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.29.4','App-Symbol: Zweistil-Logo – schwarz auf weiß im hellen, weiß auf schwarz im dunklen Modus'],
  ['2.29.3','Vertragsentwurf lässt sich löschen (mit Rückgängig); liegt schon ein fertiger Vertrag vor, wird ein Angebot nur verknüpft und ändert nichts'],
  ['2.29.2','Angebote aus Papierkram: Kunde steht groß in der Liste, Suche nach Kunde, Angebot oder Nummer'],
  ['2.29.1','Rechnungen & Angebot: PDF direkt in der App ansehen (ohne Papierkram-Login), abgeschlossene PDFs werden bei der Hochzeit hinterlegt; Knöpfe im Rechnungs-Bereich überlappen nicht mehr'],
