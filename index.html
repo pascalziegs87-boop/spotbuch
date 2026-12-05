@@ -2089,8 +2089,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.29.2',APPV='v'+VERSION;
+const VERSION='2.29.3',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.29.3','Vertragsentwurf lässt sich löschen (mit Rückgängig); liegt schon ein fertiger Vertrag vor, wird ein Angebot nur verknüpft und ändert nichts'],
  ['2.29.2','Angebote aus Papierkram: Kunde steht groß in der Liste, Suche nach Kunde, Angebot oder Nummer'],
  ['2.29.1','Rechnungen & Angebot: PDF direkt in der App ansehen (ohne Papierkram-Login), abgeschlossene PDFs werden bei der Hochzeit hinterlegt; Knöpfe im Rechnungs-Bereich überlappen nicht mehr'],
  ['2.29.0','Belege: alle Papierkram-Kategorien (u. a. Leasing) gruppiert; Beleg-Vorschau beim Prüfen, vergrößerbar mit Zoom, auf dem iPad nebeneinander. Bestehende Rechnungen bei Hochzeiten verknüpfen oder als PDF hochladen; Angebot aus dem Vertrag in Papierkram anlegen, aktualisieren, abschließen und per Mail senden; Rechnungen aus der App abschließen & senden; Schlussrechnung zieht alle Anzahlungen mit Nummer ab; Umsatz zählt Abschläge nicht doppelt'],
@@ -2849,7 +2850,7 @@ async function vSync(x){const c=x.contract,{T,A}=vSplit(c);if(T){x.price=T;x.dep
 function vtrDocsHTML(x){const D=x.docs||[];return `${D.map((d,i)=>d.kind==='rechnung'?'':`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-vd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-vd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('')}`}
 function vtrCard(x){const c=x.contract,D=(x.docs||[]).filter(d=>d.kind!=='rechnung'),up=`<label class="btn ${c||D.length?'sm':''}">${ic('share')} ${D.length?'Weiteres Dokument hochladen':'Vorhandenen Vertrag hochladen'}<input type="file" class="vdocin" accept="application/pdf,image/*,.doc,.docx" hidden></label>`;
   if(!c&&!D.length)return x.status==='abgesagt'?'':`<div class="card nach"><b>Vertrag</b><span>Dienstleistungsvertrag ausfüllen – gern direkt aus eurem Papierkram-Angebot – oder einen bestehenden, schon unterschriebenen Vertrag hochladen.</span><div class="vupb"><button class="btn acc" data-vt="open">${ic('edit')} Vertrag erstellen</button>${up}</div></div>`;
-  const T=c?vSplit(c).T:0;return `<h3>Vertrag</h3><div class="card rl">${c?`<div class="rp"><div><b>${esc(c.names||'Kunde fehlt')}</b><span>${T?eurV(T):'Noch kein Preis'} · ${(c.svc||[]).filter(Boolean).length} Leistungen${vtrCardStatus(c)?' · '+vtrCardStatus(c):''}</span></div><button class="mini mapb" data-vt="open">${ic('edit')} Öffnen</button></div>`:''}${vtrDocsHTML(x)}
+  const T=c?vSplit(c).T:0;return `<h3>Vertrag</h3><div class="card rl">${c?`<div class="rp"><div><b>${esc(c.names||'Kunde fehlt')}</b><span>${T?eurV(T):'Noch kein Preis'} · ${(c.svc||[]).filter(Boolean).length} Leistungen${vtrCardStatus(c)?' · '+vtrCardStatus(c):''}</span></div><span class="vdb"><button class="mini mapb" data-vt="open">${ic('edit')} Öffnen</button><button class="mini" data-vt="vdel" aria-label="Vertragsentwurf löschen">${ic('x')}</button></span></div>`:''}${vtrDocsHTML(x)}
    <div class="vupb">${up}${c?'':`<button class="lnk" data-vt="open">oder neuen Vertrag erstellen</button>`}</div></div>`}
 const VWHO={P:'Pascal Ziegs',D:'Dennis Vanselow'};
 const vSigners=c=>{if(!Array.isArray(c.signers))c.signers=c.signer==='Dennis Vanselow'?['D']:c.signer==='Pascal Ziegs'&&c.sig?['P']:['P','D'];return c.signers};
@@ -2936,7 +2937,7 @@ body.addEventListener('click',async e=>{const x=wed(S.wedId);
   const sg=S.view==='vtr'&&e.target.closest('[data-vsg] button');if(sg&&x){x.contract.signers=sg.dataset.v.split('');await saveWed(x);return vRe()}
   const vp=S.view==='vtr'&&e.target.closest('[data-vpay] button');if(vp&&x){x.contract.pay=vp.dataset.v;await vSync(x);return vRe()}
   const vb=S.view==='vtr'&&e.target.closest('[data-vb]');if(vb&&x){const c=x.contract;const i=c.svc.findIndex(s=>/^Begleitung bis/.test(s));c.svc.splice(i<0?c.svc.length:i,0,vb.dataset.vb);await saveWed(x);toast('Leistung hinzugefügt');return vRe()}
-  const b=e.target.closest('[data-vt]');if(!b||!x)return;const a=b.dataset.vt,c=vtrOf(x);
+  const b=e.target.closest('[data-vt]');if(!b||!x)return;if(b.dataset.vt==='vdel'){const old=x.contract;if(!old)return;const sg=['P','D'].some(k=>vSigOk(old,k));if(!confirm(sg?'Der Entwurf ist schon unterschrieben. Trotzdem löschen?':'Vertragsentwurf aus der App löschen? Hochgeladene Verträge bleiben erhalten.'))return;delete x.contract;await saveWed(x);renderWed(x.id);return toast('Entwurf gelöscht','Rückgängig',async()=>{x.contract=old;await saveWed(x);renderWed(x.id)},6000)}if(b.dataset.vt==='pkest'){S.pkTarget={k:'w',id:S.wedId};return renderPkEst()}const a=b.dataset.vt,c=vtrOf(x);
   if(a==='open'){await saveWed(x);return renderVtr(x.id)}if(a==='back')return renderWed(x.id);
   if(a==='asvc'||a==='apos'||a==='aopt'){vOpenSet().add(a==='asvc'?'svc':'pos');if(a==='asvc')c.svc.push('');else c.pos.push({t:'',p:'',opt:a==='aopt',on:false});await saveWed(x);vRe();const f=body.querySelectorAll(a==='asvc'?'[data-vl^="svc."]':'.vpt');const l=a==='asvc'?f[f.length-1]:body.querySelector(`[data-vl="pos.${c.pos.length-1}.t"]`);if(l){l.focus();l.scrollIntoView({block:'center'})}return}
   if(a==='addisc'){c.ddisc=c.ddisc||[];c.ddisc.push({t:'Rabatt',a:''});await saveWed(x);vRe();const f=body.querySelectorAll('[data-vl$=".a"]');const l=f[f.length-1];if(l)l.focus();return}
@@ -3150,7 +3151,12 @@ async function renderPkEstPick(id){S.view='pkEstPick';busy(true);let e;try{e=awa
    <div class="card kvs"><div class="kv"><span>Summe der Auswahl</span><b id="pkSum">${eurV(items.filter(x=>!x.g&&x.on).reduce((a,x)=>a+x.p,0))}</b></div></div>
    <button type="button" class="btn acc big" data-pke="take">In den Vertrag übernehmen</button>`,true)}
 async function pkTakeId(id){busy(true);let e;try{e=await pkApi('income/estimates/'+id)}catch(err){busy(false);return toast('Fehler: '+err.message)}busy(false);S.pkEst=e;return S.pkTarget&&S.pkTarget.k==='s'?pkTakeS():pkTake()}
-function pkTake(){const x=wed(S.wedId),e=S.pkEst;if(!x||!e)return;const c=vtrOf(x),b=e.billing||{},P=pkParseEst(e);if(!P.pos.length)return toast('Das Angebot hat keine Positionen');
+function pkTake(){const x=wed(S.wedId),e=S.pkEst;if(!x||!e)return;
+  const done=(x.docs||[]).some(d=>d.kind!=='rechnung')||(x.contract&&['P','D'].some(k=>vSigOk(x.contract,k)));
+  if(done){x.pk=Object.assign(x.pk||{},{cust:(e.customer&&e.customer.id)||(x.pk&&x.pk.cust),est:e.id,estNo:e.estimate_no||'',estInfo:{state:e.state,total:e.total_gross,no:e.estimate_no||'',sent:e.sent_on||'',mail:(e.billing&&e.billing.email)||''},estAt:Date.now()});
+    if(!num(x.price)&&+e.total_gross)x.price=+e.total_gross;if(x.contract&&e.estimate_no)x.contract.offerNo=e.estimate_no;
+    return saveWed(x).then(()=>{renderWed(x.id);toast(`Angebot ${e.estimate_no||''} verknüpft – Vertrag bleibt unverändert`)})}
+  const c=vtrOf(x),b=e.billing||{},P=pkParseEst(e);if(!P.pos.length)return toast('Das Angebot hat keine Positionen');
   if(c.pos.some(p=>String(p.t||'').trim()&&num(p.p))&&c.offerNo!==e.estimate_no&&!confirm('Positionen im Vertrag durch das Angebot ersetzen?'))return;
   c.names=b.contact_person||b.company||(e.customer&&e.customer.name)||c.names;if(b.street)c.street=b.street;if(b.zip||b.city)c.city=[b.zip,b.city].filter(Boolean).join(' ');
   const d=pkDate(e.name)||pkDate(P.txt);if(d){c.date=d;if(!x.date)x.date=d}
