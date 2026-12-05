@@ -2093,8 +2093,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.29.4',APPV='v'+VERSION;
+const VERSION='2.30.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.30.0','Bestehende Dokumente überall hochladen: Rechnungen (z. B. Anzahlungsrechnungen), Angebote und Unterlagen bei Hochzeiten und Shootings; Rechnungen aus Papierkram auch bei Shootings verknüpfen; PDFs direkt in der App ansehen'],
  ['2.29.4','App-Symbol: Zweistil-Logo – schwarz auf weiß im hellen, weiß auf schwarz im dunklen Modus'],
  ['2.29.3','Vertragsentwurf lässt sich löschen (mit Rückgängig); liegt schon ein fertiger Vertrag vor, wird ein Angebot nur verknüpft und ändert nichts'],
  ['2.29.2','Angebote aus Papierkram: Kunde steht groß in der Liste, Suche nach Kunde, Angebot oder Nummer'],
@@ -2616,8 +2617,10 @@ function contractFacts(t){const E=s=>num(String(s).replace(/\./g,'').replace(/\s
   m=t.match(/(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)\s*€[^.]{0,80}Anzahlung/i)||t.match(/Anzahlung[^€]{0,80}?(\d{1,3}(?:\.\d{3})*(?:,\d{2})?)\s*€/i);if(m)f.deposit=E(m[1]);
   m=t.match(/(?:Hochzeit(?:stermin|sdatum)?|Termin|Datum der Hochzeit|am)\s*:?\s*(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d{2})/i);if(m)f.date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   return f}
-body.addEventListener('change',async e=>{const el=e.target;if(!el.classList||!el.classList.contains('vdocin')||!el.files[0])return;const x=wed(S.wedId);if(!x)return;let f=el.files[0];
-  if(f.size>25e6)return toast('Datei ist größer als 25 MB');busy(true);
+body.addEventListener('change',async e=>{const el=e.target;if(!el.classList||!el.classList.contains('vdocin')||!el.files[0])return;let f=el.files[0];
+  if(f.size>25e6)return toast('Datei ist größer als 25 MB');const dk=el.dataset.kind||'';
+  if(S.view==='shoot'||dk){entFromView();const {E,x}=entCur();if(!x)return;busy(true);try{if(/^image\//.test(f.type))f=await pkShrink(f);x.docs=(x.docs||[]).concat({id:uid(),kind:dk||'dok',name:f.name||'Dokument',mime:f.type||'application/octet-stream',size:f.size,at:todayISO(),blob:f});await E.save(x);S.entK=null;E.show(x.id);toast(dk==='angebot'?'Angebot hochgeladen':'Dokument hochgeladen')}catch(err){toast('Hochladen ging nicht: '+err.message)}finally{busy(false)}return}
+  const x=wed(S.wedId);if(!x)return;busy(true);
   try{if(/^image\//.test(f.type))f=await pkShrink(f);const d={id:uid(),name:f.name||'Vertrag',mime:f.type||'application/octet-stream',size:f.size,at:todayISO(),signed:true,blob:f};
     let facts={};if(/pdf/.test(d.mime)){try{facts=contractFacts(await pdfText(f))}catch(err){}}
     x.docs=(x.docs||[]).concat(d);if(!['vertrag','anzahlung','vorbereitung','bearbeitung','geliefert','abgeschlossen','abgesagt'].includes(x.status))x.status='vertrag';
@@ -2625,11 +2628,11 @@ body.addEventListener('change',async e=>{const el=e.target;if(!el.classList||!el
     busy(false);if(ch.length&&confirm(`Im Vertrag gefunden:\n${ch.map(c=>'• '+c[2]).join('\n')}\n\nBei der Hochzeit übernehmen?`))for(const [k,v] of ch)x[k]=v;
     await saveWed(x);renderWed(x.id);toast('Vertrag hochgeladen'+(ch.length?'':' – Honorar bei Bedarf unter „Bearbeiten“ eintragen'))}
   catch(err){toast('Hochladen ging nicht: '+err.message)}finally{busy(false)}});
-body.addEventListener('click',async e=>{const b=e.target.closest('[data-vd]');if(!b||S.view!=='wed')return;const x=wed(S.wedId);if(!x)return;const d=(x.docs||[])[+b.dataset.i];if(!d)return;
+body.addEventListener('click',async e=>{const b=e.target.closest('[data-vd]');if(!b||(S.view!=='wed'&&S.view!=='shoot'))return;S.entK=null;const {E,x}=entCur();if(!x)return;const d=(x.docs||[])[+b.dataset.i];if(!d)return;
   const bl=d.blob instanceof Blob?new Blob([d.blob],{type:d.mime}):null;
-  if(b.dataset.vd==='open'){if(!bl)return toast('Datei ist auf diesem Gerät noch nicht da – kurz synchronisieren');return window.open(URL.createObjectURL(bl),'_blank')}
+  if(b.dataset.vd==='open'){if(!bl)return toast('Datei ist auf diesem Gerät noch nicht da – kurz synchronisieren');if(/pdf/.test(d.mime||'')){busy(true);try{const pg=await pdfPages(bl);S.pkPdfBlob={bl,nm:d.name};viewPages(pg,`<button type="button" data-pkshare aria-label="Teilen">${ic('share')}</button>`)}catch(err){window.open(URL.createObjectURL(bl),'_blank')}finally{busy(false)}return}if(/^image\//.test(d.mime||''))return viewPages([URL.createObjectURL(bl)]);return window.open(URL.createObjectURL(bl),'_blank')}
   if(b.dataset.vd==='share'){if(!bl)return toast('Datei ist auf diesem Gerät noch nicht da');return deliver(bl,d.name)}
-  if(b.dataset.vd==='del'&&confirm(`„${d.name}“ entfernen?`)){x.docs=x.docs.filter(q=>q!==d);await saveWed(x);renderWed(x.id);toast('Entfernt','Rückgängig',async()=>{x.docs.push(d);await saveWed(x);renderWed(x.id)},6000)}});
+  if(b.dataset.vd==='del'&&confirm(`„${d.name}“ entfernen?`)){x.docs=x.docs.filter(q=>q!==d);await E.save(x);E.show(x.id);toast('Entfernt','Rückgängig',async()=>{x.docs.push(d);await E.save(x);E.show(x.id)},6000)}});
 
 /* ---------- Hochzeitsmessen ---------- */
 S.fairs=[];
@@ -2852,8 +2855,8 @@ function vtrOf(x){if(!x.contract){const h=+x.hours||0;x.contract={names:x.couple
 const vSum=c=>Math.round(((c.pos||[]).filter(p=>!p.opt||p.on).reduce((a,p)=>a+Math.round(num(p.p)*(1-Math.min(100,Math.max(0,num(p.disc)))/100)*100)/100,0)-(c.ddisc||[]).reduce((a,d)=>a+num(d.a),0))*100)/100;
 function vSplit(c){const T=vSum(c),pay=c.pay||'split',pct=pay==='split'?(num(c.pct)||30):pay==='before'?100:0,A=c.depAmt!=null&&pay==='split'?c.depAmt:Math.round(T*pct)/100;return {T,pct,A,R:Math.round((T-A)*100)/100,pay}}
 async function vSync(x){const c=x.contract,{T,A}=vSplit(c);if(T){x.price=T;x.deposit=A}if(c.date&&!x.date)x.date=c.date;await saveWed(x)}
-function vtrDocsHTML(x){const D=x.docs||[];return `${D.map((d,i)=>d.kind==='rechnung'?'':`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-vd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-vd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('')}`}
-function vtrCard(x){const c=x.contract,D=(x.docs||[]).filter(d=>d.kind!=='rechnung'),up=`<label class="btn ${c||D.length?'sm':''}">${ic('share')} ${D.length?'Weiteres Dokument hochladen':'Vorhandenen Vertrag hochladen'}<input type="file" class="vdocin" accept="application/pdf,image/*,.doc,.docx" hidden></label>`;
+function vtrDocsHTML(x){const D=x.docs||[];return `${D.map((d,i)=>d.kind==='rechnung'||d.kind==='angebot'?'':`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-vd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-vd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('')}`}
+function vtrCard(x){const c=x.contract,D=(x.docs||[]).filter(d=>d.kind!=='rechnung'&&d.kind!=='angebot'),up=`<label class="btn ${c||D.length?'sm':''}">${ic('share')} ${D.length?'Weiteres Dokument hochladen':'Vorhandenen Vertrag hochladen'}<input type="file" class="vdocin" accept="application/pdf,image/*,.doc,.docx" hidden></label>`;
   if(!c&&!D.length)return x.status==='abgesagt'?'':`<div class="card nach"><b>Vertrag</b><span>Dienstleistungsvertrag ausfüllen – gern direkt aus eurem Papierkram-Angebot – oder einen bestehenden, schon unterschriebenen Vertrag hochladen.</span><div class="vupb"><button class="btn acc" data-vt="open">${ic('edit')} Vertrag erstellen</button>${up}</div></div>`;
   const T=c?vSplit(c).T:0;return `<h3>Vertrag</h3><div class="card rl">${c?`<div class="rp"><div><b>${esc(c.names||'Kunde fehlt')}</b><span>${T?eurV(T):'Noch kein Preis'} · ${(c.svc||[]).filter(Boolean).length} Leistungen${vtrCardStatus(c)?' · '+vtrCardStatus(c):''}</span></div><span class="vdb"><button class="mini mapb" data-vt="open">${ic('edit')} Öffnen</button><button class="mini" data-vt="vdel" aria-label="Vertragsentwurf löschen">${ic('x')}</button></span></div>`:''}${vtrDocsHTML(x)}
    <div class="vupb">${up}${c?'':`<button class="lnk" data-vt="open">oder neuen Vertrag erstellen</button>`}</div></div>`}
@@ -3157,7 +3160,7 @@ async function renderPkEstPick(id){S.view='pkEstPick';busy(true);let e;try{e=awa
    <button type="button" class="btn acc big" data-pke="take">In den Vertrag übernehmen</button>`,true)}
 async function pkTakeId(id){busy(true);let e;try{e=await pkApi('income/estimates/'+id)}catch(err){busy(false);return toast('Fehler: '+err.message)}busy(false);S.pkEst=e;return S.pkTarget&&S.pkTarget.k==='s'?pkTakeS():pkTake()}
 function pkTake(){const x=wed(S.wedId),e=S.pkEst;if(!x||!e)return;
-  const done=(x.docs||[]).some(d=>d.kind!=='rechnung')||(x.contract&&['P','D'].some(k=>vSigOk(x.contract,k)));
+  const done=(x.docs||[]).some(d=>d.kind!=='rechnung'&&d.kind!=='angebot')||(x.contract&&['P','D'].some(k=>vSigOk(x.contract,k)));
   if(done){x.pk=Object.assign(x.pk||{},{cust:(e.customer&&e.customer.id)||(x.pk&&x.pk.cust),est:e.id,estNo:e.estimate_no||'',estInfo:{state:e.state,total:e.total_gross,no:e.estimate_no||'',sent:e.sent_on||'',mail:(e.billing&&e.billing.email)||''},estAt:Date.now()});
     if(!num(x.price)&&+e.total_gross)x.price=+e.total_gross;if(x.contract&&e.estimate_no)x.contract.offerNo=e.estimate_no;
     return saveWed(x).then(()=>{renderWed(x.id);toast(`Angebot ${e.estimate_no||''} verknüpft – Vertrag bleibt unverändert`)})}
@@ -3186,7 +3189,7 @@ function pkCard(x){const RD=(x.docs||[]).map((d,i)=>[d,i]).filter(([d])=>d.kind=
   const pay=c?(c.pay||'split'):'split';const row=i=>`<div class="pkinv ${i.state}"><div><b>${i.kind==='dep'?'Anzahlung':i.kind==='all'?'Rechnung':'Schlussrechnung'}${i.no?' · '+esc(i.no):''}</b><span>${eurV(+i.total||0)} · <i class="pkst">${PKST[i.state]||esc(i.state||'')}</i>${i.paid?' am '+fmtD(i.paid):''}${i.ext?' · verknüpft':''}</span></div><span class="vdb">${i.state==='draft'?`<button class="mini mapb" data-pkd="send" data-k="inv" data-id="${i.id}">${ic('send')} Senden</button>`:''}<button class="mini mapb" data-pkpdf="${i.id}" data-k="inv">${ic('list')} PDF</button></span></div>`;
   const KL={dep:'Anzahlung',fin:'Schlussrechnung',all:'Rechnung'},rowD=([d,i])=>`<div class="pkinv ${d.paid?'paid':'unpaid'}"><div><b>${KL[d.ikind]||'Rechnung'}${d.no?' · '+esc(d.no):''} <small class="ext">PDF</small></b><span>${eurV(+d.total||0)} · <i class="pkst">${d.paid?'bezahlt am '+fmtD(d.paid):'offen'}</i></span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-ri="edit" data-i="${i}" aria-label="Bearbeiten">${ic('edit')}</button></span></div>`;
   return `<h3>Rechnungen${L.length&&pkOn()?`<button class="lnk h3l" data-pkr="sync">${ic('refresh')} Aktualisieren</button>`:''}</h3><div class="card pkc">${L.map(row).join('')}${RD.map(rowD).join('')}${L.length||RD.length?'':'<p class="ex" style="margin:0">Noch keine Rechnung zu dieser Hochzeit.</p>'}
-   <div class="vupb pkexist">${pkOn()?`<button class="chip" data-pkr="link">${ic('list')} Verknüpfen</button>`:''}<label class="chip">${ic('share')} PDF hochladen<input type="file" class="rinvin" accept="application/pdf,image/*" hidden></label></div>
+   <div class="vupb pkexist">${pkOn()?`<button class="chip" data-pkr="link">${ic('list')} Aus Papierkram</button>`:''}<label class="chip">${ic('share')} Rechnung hochladen<input type="file" class="rinvin" accept="application/pdf,image/*" hidden></label></div>
    ${pkOn()?`<div class="pkbtn">${pay==='split'?`${!has('dep')&&!has('fin')?`<button class="btn ${c?'acc':''}" data-pkr="dep" ${c?'':'disabled'}>${ic('plus')} Anzahlungsrechnung</button>`:''}${!has('fin')?`<button class="btn" data-pkr="fin" ${c?'':'disabled'}>${ic('plus')} Schlussrechnung</button>`:''}`:`${!has('all')&&!has('fin')?`<button class="btn ${c?'acc':''}" data-pkr="all" ${c?'':'disabled'}>${ic('plus')} Rechnung ${pay==='before'?'(vorab)':'(nach Lieferung)'}</button>`:''}`}</div>${c?(c.pseudo?'<p class="ex">Rechnung mit dem Honorar aus „Bearbeiten“ (hochgeladener Vertrag).</p>':''):'<p class="ex">Erst den Vertrag ausfüllen oder hochladen und das Honorar eintragen.</p>'}`:''}</div>`}
 async function pkCustomer(x){const c=invC(x);if(x.pk&&x.pk.cust)return x.pk.cust;const m=String(c.city||'').match(/^(\d{5})\s+(.+)$/);
   const r=await pkApi('contact/companies',{method:'POST',json:{name:c.names,contact_type:'customer',postal_street:c.street||'',postal_zip:m?m[1]:'',postal_city:m?m[2]:(c.city||''),postal_country:'Deutschland'}});
@@ -3211,52 +3214,59 @@ async function pkRefresh(x,quiet){const L=(x.pk&&x.pk.inv)||[];if(!pkOn()||!L.le
   for(const i of L){if(i.state==='paid'){if((i.kind==='dep'||i.kind==='all')&&!x.depPaid){x.depPaid=true;ch=true}if((i.kind==='fin'||i.kind==='all')&&!x.restPaid){x.restPaid=true;ch=true;await wedPaid(x)}}}
   x.pk.at=Date.now();await saveWed(x);if(ch&&S.view==='wed'&&S.wedId===x.id){const sc=body.scrollTop;renderWed(x.id);body.scrollTop=sc}if(!quiet)toast(ch?'Status aktualisiert':'Keine Änderung')}
 async function pkAutoRefresh(){if(!pkOn())return;for(const x of S.shoots){const L=(x.pk&&x.pk.inv)||[];if(L.some(i=>i.state!=='paid'&&i.state!=='canceled')&&Date.now()-((x.pk&&x.pk.at)||0)>30*60e3)await pkRefreshS(x,true)}for(const x of S.weds){const L=(x.pk&&x.pk.inv)||[];if(L.some(i=>i.state!=='paid'&&i.state!=='canceled')&&Date.now()-((x.pk&&x.pk.at)||0)>30*60e3)await pkRefresh(x,true)}}
-body.addEventListener('click',e=>{const b=e.target.closest('[data-pkr]');if(!b)return;const x=wed(S.wedId);if(!x)return;const a=b.dataset.pkr;if(a==='sync')return pkRefresh(x);if(a==='link')return renderPkInvLink(x.id);return pkInvoice(x,a)});
+body.addEventListener('click',e=>{const b=e.target.closest('[data-pkr]');if(!b)return;const x=wed(S.wedId);if(!x)return;const a=b.dataset.pkr;if(a==='sync')return pkRefresh(x);if(a==='link')return renderPkInvLink('w',x.id);return pkInvoice(x,a)});
+/* Gemeinsame Ablage für Hochzeiten und Shootings */
+const ENT={w:{get:id=>wed(id),save:x=>saveWed(x),show:id=>renderWed(id),lab:'Hochzeit',idk:'wedId'},s:{get:id=>shoot(id),save:x=>saveShoot(x),show:id=>renderShoot(id),lab:'Shooting',idk:'shootId'}};
+const entK=()=>S.entK||(S.view==='shoot'?'s':'w');
+function entCur(){const k=entK(),E=ENT[k],x=E.get(S[E.idk]);return {k,E,x}}
+function entFromView(){S.entK=S.view==='shoot'?'s':'w'}
 /* Bestehende Rechnungen: aus Papierkram verknüpfen oder als PDF hochladen */
 const PKINVST={draft:'Entwurf',unpaid:'offen',paid:'bezahlt',canceled:'storniert',overdue:'überfällig'};
-async function renderPkInvLink(id){const x=wed(id);if(!x)return;S.view='pkInvLink';S.wedId=id;const q=S.pkInvQ||(S.pkInvQ=(x.couple||'').split(/[&,]| und /)[0].trim());
-  showSheet(`<div class="tke f"><div class="hd tkeh"><button type="button" class="ib pback" data-pki="back">${ic('back')}<span>Hochzeit</span></button><div style="flex:1"></div></div><h2 style="margin:4px 0">Rechnung verknüpfen</h2><p class="ex">Wähle eine Rechnung, die du schon in Papierkram geschrieben hast, und ob sie Anzahlung, Schlussrechnung oder die ganze Rechnung ist. Der Bezahlt-Status kommt dann automatisch.</p>
+async function renderPkInvLink(k,id){const E=ENT[k];const x=E.get(id);if(!x)return;S.entK=k;S[E.idk]=id;S.view='pkInvLink';const q=S.pkInvQ||(S.pkInvQ=String(x.couple||x.clientName||x.clients||'').split(/[&,]| und /)[0].trim());
+  showSheet(`<div class="tke f"><div class="hd tkeh"><button type="button" class="ib pback" data-pki="back">${ic('back')}<span>${E.lab}</span></button><div style="flex:1"></div></div><h2 style="margin:4px 0">Rechnung verknüpfen</h2><p class="ex">Wähle eine Rechnung, die du schon in Papierkram geschrieben hast, und ob sie Anzahlung, Schlussrechnung oder die ganze Rechnung ist. Der Bezahlt-Status kommt dann automatisch.</p>
    <input type="search" class="pkiq" data-pki="q" value="${esc(q)}" placeholder="Kunde oder Rechnungsnummer suchen"><div id="pkIL"><p class="ex">Lade Rechnungen …</p></div></div>`,true);
   try{if(!S.pkInvAll||Date.now()-S.pkInvAt>120e3){let all=[];for(let p=1;p<=4;p++){const r=await pkApi(`income/invoices?page=${p}&page_size=100&order_by=document_date&order_direction=desc`);all=all.concat(r.entries||[]);if(!r.has_more)break}S.pkInvAll=all;S.pkInvAt=Date.now()}pkInvList()}
   catch(err){const l=$('#pkIL');if(l)l.innerHTML=`<p class="ex">Fehler: ${esc(err.message)}</p>`}}
-function pkInvList(){const x=wed(S.wedId),l=$('#pkIL');if(!x||!l||!S.pkInvAll)return;const have=new Set(((x.pk&&x.pk.inv)||[]).map(i=>String(i.id))),q=String(S.pkInvQ||'').toLowerCase().trim();
+function pkInvList(){const {x}=entCur(),l=$('#pkIL');if(!x||!l||!S.pkInvAll)return;const have=new Set(((x.pk&&x.pk.inv)||[]).map(i=>String(i.id))),q=String(S.pkInvQ||'').toLowerCase().trim();
   const L=S.pkInvAll.filter(i=>i.state!=='canceled'&&!have.has(String(i.id))&&(!q||[i.invoice_no,i.name,i.customer&&i.customer.name,i.billing&&i.billing.company,i.billing&&i.billing.contact_person].join(' ').toLowerCase().includes(q))).slice(0,60);
   l.innerHTML=L.length?`<div class="pkil">${L.map(i=>`<div class="card pkir"><div><b>${esc((i.customer&&i.customer.name)||(i.billing&&i.billing.company)||i.name||'Rechnung')}</b><small>${esc(i.invoice_no||'Entwurf')} · ${i.document_date?fmtD(i.document_date):''} · ${eurV(pkNet(i))} · ${PKINVST[i.state]||esc(i.state||'')}</small>${i.name?`<small>${esc(i.name)}</small>`:''}</div><div class="pkik">${[['dep','Anzahlung'],['fin','Schluss'],['all','Ganze']].map(([k,l])=>`<button class="chip ${pkGuessKind(i)===k?'on':''}" data-pki="${k}" data-id="${i.id}">${l}</button>`).join('')}</div></div>`).join('')}</div>`:`<p class="ex">${q?'Nichts gefunden – Suchbegriff ändern oder leeren.':'Keine Rechnungen gefunden.'}</p>`}
 let pkIqT;body.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pki==='q'){S.pkInvQ=e.target.value;clearTimeout(pkIqT);pkIqT=setTimeout(pkInvList,200)}});
-body.addEventListener('click',async e=>{const b=e.target.closest('[data-pki]');if(!b||b.tagName==='INPUT')return;const x=wed(S.wedId);if(!x)return;const a=b.dataset.pki;
-  if(a==='back'){S.pkInvQ=null;return renderWed(x.id)}
+body.addEventListener('click',async e=>{const b=e.target.closest('[data-pki]');if(!b||b.tagName==='INPUT')return;const {k:ek,E,x}=entCur();if(!x)return;const a=b.dataset.pki;
+  if(a==='back'){S.pkInvQ=null;S.entK=null;return E.show(x.id)}
   const i=(S.pkInvAll||[]).find(v=>String(v.id)===b.dataset.id);if(!i)return;
   x.pk=x.pk||{};x.pk.inv=(x.pk.inv||[]).concat({id:i.id,kind:a,no:i.invoice_no||'',state:i.state||'unpaid',total:pkNet(i),paid:i.paid_at_date||'',linked:true});if(!x.pk.cust&&i.customer&&i.customer.id)x.pk.cust=i.customer.id;
+  if(ek==='s'){if(!num(x.price))x.price=pkNet(i)||x.price;if(i.state==='paid')x.paid=true;await E.save(x);S.pkInvQ=null;S.entK=null;E.show(x.id);return toast(`Rechnung ${i.invoice_no||''} verknüpft`)}
   if(i.state==='paid'){if(a!=='fin')x.depPaid=true;if(a!=='dep')x.restPaid=true}
   if(!num(x.price)&&a==='all')x.price=pkNet(i)||x.price;if(!num(x.deposit)&&a==='dep')x.deposit=pkNet(i)||x.deposit;
-  await saveWed(x);S.pkInvQ=null;if(i.state==='paid'&&a!=='dep'&&x.status!=='abgeschlossen')await wedPaid(x);renderWed(x.id);toast(`Rechnung ${i.invoice_no||''} verknüpft`)});
+  await saveWed(x);S.pkInvQ=null;S.entK=null;if(i.state==='paid'&&a!=='dep'&&x.status!=='abgeschlossen')await wedPaid(x);renderWed(x.id);toast(`Rechnung ${i.invoice_no||''} verknüpft`)});
 function invFacts(t){t=t.replace(/\s+/g,' ');const E=s=>num(String(s).replace(/\./g,'').replace(/\s/g,'')),f={};
   let m=t.match(/(?:Gesamtbetrag|Rechnungsbetrag|Gesamtsumme|Zu zahlen(?:der Betrag)?|Endbetrag|Gesamt)[^0-9€]{0,40}(\d{1,3}(?:\.\d{3})*,\d{2})\s*€?/i);if(m)f.total=E(m[1]);
   m=t.match(/Rechnungs?-?(?:nummer|nr\.?)\s*:?\s*([A-Z0-9][A-Z0-9\-\/]{2,20})/i);if(m)f.no=m[1];
   m=t.match(/(?:Rechnungsdatum|Datum)\s*:?\s*(\d{1,2})\.(\d{1,2})\.(20\d{2})/i);if(m)f.date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   f.kind=/Anzahlung/i.test(t)&&!/abzüglich|abzgl|bereits (?:gezahlt|geleistet)/i.test(t)?'dep':/Schlussrechnung|abzüglich|abzgl/i.test(t)?'fin':'all';return f}
-body.addEventListener('change',async e=>{const el=e.target;if(!el.classList||!el.classList.contains('rinvin')||!el.files[0])return;const x=wed(S.wedId);if(!x)return;let f=el.files[0];if(f.size>25e6)return toast('Datei ist größer als 25 MB');busy(true);
+body.addEventListener('change',async e=>{const el=e.target;if(!el.classList||!el.classList.contains('rinvin')||!el.files[0])return;entFromView();const {k:ek,E,x}=entCur();if(!x)return;let f=el.files[0];if(f.size>25e6)return toast('Datei ist größer als 25 MB');busy(true);
   try{if(/^image\//.test(f.type))f=await pkShrink(f);let F={kind:'all'};if(/pdf/.test(f.type||'')||/\.pdf$/i.test(f.name||'')){try{F=invFacts(await pdfText(f))}catch(err){}}
     const d={id:uid(),kind:'rechnung',name:f.name||'Rechnung',mime:f.type||'application/pdf',size:f.size,at:todayISO(),blob:f,ikind:F.kind||'all',total:F.total||'',no:F.no||'',date:F.date||'',paid:''};
-    x.docs=(x.docs||[]).concat(d);await saveWed(x);busy(false);renderInvDoc(x.id,x.docs.length-1,true)}catch(err){toast('Hochladen ging nicht: '+err.message)}finally{busy(false)}});
-function renderInvDoc(id,i,fresh){const x=wed(id);const d=x&&(x.docs||[])[i];if(!d)return renderWed(id);S.view='invDoc';S.wedId=id;S.invDoc=i;
-  showSheet(`<div class="tke f"><div class="hd tkeh"><button type="button" class="ib pback" data-rid="back">${ic('back')}<span>Hochzeit</span></button><div style="flex:1"></div><button class="btn acc sm" data-rid="save">Speichern</button></div>
+    x.docs=(x.docs||[]).concat(d);await E.save(x);busy(false);renderInvDoc(ek,x.id,x.docs.length-1,true)}catch(err){toast('Hochladen ging nicht: '+err.message)}finally{busy(false)}});
+function renderInvDoc(k,id,i,fresh){const E=ENT[k],x=E.get(id);const d=x&&(x.docs||[])[i];if(!d)return E.show(id);S.entK=k;S[E.idk]=id;S.view='invDoc';S.invDoc=i;
+  showSheet(`<div class="tke f"><div class="hd tkeh"><button type="button" class="ib pback" data-rid="back">${ic('back')}<span>${E.lab}</span></button><div style="flex:1"></div><button class="btn acc sm" data-rid="save">Speichern</button></div>
    <h2 style="margin:4px 0 2px">${fresh?'Rechnung hochgeladen':'Rechnung bearbeiten'}</h2><p class="ex">${esc(d.name)}${fresh?' – bitte kurz prüfen, was erkannt wurde.':''}</p>
    <div class="lab">Art</div><div class="seg" data-ridk>${[['dep','Anzahlung'],['fin','Schlussrechnung'],['all','Ganze Rechnung']].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${d.ikind===k}">${l}</button>`).join('')}</div>
    <div class="two"><label>Rechnungs-Nr.<input type="text" data-rif="no" value="${esc(d.no||'')}"></label><label>Betrag (€)<input type="text" inputmode="decimal" data-rif="total" value="${d.total!==''&&d.total!=null?esc(String(d.total).replace('.',',')):''}"></label></div>
    <div class="two"><label>Rechnungsdatum<input type="date" data-rif="date" value="${esc(d.date||'')}"></label><label>Bezahlt am<input type="date" data-rif="paid" value="${esc(d.paid||'')}"></label></div>
-   <p class="ex">Leer lassen, wenn noch offen. Ist die Rechnung bezahlt, setzt die App Anzahlung bzw. Restzahlung bei der Hochzeit auf erledigt.</p>
+   <p class="ex">Leer lassen, wenn noch offen. Ist die Rechnung bezahlt, setzt die App die Zahlung bei ${k==='s'?'dem Shooting':'der Hochzeit'} auf erledigt.</p>
    <button class="lnk dng" data-rid="del">Rechnung entfernen</button></div>`,true)}
 body.addEventListener('click',async e=>{const kb=e.target.closest('[data-ridk] button');if(kb&&S.view==='invDoc'){kb.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===kb));return}
-  const ri=e.target.closest('[data-ri]');if(ri&&S.view==='wed')return renderInvDoc(S.wedId,+ri.dataset.i);
-  const b=e.target.closest('[data-rid]');if(!b||S.view!=='invDoc')return;const x=wed(S.wedId),d=x&&x.docs[S.invDoc];if(!d)return;const a=b.dataset.rid;
-  if(a==='back')return renderWed(x.id);
-  if(a==='del'){if(!confirm(`„${d.name}“ entfernen?`))return;x.docs.splice(S.invDoc,1);await saveWed(x);return renderWed(x.id)}
+  const ri=e.target.closest('[data-ri]');if(ri&&(S.view==='wed'||S.view==='shoot'))return S.view==='shoot'?renderInvDoc('s',S.shootId,+ri.dataset.i):renderInvDoc('w',S.wedId,+ri.dataset.i);
+  const b=e.target.closest('[data-rid]');if(!b||S.view!=='invDoc')return;const {k:ek,E,x}=entCur(),d=x&&x.docs[S.invDoc];if(!d)return;const a=b.dataset.rid;
+  if(a==='back'){S.entK=null;return E.show(x.id)}
+  if(a==='del'){if(!confirm(`„${d.name}“ entfernen?`))return;x.docs.splice(S.invDoc,1);await E.save(x);S.entK=null;return E.show(x.id)}
   if(a==='save'){const g=k=>{const el=body.querySelector(`[data-rif="${k}"]`);return el?el.value.trim():''};const kk=body.querySelector('[data-ridk] [aria-pressed="true"]');
     d.ikind=kk?kk.dataset.v:'all';d.no=g('no');d.total=num(g('total'))||'';d.date=g('date');d.paid=g('paid');
+    if(ek==='s'){if(d.total&&!num(x.price))x.price=d.total;if(d.paid)x.paid=true;await E.save(x);S.entK=null;E.show(x.id);return toast('Rechnung gespeichert')}
     if(d.total){if(d.ikind==='all'&&!num(x.price))x.price=d.total;if(d.ikind==='dep'&&!num(x.deposit))x.deposit=d.total}
     if(d.paid){if(d.ikind!=='fin')x.depPaid=true}
-    await saveWed(x);if(d.paid&&d.ikind!=='dep'&&!x.restPaid){x.restPaid=true;await saveWed(x);await wedPaid(x)}renderWed(x.id);toast('Rechnung gespeichert')}});
+    await saveWed(x);if(d.paid&&d.ikind!=='dep'&&!x.restPaid){x.restPaid=true;await saveWed(x);await wedPaid(x)}S.entK=null;renderWed(x.id);toast('Rechnung gespeichert')}});
 
 /* --- Beleg erfassen --- */
 const PKCATFAV=["Bürobedarf", "Software/EDV (Büroartikel)", "Leasing", "Werbekosten", "Fremdleistung (Dienstleistung)", "Reisekosten Unternehmer Fahrtkosten", "Laufende Kfz-Betriebskosten", "Porto", "Telefon", "Fortbildung", "Zeitschriften, Bücher", "Rechts- und Beratungskosten", "Versicherungen", "Nebenkosten des Geldverkehrs", "Bewirtungskosten", "Betriebsbedarf", "GWG ab 2018: bis 800 EUR (Geringwertiges Wirtschaftsgut)", "Miete", "Sonstige betriebliche Aufwendungen"];
@@ -3385,11 +3395,17 @@ function shMoneyHTML(x){if(x.wedDay)return '';const C=x.costs||[];
    <div class="tkr"><span class="tkl1">Gewinn</span><b id="smGain" class="${smGain(x)<0?'ovd':''}">${eurV(smGain(x))}</b></div>
    <label class="tkr"><span class="tkl1">Bezahlt${x.pk&&x.pk.inv&&x.pk.inv.length?'<small>wird aus Papierkram übernommen</small>':''}</span><input type="checkbox" class="sw g" data-sm="paid" ${x.paid?'checked':''}></label></div>
    ${pkCardS(x)}`}
-function pkCardS(x){if(!pkOn()&&!(x.pk&&x.pk.inv&&x.pk.inv.length))return '';const L=(x.pk&&x.pk.inv)||[],act=L.some(i=>i.state!=='canceled');
+function invDocRow([d,i]){const KL={dep:'Anzahlung',fin:'Schlussrechnung',all:'Rechnung'};return `<div class="pkinv ${d.paid?'paid':'unpaid'}"><div><b>${KL[d.ikind]||'Rechnung'}${d.no?' · '+esc(d.no):''} <small class="ext">PDF</small></b><span>${eurV(+d.total||0)} · <i class="pkst">${d.paid?'bezahlt am '+fmtD(d.paid):'offen'}</i></span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-ri="edit" data-i="${i}" aria-label="Bearbeiten">${ic('edit')}</button></span></div>`}
+function docRows(x,kinds){return (x.docs||[]).map((d,i)=>[d,i]).filter(([d])=>kinds.includes(d.kind||'vertrag')).map(([d,i])=>`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-vd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-vd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('')}
+function pkCardS(x){const L=(x.pk&&x.pk.inv)||[],RD=(x.docs||[]).map((d,i)=>[d,i]).filter(([d])=>d.kind==='rechnung'),act=L.some(i=>i.state!=='canceled')||RD.length;
   if(pkOn()&&L.some(i=>i.state!=='paid'&&i.state!=='canceled')&&Date.now()-((x.pk&&x.pk.at)||0)>5*60e3)setTimeout(()=>pkRefreshS(x,true),400);
-  return `<h3>Papierkram${L.length?`<button class="lnk h3l" data-pks="sync">${ic('refresh')} Aktualisieren</button>`:''}</h3><div class="card pkc">
+  const D=docRows(x,['dok','vertrag','angebot']);
+  return `<h3>Unterlagen</h3><div class="card rl">${D||'<p class="ex" style="margin:0">Verträge, Angebote oder sonstige Dokumente zum Shooting.</p>'}<div class="vupb"><label class="chip">${ic('share')} Dokument hochladen<input type="file" class="vdocin" data-kind="dok" accept="application/pdf,image/*,.doc,.docx" hidden></label></div></div>
+   <h3>Rechnungen${L.length&&pkOn()?`<button class="lnk h3l" data-pks="sync">${ic('refresh')} Aktualisieren</button>`:''}</h3><div class="card pkc">
    ${x.pk&&x.pk.estNo?`<p class="ex" style="margin:0">Aus Angebot ${esc(x.pk.estNo)}</p>`:''}
-   ${L.map(i=>`<div class="pkinv ${i.state}"><div><b>Rechnung${i.no?' · '+esc(i.no):''}</b><span>${eurV(+i.total||0)} · <i class="pkst">${PKST[i.state]||esc(i.state||'')}</i>${i.paid?' am '+fmtD(i.paid):''}</span></div><a class="mini mapb" href="${pkLink('inv',i.id)}" target="_blank" rel="noopener">Öffnen</a></div>`).join('')}
+   ${L.map(i=>`<div class="pkinv ${i.state}"><div><b>Rechnung${i.no?' · '+esc(i.no):''}</b><span>${eurV(+i.total||0)} · <i class="pkst">${PKST[i.state]||esc(i.state||'')}</i>${i.paid?' am '+fmtD(i.paid):''}</span></div><span class="vdb">${pkOn()?`<button class="mini mapb" data-pkpdf="${i.id}" data-k="inv">${ic('list')} PDF</button>`:''}</span></div>`).join('')}${RD.map(invDocRow).join('')}
+   ${L.length||RD.length?'':'<p class="ex" style="margin:0">Noch keine Rechnung zu diesem Shooting.</p>'}
+   <div class="vupb pkexist">${pkOn()?`<button class="chip" data-pks="link">${ic('list')} Aus Papierkram</button>`:''}<label class="chip">${ic('share')} Rechnung hochladen<input type="file" class="rinvin" accept="application/pdf,image/*" hidden></label></div>
    ${pkOn()?`<div class="pkbtn"><button class="btn" data-pks="est">${ic('list')} Angebot übernehmen</button>${act?'':`<button class="btn ${num(x.price)?'acc':''}" data-pks="inv">${ic('plus')} Rechnung anlegen</button>`}</div>`:''}</div>`}
 const smRe=()=>{const sc=body.scrollTop;renderShoot(S.shootId);body.scrollTop=sc};
 const smLive=x=>{const g=$('#smGain');if(g){g.textContent=eurV(smGain(x));g.classList.toggle('ovd',smGain(x)<0)}};
@@ -3400,7 +3416,7 @@ body.addEventListener('click',async e=>{if(S.view!=='shoot')return;const x=shoot
   const a=e.target.closest('[data-sma]');if(a){x.costs=x.costs||[];if(a.dataset.sma==='add'){x.costs.push({t:'',a:''});await saveShoot(x);smRe();const f=body.querySelectorAll('[data-smc$=".t"]');const l=f[f.length-1];if(l)l.focus();return}
     x.costs.splice(+a.dataset.i,1);await saveShoot(x);return smRe()}
   const p=e.target.closest('[data-pks]');if(!p)return;const k=p.dataset.pks;
-  if(k==='sync')return pkRefreshS(x);if(k==='est'){S.pkTarget={k:'s',id:x.id};return renderPkEst()}if(k==='inv')return pkInvoiceS(x)});
+  if(k==='link')return renderPkInvLink('s',x.id);if(k==='sync')return pkRefreshS(x);if(k==='est'){S.pkTarget={k:'s',id:x.id};return renderPkEst()}if(k==='inv')return pkInvoiceS(x)});
 async function pkCustomerS(x){if(x.pk&&x.pk.cust)return x.pk.cust;const nm=String(x.clientName||x.clients||x.name||'Kunde').split(/[,;\n]| – | - /)[0].trim()||x.name;
   const r=await pkApi('contact/companies',{method:'POST',json:{name:nm,contact_type:'customer',postal_country:'Deutschland'}});if(!r||!r.id)throw new Error('Kunde konnte nicht angelegt werden');x.pk=Object.assign(x.pk||{},{cust:r.id});await saveShoot(x);return r.id}
 async function pkInvoiceS(x){const pos=(x.pkPos&&x.pkPos.length)?x.pkPos:(num(x.price)?[{t:x.name+(x.date?' am '+deDate(x.date):''),p:num(x.price)}]:[]);if(!pos.length)return toast('Erst das Honorar eintragen oder ein Angebot übernehmen');
@@ -3455,11 +3471,11 @@ async function pkEstSave(x){const c=x.contract;if(!c||!(c.pos||[]).some(p=>num(p
     await saveWed(x);renderWed(x.id);toast(upd?'Angebot aktualisiert':'Angebot als Entwurf in Papierkram angelegt')}catch(e){toast('Papierkram: '+e.message)}finally{busy(false)}}
 async function pkEstInfo(x,quiet){if(!pkOn()||!x.pk||!x.pk.est)return;try{const r=await pkApi('income/estimates/'+x.pk.est);const n={state:r.state,total:r.total_gross,no:r.estimate_no||'',sent:r.sent_on||'',mail:r.billing&&r.billing.email||''};
   if(JSON.stringify(n)!==JSON.stringify(x.pk.estInfo||{})){x.pk.estInfo=n;x.pk.estNo=n.no;await saveWed(x);if(S.view==='wed'&&S.wedId===x.id){const sc=body.scrollTop;renderWed(x.id);body.scrollTop=sc}}}catch(e){if(!quiet)toast('Papierkram: '+e.message)}}
-function pkEstCard(x){if(!pkOn()||x.status==='abgesagt')return '';const E=x.pk&&x.pk.est,I=(x.pk&&x.pk.estInfo)||{},c=x.contract;
+function pkEstCard(x){if(x.status==='abgesagt')return '';const AD=docRows(x,['angebot']),upA=`<label class="chip">${ic('share')} Angebot hochladen (PDF)<input type="file" class="vdocin" data-kind="angebot" accept="application/pdf,image/*" hidden></label>`;if(!pkOn())return `<h3>Angebot</h3><div class="card rl">${AD||'<p class="ex" style="margin:0">Noch kein Angebot hinterlegt.</p>'}<div class="vupb">${upA}</div></div>`;const E=x.pk&&x.pk.est,I=(x.pk&&x.pk.estInfo)||{},c=x.contract;
   if(E&&(!x.pk.estAt||Date.now()-x.pk.estAt>10*60e3)){x.pk.estAt=Date.now();setTimeout(()=>pkEstInfo(x,true),300)}
   return `<h3>Angebot</h3><div class="card pkc">${E?`<div class="pkinv ${I.state||''}"><div><b>Angebot${I.no?' · '+esc(I.no):x.pk.estNo?' · '+esc(x.pk.estNo):''}</b><span>${I.total!=null?eurV(+I.total)+' · ':''}<i class="pkst">${PKST[I.state]||esc(I.state||'verknüpft')}</i>${I.sent?' am '+fmtD(I.sent):''}</span></div><button class="mini mapb" data-pkpdf="${E}" data-k="est">${ic('list')} PDF</button></div>
    <div class="pkbtn">${I.state==='draft'?`<button class="btn" data-pkd="estupd">${ic('refresh')} Aus Vertrag aktualisieren</button><button class="btn acc" data-pkd="send" data-k="est" data-id="${E}">${ic('send')} Abschließen & senden</button>`:''}</div>`
-   :`<p class="ex" style="margin:0 0 8px">Das Angebot ist die Basis für Vertrag und Rechnungen.</p><div class="pkbtn"><button class="btn acc" data-pkd="estnew" ${c&&(c.pos||[]).some(p=>num(p.p))?'':'disabled'}>${ic('plus')} Angebot aus Vertrag anlegen</button><button class="btn" data-vt="pkest">${ic('list')} Bestehendes übernehmen</button></div>${c&&(c.pos||[]).some(p=>num(p.p))?'':'<p class="ex">Positionen trägst du im Vertrag ein (oder übernimmst ein bestehendes Angebot).</p>'}`}</div>`}
+   :`<p class="ex" style="margin:0 0 8px">Das Angebot ist die Basis für Vertrag und Rechnungen.</p><div class="pkbtn"><button class="btn acc" data-pkd="estnew" ${c&&(c.pos||[]).some(p=>num(p.p))?'':'disabled'}>${ic('plus')} Angebot aus Vertrag anlegen</button><button class="btn" data-vt="pkest">${ic('list')} Bestehendes übernehmen</button></div>${c&&(c.pos||[]).some(p=>num(p.p))?'':'<p class="ex">Positionen trägst du im Vertrag ein (oder übernimmst ein bestehendes Angebot).</p>'}`}${AD}<div class="vupb">${upA}</div></div>`}
 function renderPkSend(k,id){const x=wed(S.wedId);if(!x)return;S.view='pkSend';S.pkSend={k,id};const c=x.contract||{},inv=k==='inv'&&((x.pk.inv||[]).find(i=>String(i.id)===String(id))||{}),nm=c.names||x.couple||'ihr beiden',d=c.date||x.date;
   const mail=c.email||(x.pk.estInfo&&x.pk.estInfo.mail)||((x.contacts||[]).find(q=>/@/.test(q.tel||q.mail||''))||{}).mail||'';
   const what=k==='est'?'unser Angebot':inv.kind==='dep'?'die Rechnung über die Anzahlung':inv.kind==='fin'?'die Schlussrechnung':'die Rechnung';
@@ -3483,13 +3499,13 @@ body.addEventListener('click',async e=>{const sv=e.target.closest('[data-pksv] b
   if(a==='send')return renderPkSend(b.dataset.k,b.dataset.id);if(a==='dosend')return pkDoSend()});
 
 /* Papierkram-PDF direkt in der App ansehen – abgeschlossene Belege werden bei der Hochzeit hinterlegt (Sync zu Dennis) */
-async function pkPdfView(x,k,id){const key=k+id;x.pk=x.pk||{};x.pk.pdf=x.pk.pdf||{};let bl=x.pk.pdf[key];const it=k==='inv'?((x.pk.inv||[]).find(i=>String(i.id)===String(id))||{}):(x.pk.estInfo||{});
+async function pkPdfView(x,k,id,save=saveWed){const key=k+id;x.pk=x.pk||{};x.pk.pdf=x.pk.pdf||{};let bl=x.pk.pdf[key];const it=k==='inv'?((x.pk.inv||[]).find(i=>String(i.id)===String(id))||{}):(x.pk.estInfo||{});
   busy(true);try{if(!(bl instanceof Blob)){bl=await pkApi(`income/${k==='inv'?'invoices':'estimates'}/${id}/pdf`);if(!(bl instanceof Blob))throw new Error('Kein PDF erhalten');bl=new Blob([bl],{type:'application/pdf'});
-      if(it.state&&it.state!=='draft'){x.pk.pdf[key]=bl;await saveWed(x)}}
+      if(it.state&&it.state!=='draft'){x.pk.pdf[key]=bl;await save(x)}}
     const pg=await pdfPages(bl);busy(false);const nm=`${k==='inv'?'Rechnung':'Angebot'} ${it.no||id}.pdf`;S.pkPdfBlob={bl,nm};viewPages(pg,`<button type="button" data-pkshare aria-label="Teilen">${ic('share')}</button>`)}
   catch(e){busy(false);toast('PDF: '+e.message)}finally{busy(false)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pkshare]')&&S.pkPdfBlob)deliver(S.pkPdfBlob.bl,S.pkPdfBlob.nm)});
-body.addEventListener('click',e=>{const b=e.target.closest('[data-pkpdf]');if(!b)return;const x=wed(S.wedId);if(!x)return;pkPdfView(x,b.dataset.k,b.dataset.pkpdf)});
+body.addEventListener('click',e=>{const b=e.target.closest('[data-pkpdf]');if(!b)return;const sh=S.view==='shoot',x=sh?shoot(S.shootId):wed(S.wedId);if(!x)return;pkPdfView(x,b.dataset.k,b.dataset.pkpdf,sh?saveShoot:saveWed)});
 
 /* ---------- Startseite anpassen ---------- */
 const HTILES=[['weds','cal','#c2417a','Hochzeiten'],['shoots','img','#d9822b','Shootings'],['tasks','check','#3a7bd5','Aufgaben'],['fairs','list','#7a5ab8','Messen'],['spots','pin','#2f8f6a','Spots & Karte'],['poses','img','#a0627a','Posen'],['studio','sun','#7d6b5a','Studio'],['belege','list','#2b8a8a','Belege'],['card','qr','#444','Visitenkarte']];
