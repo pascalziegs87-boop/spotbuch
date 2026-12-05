@@ -2089,8 +2089,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.29.1',APPV='v'+VERSION;
+const VERSION='2.29.2',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.29.2','Angebote aus Papierkram: Kunde steht groß in der Liste, Suche nach Kunde, Angebot oder Nummer'],
  ['2.29.1','Rechnungen & Angebot: PDF direkt in der App ansehen (ohne Papierkram-Login), abgeschlossene PDFs werden bei der Hochzeit hinterlegt; Knöpfe im Rechnungs-Bereich überlappen nicht mehr'],
  ['2.29.0','Belege: alle Papierkram-Kategorien (u. a. Leasing) gruppiert; Beleg-Vorschau beim Prüfen, vergrößerbar mit Zoom, auf dem iPad nebeneinander. Bestehende Rechnungen bei Hochzeiten verknüpfen oder als PDF hochladen; Angebot aus dem Vertrag in Papierkram anlegen, aktualisieren, abschließen und per Mail senden; Rechnungen aus der App abschließen & senden; Schlussrechnung zieht alle Anzahlungen mit Nummer ab; Umsatz zählt Abschläge nicht doppelt'],
  ['2.28.0','Orga: farbige Bereichs-Leiste mit Zählern, „Neu“-Knopf schwebt unten rechts statt großem Balken; Statusleiste oben hell mit lesbarer Uhrzeit, mehr Luft am oberen Rand'],
@@ -3129,10 +3130,16 @@ const pkLink=(k,id)=>`${PKWEB}/${k==='inv'?'einnahmen/rechnungen':k==='est'?'ein
 const pkDate=s=>{const m=String(s||'').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
 async function pkTerm(){if(PK.term)return PK.term;const r=await pkApi('income/payment_terms');const l=r.entries||[];const d=l.find(t=>t.default_template)||l.find(t=>/sofort/i.test(t.name))||l[0];PK.term=d&&d.id;return PK.term}
 /* --- Angebot wählen --- */
-async function renderPkEst(){S.view='pkEst';showSheet(`<div class="hd"><button type="button" class="ib pback" data-pke="back">${ic('back')}<span>${S.pkTarget&&S.pkTarget.k==='s'?'Shooting':'Vertrag'}</span></button><div style="flex:1"></div></div><h2 style="margin:4px 0">Angebot aus Papierkram</h2><div id="pkL"><p class="ex">Lade Angebote …</p></div>`,true);
-  try{const r=await pkApi('income/estimates?page_size=40&order_by=document_date&order_direction=desc');const L=(r.entries||[]).filter(e=>e.state!=='canceled');const st={draft:'Entwurf',sent:'versendet',accepted:'angenommen',rejected:'abgelehnt'};
-    $('#pkL').innerHTML=L.length?`<div class="tkl">${L.map(e=>`<div class="tk"><button type="button" class="tkb" data-pke="pick" data-id="${e.id}"><b>${esc(e.name||'Angebot')}</b><small>${esc(e.estimate_no||'')} · ${e.document_date?fmtD(e.document_date):''} · ${eurV(+e.total_gross||0)} · ${st[e.state]||e.state}</small></button><span class="tkchev">${ic('chev')}</span></div>`).join('')}</div>`:'<p class="ex">Keine Angebote gefunden.</p>'}
+async function renderPkEst(){S.view='pkEst';showSheet(`<div class="hd"><button type="button" class="ib pback" data-pke="back">${ic('back')}<span>${S.pkTarget&&S.pkTarget.k==='s'?'Shooting':'Vertrag'}</span></button><div style="flex:1"></div></div><h2 style="margin:4px 0">Angebot aus Papierkram</h2><input type="search" class="pkiq" id="pkEq" placeholder="Kunde, Angebot oder Nummer suchen" value="${esc(S.pkEq||'')}"><div id="pkL"><p class="ex">Lade Angebote …</p></div>`,true);
+  try{let L=[];for(let p=1;p<=3;p++){const r=await pkApi(`income/estimates?page=${p}&page_size=100&order_by=document_date&order_direction=desc`);L=L.concat(r.entries||[]);if(!r.has_more)break}
+    L=L.filter(e=>e.state!=='canceled');const cn=e=>(e.customer&&e.customer.name)||(e.billing&&(e.billing.company||e.billing.contact_person))||'';
+    if(L.some(e=>!cn(e)&&e.customer&&e.customer.id)){try{const M={};for(let p=1;p<=5;p++){const r=await pkApi(`contact/companies?page=${p}&page_size=100`);(r.entries||[]).forEach(c=>M[c.id]=c.name);if(!r.has_more)break}L.forEach(e=>{if(!cn(e)&&e.customer&&M[e.customer.id])e.customer.name=M[e.customer.id]})}catch(_){}}
+    S.pkEstL=L.map(e=>Object.assign(e,{_cn:cn(e)}));pkEstList()}
   catch(err){$('#pkL').innerHTML=`<p class="ex">Fehler: ${esc(err.message)}</p>`}}
+function pkEstList(){const el=$('#pkL');if(!el||!S.pkEstL)return;const q=String(S.pkEq||'').toLowerCase().trim(),st={draft:'Entwurf',sent:'versendet',accepted:'angenommen',rejected:'abgelehnt'};
+  const L=S.pkEstL.filter(e=>!q||[e._cn,e.name,e.estimate_no].join(' ').toLowerCase().includes(q));
+  el.innerHTML=L.length?`<div class="tkl">${L.map(e=>`<div class="tk"><button type="button" class="tkb" data-pke="pick" data-id="${e.id}"><b>${esc(e._cn||'Kunde unbekannt')}</b><small>${esc(e.name||'Angebot')}</small><small>${esc(e.estimate_no||'Entwurf')} · ${e.document_date?fmtD(e.document_date):''} · ${eurV(+e.total_gross||0)} · ${st[e.state]||esc(e.state||'')}</small></button><span class="tkchev">${ic('chev')}</span></div>`).join('')}</div>`:`<p class="ex">${q?'Nichts gefunden.':'Keine Angebote gefunden.'}</p>`}
+body.addEventListener('input',e=>{if(e.target.id==='pkEq'){S.pkEq=e.target.value;pkEstList()}});
 async function renderPkEstPick(id){S.view='pkEstPick';busy(true);let e;try{e=await pkApi('income/estimates/'+id)}catch(err){busy(false);return toast('Fehler: '+err.message)}busy(false);S.pkEst=e;
   let opt=false;const items=(e.line_items||[]).map((l,i)=>{if(l.type_of==='group'){opt=/optional|add-?on|zusatz/i.test(l.name||'');return {i,g:true,name:l.name}}const p=(+l.price||0)*(+l.quantity||1)-(+l.discount_calculated||0);return {i,name:l.name,desc:l.description||'',p:Math.round(p*100)/100,on:!opt}});
   S.pkItems=items;const b=e.billing||{};
