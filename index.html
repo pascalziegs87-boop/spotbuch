@@ -2074,8 +2074,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.17.0',APPV='v'+VERSION;
+const VERSION='2.17.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.17.1','Papierkram-Bereich in den Einstellungen immer sichtbar'],
  ['2.17.0','Papierkram verbinden (Einstellungen): Token liegt nur verschlüsselt auf dem NAS'],
  ['2.16.1','Hinweise unten heben sich klar vom Inhalt ab; keine Backup-Erinnerung mehr, wenn der NAS-Sync läuft'],
  ['2.16.0','Aufgaben neu gestaltet: gut lesbares Eingabefeld, großes Abhaken mit Animation, ruhiger Editor ohne Springen (Schalter für „Wichtig“, Bereich zum Aufklappen); weiche Seitenübergänge in der ganzen App'],
@@ -2946,7 +2947,7 @@ async function pkApi(path,{method='GET',json,body,headers={}}={}){if(!SY.on)thro
   const ct=r.headers.get('Content-Type')||'';const data=ct.includes('json')?await r.json().catch(()=>({})):await r.blob();
   if(!r.ok){const m=data&&(data.error||data.message||(data.errors&&JSON.stringify(data.errors)))||'Fehler '+r.status;throw new Error(r.status===401?'Sync-Token passt nicht':r.status===503?'NAS-Ordner ist gesperrt':typeof m==='string'?m:JSON.stringify(m))}
   return data}
-function pkSection(){if(!SY.on)return '';const c=PK.cfg;if(c==null)setTimeout(pkLoadCfg,50);
+function pkSection(){if(!SY.on)return `<h3>Papierkram</h3><p class="note">Erst oben den NAS-Sync einrichten (Adresse und Token) – Papierkram läuft über den NAS.</p>`;const c=PK.cfg;if(c==null)setTimeout(pkLoadCfg,50);
   return `<h3>Papierkram</h3><div class="f"><p class="note" id="pkMsg">${c==null?'Status wird geprüft …':c.configured?'Verbunden ✓ – Rechnungen, Angebote und Belege laufen über deinen NAS.':'Noch nicht verbunden.'}</p>
    ${c&&c.configured?'':`<label>API-Token aus Papierkram<input type="password" id="pkTok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Papierkram → Einstellungen → API → Token"></label><p class="note">Der Token wird nur auf dem NAS im verschlüsselten Ordner gespeichert, nicht in der App.</p>`}</div>
    <div class="acts">${c&&c.configured?'<button class="btn" data-pk="test">Verbindung testen</button><button class="btn" data-pk="off">Trennen</button>':'<button class="btn pri" data-pk="save">Mit Papierkram verbinden</button>'}</div>`}
