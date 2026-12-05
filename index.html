@@ -2096,8 +2096,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.36.2',APPV='v'+VERSION;
+const VERSION='2.37.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.37.0','Gutscheine: Ansicht und Bearbeiten getrennt – Änderungen nur über „Bearbeiten“ und „Speichern“ (Abbrechen verwirft); neuer Gutschein wird erst beim Speichern angelegt'],
  ['2.36.2','Gutscheine als eigener Button im Hauptmenü (mit Anzahl und Restwert der offenen)'],
  ['2.36.1','Gutschein-Rückseite: kein „Prüfcode“-Text mehr – der Code steht nur noch direkt unter dem QR-Code; auch in der Mail nur „Code“'],
  ['2.36.0','Gutscheine: QR-Scanner mit der Handykamera zum Prüfen und Einlösen. Rechnung wird als Entwurf in Papierkram angelegt (vorhandener Kunde wird wiederverwendet) und lässt sich in der App abschließen. Neu „Versenden“: Gutschein (PDF oder Bilder) und Rechnung mit fertigem Text an Käufer oder Beschenkte per Mail, WhatsApp & Co.'],
@@ -3281,7 +3282,7 @@ function gsNextNo(){const y=new Date().getFullYear(),n=Math.max(0,...S.gs.map(v=
 function gsBillTxt(v){if(gsStorno(v))return `Rechnung${gsInvNo(v)?' '+gsInvNo(v):''} storniert`;if(v.bill==='frei')return 'geschenkt – kein Umsatz';if(v.bill!=='rg')return 'noch nicht berechnet';const no=gsInvNo(v),pd=gsPaidAmt(v);return `Rechnung${no?' '+no:''} · ${pd?'bezahlt':'offen'}`}
 function gsRow(v){const st=gsState(v),[sl,sc]=GSST[st],n=v.exp?days(v.exp):null,soon=st!=='ein'&&st!=='verf'&&n!=null&&n<=90;
   return `<button type="button" class="belr" data-og="gsv" data-id="${v.id}" style="--c:${soon?'#d64545':sc}"><div class="belm"><b>${esc(v.no||'Gutschein')}${v.buyer?' · '+esc(v.buyer):''}</b><small>${[v.to?'für '+esc(v.to):'',esc(v.what||'')].filter(Boolean).join(' · ')||'&nbsp;'}</small><small class="belw">${gsBillTxt(v)}${v.exp&&st!=='storno'?` · ${st==='verf'?'abgelaufen am':'gültig bis'} ${fmtD(v.exp)}${soon?` (noch ${n} Tage)`:''}`:''}</small></div><div class="belv"><b>${eurV(st==='ein'?num(v.value):gsRest(v))}</b><i>${soon?'läuft bald ab':sl}</i></div></button>`}
-function renderGs(){S.view='gs';gsFix();const L=[...S.gs],by=k=>L.filter(v=>gsState(v)===k);
+function renderGs(){S.view='gs';S.gsW=null;S.gsDirty=false;gsFix();const L=[...S.gs],by=k=>L.filter(v=>gsState(v)===k);
   const open=L.filter(v=>['offen','teil'].includes(gsState(v))).sort((a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999'));
   const ein=by('ein').sort((a,b)=>(b.issued||'').localeCompare(a.issued||'')),verf=by('verf'),sto=by('storno');
   const rest=open.reduce((a,v)=>a+gsRest(v),0),fut=open.filter(v=>v.bill==='offen').reduce((a,v)=>a+gsRest(v),0),soon=open.filter(v=>v.exp&&days(v.exp)<=90).length,unpaid=L.filter(v=>v.bill==='rg'&&!gsStorno(v)&&!gsPaidAmt(v)).length;
@@ -3296,18 +3297,49 @@ function renderGs(){S.view='gs';gsFix();const L=[...S.gs],by=k=>L.filter(v=>gsSt
    ${ein.length?`<h3>Eingelöst <span class="sum">${ein.length}</span></h3><div class="bell">${ein.map(gsRow).join('')}</div>`:''}
    ${sto.length?`<h3>Storniert – nicht einlösen <span class="sum">${sto.length}</span></h3><div class="bell">${sto.map(gsRow).join('')}</div>`:''}
    ${ogFab('data-og="newgs"','Neuer Gutschein','#2f8f6a')}`,true)}
-async function newGs(){const t=Date.now(),d=todayISO(),v={id:uid(),no:gsNextNo(),code:gsNewCode(),buyer:'',from:'',to:'',msg:'',what:'Wertgutschein',value:'',issued:d,exp:gsExp(d),bill:'rg',red:[],docs:[],notes:'',created:t};await saveGs(v);renderGsEdit(v.id)}
+async function newGs(){const t=Date.now(),d=todayISO(),v={id:uid(),no:gsNextNo(),code:gsNewCode(),buyer:'',from:'',to:'',msg:'',what:'Wertgutschein',value:'',issued:d,exp:gsExp(d),bill:'rg',red:[],docs:[],notes:'',created:t,_new:true};S.gsW=v;S.gsDirty=false;S.gsId=v.id;renderGsEdit(v.id)}
 function gsRefOpts(sel){const L=[...S.weds.filter(w=>w.status!=='abgesagt').map(w=>['w:'+w.id,'💍 '+(w.couple||'Hochzeit'),w.date||'']),...S.shoots.filter(s=>!s.wedDay&&shootStatus(s)!=='abgesagt').map(s=>['s:'+s.id,'📷 '+(s.name||'Shooting'),s.date||''])].sort((a,b)=>b[2].localeCompare(a[2]));
   return `<option value="">– keinem Termin zugeordnet –</option>${L.map(([k,l,d])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(l)}${d?' · '+fmtD(d):''}</option>`).join('')}`}
 const gsImp=v=>!!v.imp||/^Aus Papierkram übernommen/.test(v.notes||'');
 const gsHead=v=>{const [sl,sc]=GSST[gsState(v)];return `<b style="color:${sc}">${sl}</b> · Restwert <b>${eurV(gsRest(v))}</b>${v.exp?` · gültig bis ${fmtD(v.exp)}`:''}`};
-function renderGsEdit(id){const v=gsGet(id);if(!v)return renderGs();S.view='gsv';S.gsId=id;const st=gsState(v),[sl,sc]=GSST[st],b=v.bill||'rg',ex=gsExp(v.issued);
-  const F=(l,k,type='text',ph='')=>`<label>${l}<input type="${type}" data-gk="${k}" value="${esc(v[k]??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
+/* Gutschein: Ansicht + Bearbeiten (Änderungen erst mit „Speichern“) */
+const gsCur=()=>S.gsW&&S.gsW.id===S.gsId?S.gsW:gsGet(S.gsId);
+function gsEditStart(v,addRed){S.gsW=structuredClone(v);S.gsW._new=false;if(addRed)S.gsW.red=(S.gsW.red||[]).concat({d:todayISO(),a:gsRest(v)||'',ref:''});S.gsDirty=!!addRed;renderGsEdit(v.id);if(addRed)setTimeout(()=>{const el=body.querySelector('.gsred:last-of-type');if(el)el.scrollIntoView({block:'center'})},50)}
+async function gsEditSave(){const W=S.gsW;if(!W)return;if(!String(W.no||'').trim())return toast('Bitte eine Gutschein-Nr. eintragen');
+  if(S.gs.some(v=>v.id!==W.id&&String(v.no||'').trim().toLowerCase()===String(W.no).trim().toLowerCase()))return toast(`Die Nummer ${W.no} gibt es schon`);
+  const isNew=W._new;delete W._new;const o=gsGet(W.id);if(o){for(const k of Object.keys(o))if(!(k in W))delete o[k];Object.assign(o,W);await saveGs(o)}else await saveGs(W);
+  S.gsW=null;S.gsDirty=false;renderGsEdit(W.id);toast(isNew?'Gutschein angelegt':'Gespeichert')}
+function gsEditCancel(){const W=S.gsW;if(!W)return;if(S.gsDirty&&!confirm(W._new?'Neuen Gutschein verwerfen?':'Änderungen verwerfen?'))return;const nw=W._new;S.gsW=null;S.gsDirty=false;return nw?renderGs():renderGsEdit(W.id)}
+function renderGsEdit(id){if(S.gsW&&S.gsW.id!==id){S.gsW=null;S.gsDirty=false}S.gsId=id;const v=gsCur();if(!v)return renderGs();S.view='gsv';return S.gsW?renderGsForm(v):renderGsView(v)}
+function renderGsView(v){const b=v.bill||'rg',kv=(l,x)=>x?`<div class="kv"><span>${l}</span><b>${x}</b></div>`:'';
   const inv=gsInv(v).map(i=>`<div class="pkinv ${i.state}"><div><b>Rechnung${i.no?' · '+esc(i.no):''}</b><span>${eurV(num(i.total))} · <i class="pkst">${PKINVST[i.state]||esc(i.state||'')}</i>${i.paid?' am '+fmtD(i.paid):''}</span></div><span class="vdb">${i.state==='draft'?`<button class="mini mapb" data-gsa="final" data-id="${i.id}">Abschließen</button><button class="mini" data-gsa="pkopen" data-id="${i.id}">Papierkram</button>`:''}<button class="mini mapb" data-gsa="pdf" data-id="${i.id}">PDF</button><button class="mini" data-gsa="unlink" data-id="${i.id}" aria-label="Verknüpfung lösen">${ic('x')}</button></span></div>`).join('');
+  const man=!gsInv(v).length&&(v.invNo||v.invAmt||v.invDate||v.invPaid)?`<div class="kvs">${kv('Rechnungs-Nr.',esc(v.invNo||''))}${kv('Betrag',num(v.invAmt)?eurV(num(v.invAmt)):'')}${kv('Rechnungsdatum',v.invDate?fmtD(v.invDate):'')}${kv('Bezahlt',v.invPaid?'am '+fmtD(v.invPaid):'noch offen')}</div>`:'';
   const docs=(v.docs||[]).map((d,i)=>`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-gd="open" data-i="${i}">Öffnen</button><button class="mini" data-gd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-gd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('');
-  const red=(v.red||[]).map((r,i)=>`<div class="card gsred"><div class="two"><label>Eingelöst am<input type="date" data-gr="${i}.d" value="${esc(r.d||'')}"></label><label>Betrag €<input type="text" inputmode="decimal" data-gr="${i}.a" value="${esc(String(r.a??'').replace('.',','))}"></label></div><label>Bei Termin<select data-gr="${i}.ref">${gsRefOpts(r.ref||'')}</select></label><div class="vadd">${r.ref?`<button type="button" class="btn sm" data-gsa="ref" data-i="${i}">Termin öffnen ›</button>`:''}<button type="button" class="lnk dng" data-gsa="rdel" data-i="${i}">Einlösung entfernen</button></div></div>`).join('');
-  showSheet(`<div class="tke f gse"><div class="hd tkeh"><button type="button" class="ib pback" data-gsa="back">${ic('back')}<span>Gutscheine</span></button><div style="flex:1"></div></div>
+  const ref=r=>{const [k,id]=String(r.ref||'').split(':'),x=k==='w'?wed(id):k==='s'?shoot(id):null;return x?(k==='w'?'💍 '+(x.couple||'Hochzeit'):'📷 '+(x.name||'Shooting')):''};
+  const red=(v.red||[]).map((r,i)=>`<div class="rp"><div><b>${eurV(num(r.a))}${r.d?' · '+fmtD(r.d):''}</b>${ref(r)?`<span>${esc(ref(r))}</span>`:''}</div>${ref(r)?`<button class="mini mapb" data-gsa="ref" data-i="${i}">Öffnen ›</button>`:''}</div>`).join('');
+  showSheet(`<div class="tke f gse"><div class="hd tkeh"><button type="button" class="ib pback" data-gsa="back">${ic('back')}<span>Gutscheine</span></button><div style="flex:1"></div><button type="button" class="btn sm" data-gsa="edit">${ic('edit')} Bearbeiten</button></div>
    <h2 style="margin:4px 0 2px">${esc(v.no||'Gutschein')}</h2><p class="ex" id="gsHead">${gsHead(v)}</p>
+   <div class="card kvs">${kv('Wert',num(v.value)?eurV(num(v.value)):'')}${kv('Leistung',esc(v.what||''))}${kv('Gekauft von',esc(v.buyer||''))}${kv('Für',esc(v.to||''))}${v.from&&v.from!==v.buyer?kv('Von (auf dem Gutschein)',esc(v.from)):''}${kv('Kontakt',esc(v.contact||''))}${kv('Ausgestellt',v.issued?fmtD(v.issued):'')}${kv('Gültig bis',v.exp?fmtD(v.exp):'')}</div>
+   <h3>Abrechnung · ${esc((GSB.find(x=>x[0]===b)||[])[1]||'')}</h3>
+   ${b==='rg'?`<div class="card pkc">${inv}${man}${!inv&&!man?'<p class="ex" style="margin:0">Noch keine Rechnung hinterlegt.</p>':''}
+     <div class="pkbtn">${pkOn()&&!gsImp(v)&&!gsInv(v).length?`<button type="button" class="btn" data-gsa="link">${ic('list')} Rechnung aus Papierkram verknüpfen</button>${!String(v.invNo||'').trim()?`<button type="button" class="btn" data-gsa="pkinv">${ic('plus')} Rechnung als Entwurf in Papierkram</button>`:''}`:''}</div></div>`
+   :b==='offen'?`<p class="ex">Noch keine Rechnung – der Umsatz kommt erst, wenn der Gutschein eingelöst und abgerechnet wird. Er zählt in der Übersicht als „kommt noch“.</p>`:`<p class="ex">Verschenkt, z. B. Gewinnspiel oder Kooperation – zählt nicht als Umsatz.</p>`}
+   ${gsImp(v)?`<h3>Gutschein</h3><div class="card"><p class="ex" style="margin:0 0 8px">Aus Papierkram übernommen – dieser Gutschein wurde schon ausgegeben. Hier wird deshalb kein neuer Gutschein erzeugt und keine neue Rechnung angelegt. Für einen neuen Gutschein bitte einen neuen Gutschein-Vorgang anlegen.</p><button type="button" class="btn" data-og="newgs">${ic('plus')} Neuer Gutschein-Vorgang</button></div>`:`<h3>Gutschein erzeugen</h3><div class="card">${v.msg?`<p style="margin:0 0 6px;font-style:italic">„${esc(v.msg)}“</p>`:'<p class="ex" style="margin:0 0 6px">Keine persönliche Nachricht – über „Bearbeiten“ ergänzen.</p>'}
+     <div class="kv"><span>Prüfcode</span><b style="font-family:ui-monospace,monospace;letter-spacing:.06em">${v.code?gsCodeFmt(v.code):'wird beim Erzeugen vergeben'}</b></div>
+     <p class="ex" style="margin:6px 0">${gsOutTxt(v)}${!gsPaidOk(v)?' · ⚠️ noch nicht bezahlt':''}</p>
+     <div class="vadd"><button type="button" class="btn acc" data-gsa="send">${ic('send')} Versenden (Mail / WhatsApp)</button></div>
+     <div class="vadd"><button type="button" class="btn" data-gsa="mkp">${ic('share')} Druck-PDF (A5)</button><button type="button" class="btn" data-gsa="mkd">${ic('share')} Digital (Bilder)</button></div>${(v.sent||[]).length?`<p class="ex" style="margin:6px 0 0">Versendet: ${v.sent.length}×, zuletzt ${new Date(v.sent[v.sent.length-1].at).toLocaleDateString('de-DE')}</p>`:''}
+     <p class="ex" style="margin:6px 0 0">Auf der Rückseite stehen Nummer, QR-Code und darunter der Code (ohne Beschriftung) – damit prüft ihr Echtheit, Zahlung und Restwert.</p></div>`}
+   <h3>Unterlagen</h3><div class="card rl">${docs||'<p class="ex" style="margin:0">Noch nichts hochgeladen.</p>'}<div class="vupb"><label class="chip">${ic('share')} Gutschein / Rechnung hochladen<input type="file" class="gsdoc" accept="application/pdf,image/*" hidden></label></div></div>
+   <h3>Einlösungen${v.done?' · komplett eingelöst':''}</h3>${red?`<div class="card rl">${red}</div>`:'<p class="ex">Noch nicht eingelöst.</p>'}
+   <div class="vadd"><button type="button" class="btn sm" data-gsa="red">${ic('plus')} Einlösung erfassen</button></div>
+   ${v.notes?`<h3>Notizen</h3><div class="card prose" style="white-space:pre-wrap">${esc(v.notes)}</div>`:''}
+   <button type="button" class="lnk dng tkdel" data-gsa="del">${ic('trash')} Gutschein löschen</button></div>`,true)}
+function renderGsForm(v){const b=v.bill||'rg',ex=gsExp(v.issued);
+  const F=(l,k,type='text',ph='')=>`<label>${l}<input type="${type}" data-gk="${k}" value="${esc(v[k]??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
+  const red=(v.red||[]).map((r,i)=>`<div class="card gsred"><div class="two"><label>Eingelöst am<input type="date" data-gr="${i}.d" value="${esc(r.d||'')}"></label><label>Betrag €<input type="text" inputmode="decimal" data-gr="${i}.a" value="${esc(String(r.a??'').replace('.',','))}"></label></div><label>Bei Termin<select data-gr="${i}.ref">${gsRefOpts(r.ref||'')}</select></label><div class="vadd"><button type="button" class="lnk dng" data-gsa="rdel" data-i="${i}">Einlösung entfernen</button></div></div>`).join('');
+  showSheet(`<div class="tke f gse"><div class="hd tkeh"><button type="button" class="ib pback" data-gsa="cancel">${ic('x')}<span>Abbrechen</span></button><div style="flex:1"></div><button type="button" class="btn acc sm" data-gsa="save">Speichern</button></div>
+   <h2 style="margin:4px 0 2px">${v._new?'Neuer Gutschein':'Gutschein bearbeiten'}</h2><p class="ex" id="gsHead">${gsHead(v)}</p>
    <div class="two">${F('Gutschein-Nr.','no')}${F('Wert in €','value','text','z. B. 250')}</div>
    ${F('Leistung','what','text','Wertgutschein oder z. B. Paarshooting 60 Min.')}
    <div class="two">${F('Gekauft von','buyer','text','Name')}${F('Für (beschenkt)','to','text','Name')}</div>
@@ -3316,49 +3348,48 @@ function renderGsEdit(id){const v=gsGet(id);if(!v)return renderGs();S.view='gsv'
    <div class="two">${F('Ausgestellt am','issued','date')}${F('Gültig bis','exp','date')}</div>
    ${v.exp!==ex?`<p class="ex">Gesetzlich gilt ein Gutschein mindestens 3 Jahre zum Jahresende (§§ 195, 199 BGB) – also bis ${fmtD(ex)}. <button type="button" class="lnk" data-gsa="exp">Übernehmen</button></p>`:''}
    <h3>Abrechnung</h3><div class="seg" data-gsb>${GSB.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${b===k}">${l}</button>`).join('')}</div>
-   ${b==='rg'?`<div class="card pkc">${inv}${!gsInv(v).length?`<div class="two">${F('Rechnungs-Nr.','invNo','text','R-…')}${F('Betrag €','invAmt','text',String(v.value||''))}</div><div class="two">${F('Rechnungsdatum','invDate','date')}${F('Bezahlt am','invPaid','date')}</div>`:''}
-     <div class="pkbtn">${pkOn()&&!gsImp(v)&&!gsInv(v).length?`<button type="button" class="btn" data-gsa="link">${ic('list')} Rechnung aus Papierkram verknüpfen</button>${!String(v.invNo||'').trim()?`<button type="button" class="btn" data-gsa="pkinv">${ic('plus')} Rechnung als Entwurf in Papierkram</button>`:''}`:''}</div></div>`
-   :b==='offen'?`<p class="ex">Noch keine Rechnung – der Umsatz kommt erst, wenn der Gutschein eingelöst und abgerechnet wird. Er zählt in der Übersicht als „kommt noch“.</p>`:`<p class="ex">Verschenkt, z. B. Gewinnspiel oder Kooperation – zählt nicht als Umsatz.</p>`}
-   ${gsImp(v)?`<h3>Gutschein</h3><div class="card"><p class="ex" style="margin:0 0 8px">Aus Papierkram übernommen – dieser Gutschein wurde schon ausgegeben. Hier wird deshalb kein neuer Gutschein erzeugt und keine neue Rechnung angelegt. Für einen neuen Gutschein bitte einen neuen Gutschein-Vorgang anlegen.</p><button type="button" class="btn" data-og="newgs">${ic('plus')} Neuer Gutschein-Vorgang</button></div>`:`<h3>Gutschein erzeugen</h3><div class="card"><label>Persönliche Nachricht (optional, Rückseite)<textarea data-gk="msg" rows="2" maxlength="160" placeholder="z. B. Alles Liebe zum Hochzeitstag!">${esc(v.msg||'')}</textarea></label>
-     <div class="kv"><span>Prüfcode</span><b style="font-family:ui-monospace,monospace;letter-spacing:.06em">${v.code?gsCodeFmt(v.code):'wird beim Erzeugen vergeben'}</b></div>
-     <p class="ex" style="margin:6px 0">${gsOutTxt(v)}${!gsPaidOk(v)?' · ⚠️ noch nicht bezahlt':''}</p>
-     <div class="vadd"><button type="button" class="btn acc" data-gsa="send">${ic('send')} Versenden (Mail / WhatsApp)</button></div>
-     <div class="vadd"><button type="button" class="btn" data-gsa="mkp">${ic('share')} Druck-PDF (A5)</button><button type="button" class="btn" data-gsa="mkd">${ic('share')} Digital (Bilder)</button></div>${(v.sent||[]).length?`<p class="ex" style="margin:6px 0 0">Versendet: ${v.sent.length}×, zuletzt ${new Date(v.sent[v.sent.length-1].at).toLocaleDateString('de-DE')}</p>`:''}
-     <p class="ex" style="margin:6px 0 0">Auf der Rückseite stehen Nummer, QR-Code und darunter der Code (ohne Beschriftung) – damit prüft ihr Echtheit, Zahlung und Restwert.</p></div>`}
-   <h3>Unterlagen</h3><div class="card rl">${docs||'<p class="ex" style="margin:0">Noch nichts hochgeladen.</p>'}<div class="vupb"><label class="chip">${ic('share')} Gutschein / Rechnung hochladen<input type="file" class="gsdoc" accept="application/pdf,image/*" hidden></label></div></div>
+   ${b==='rg'&&!gsInv(v).length?`<div class="card pkc"><div class="two">${F('Rechnungs-Nr.','invNo','text','R-…')}${F('Betrag €','invAmt','text',String(v.value||''))}</div><div class="two">${F('Rechnungsdatum','invDate','date')}${F('Bezahlt am','invPaid','date')}</div>${pkOn()&&!gsImp(v)?'<p class="ex" style="margin:0">Oder nach dem Speichern die Rechnung aus Papierkram verknüpfen bzw. dort anlegen.</p>':''}</div>`:b==='rg'?'<p class="ex">Rechnung ist aus Papierkram verknüpft.</p>':''}
+   ${gsImp(v)?'':`<h3>Persönliche Nachricht</h3><textarea class="tkn card" data-gk="msg" rows="2" maxlength="160" placeholder="z. B. Alles Liebe zum Hochzeitstag! (Rückseite, optional)">${esc(v.msg||'')}</textarea>`}
    <h3>Einlösungen</h3>${red||'<p class="ex">Noch nicht eingelöst.</p>'}
    <div class="vadd"><button type="button" class="btn sm" data-gsa="red">${ic('plus')} Einlösung</button><label class="vbook" style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" class="sw g" data-gsa="done" ${v.done?'checked':''}>komplett eingelöst</label></div>
    <h3>Notizen</h3><textarea class="tkn card" data-gk="notes" placeholder="z. B. Termin schon besprochen, Wunschlocation …">${esc(v.notes||'')}</textarea>
-   <button type="button" class="lnk dng tkdel" data-gsa="del">${ic('trash')} Gutschein löschen</button></div>`,true)}
-let gsT;const gsSaveSoon=v=>{clearTimeout(gsT);gsT=setTimeout(()=>saveGs(v),400)};
-body.addEventListener('input',e=>{const t=e.target;if(S.view!=='gsv')return;const v=gsGet(S.gsId);if(!v)return;
-  if(t.dataset.gk!=null){v[t.dataset.gk]=t.value;if(t.dataset.gk==='issued'&&t.value&&!v.expTouched)v.exp=gsExp(t.value);if(t.dataset.gk==='exp')v.expTouched=true;gsSaveSoon(v)}
-  else if(t.dataset.gr!=null){const [i,k]=t.dataset.gr.split('.');v.red[+i][k]=t.value;gsSaveSoon(v)}});
-body.addEventListener('change',async e=>{const t=e.target;if(S.view!=='gsv')return;const v=gsGet(S.gsId);if(!v)return;
-  if(t.classList.contains('gsdoc')&&t.files[0]){const f=t.files[0];v.docs=(v.docs||[]).concat({name:f.name,mime:f.type,blob:f,at:Date.now()});await saveGs(v);return renderGsEdit(v.id)}
-  if(t.dataset.gsa==='done'){v.done=t.checked;await saveGs(v);return renderGsEdit(v.id)}
-  if(['issued','exp','value'].includes(t.dataset.gk)){clearTimeout(gsT);await saveGs(v);const h=$('#gsHead');if(h)h.innerHTML=gsHead(v);const xe=body.querySelector('[data-gk=exp]');if(xe&&document.activeElement!==xe)xe.value=v.exp||''}
-  if(t.tagName==='SELECT'&&t.dataset.gr!=null){clearTimeout(gsT);await saveGs(v);const sc=body.scrollTop;renderGsEdit(v.id);body.scrollTop=sc}});
-body.addEventListener('click',async e=>{if(S.view!=='gsv')return;const v=gsGet(S.gsId);if(!v)return;
-  const sb=e.target.closest('[data-gsb] button');if(sb){v.bill=sb.dataset.v;await saveGs(v);const sc=body.scrollTop;renderGsEdit(v.id);body.scrollTop=sc;return}
+   <div class="vout sticky"><button type="button" class="btn" data-gsa="cancel">Abbrechen</button><button type="button" class="btn acc" data-gsa="save">Speichern</button></div></div>`,true)}
+const gsReForm=()=>{const sc=body.scrollTop;renderGsEdit(S.gsId);body.scrollTop=sc};
+body.addEventListener('input',e=>{const t=e.target;if(S.view!=='gsv'||!S.gsW)return;const v=S.gsW;
+  if(t.dataset.gk!=null){v[t.dataset.gk]=t.value;S.gsDirty=true;if(t.dataset.gk==='issued'&&t.value&&!v.expTouched)v.exp=gsExp(t.value);if(t.dataset.gk==='exp')v.expTouched=true}
+  else if(t.dataset.gr!=null){const [i,k]=t.dataset.gr.split('.');v.red[+i][k]=t.value;S.gsDirty=true}});
+body.addEventListener('change',async e=>{const t=e.target;if(S.view!=='gsv')return;
+  if(t.classList.contains('gsdoc')&&t.files[0]){const v=gsGet(S.gsId);if(!v)return;const f=t.files[0];v.docs=(v.docs||[]).concat({name:f.name,mime:f.type,blob:f,at:Date.now()});await saveGs(v);return renderGsEdit(v.id)}
+  const v=S.gsW;if(!v)return;
+  if(t.dataset.gsa==='done'){v.done=t.checked;S.gsDirty=true;return gsReForm()}
+  if(['issued','exp','value'].includes(t.dataset.gk)){const h=$('#gsHead');if(h)h.innerHTML=gsHead(v);const xe=body.querySelector('[data-gk=exp]');if(xe&&document.activeElement!==xe)xe.value=v.exp||''}
+  if(t.tagName==='SELECT'&&t.dataset.gr!=null)gsReForm()});
+body.addEventListener('click',async e=>{if(S.view!=='gsv')return;
+  if(S.gsW){const v=S.gsW;const sb=e.target.closest('[data-gsb] button');if(sb){v.bill=sb.dataset.v;S.gsDirty=true;return gsReForm()}
+    const b=e.target.closest('[data-gsa]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.gsa;
+    if(a==='save')return gsEditSave();if(a==='cancel')return gsEditCancel();
+    if(a==='exp'){v.exp=gsExp(v.issued);v.expTouched=false;S.gsDirty=true;return gsReForm()}
+    if(a==='red'){v.red=(v.red||[]).concat({d:todayISO(),a:gsRest(v)||'',ref:''});S.gsDirty=true;return gsReForm()}
+    if(a==='rdel'){v.red.splice(+b.dataset.i,1);S.gsDirty=true;return gsReForm()}
+    return}
+  const v=gsGet(S.gsId);if(!v)return;
   const g=e.target.closest('[data-gd]');if(g){const d=(v.docs||[])[+g.dataset.i];if(!d)return;const bl=d.blob instanceof Blob?new Blob([d.blob],{type:d.mime}):null;
     if(g.dataset.gd==='open'){if(!bl)return toast('Datei ist auf diesem Gerät noch nicht da – kurz synchronisieren');if(/pdf/.test(d.mime||'')){busy(true);try{const pg=await pdfPages(bl);S.pkPdfBlob={bl,nm:d.name};viewPages(pg,`<button type="button" data-pkshare aria-label="Teilen">${ic('share')}</button>`)}catch(err){window.open(URL.createObjectURL(bl),'_blank')}finally{busy(false)}return}return viewPages([URL.createObjectURL(bl)])}
     if(g.dataset.gd==='share')return bl?deliver(bl,d.name):toast('Datei ist auf diesem Gerät noch nicht da');
     if(g.dataset.gd==='del'&&confirm(`„${d.name}“ entfernen?`)){v.docs=v.docs.filter(q=>q!==d);await saveGs(v);renderGsEdit(v.id)}return}
   const b=e.target.closest('[data-gsa]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.gsa;
-  if(a==='back'){clearTimeout(gsT);await saveGs(v);return renderGs()}
-  if(a==='exp'){v.exp=gsExp(v.issued);v.expTouched=false;await saveGs(v);return renderGsEdit(v.id)}
-  if(a==='red'){v.red=(v.red||[]).concat({d:todayISO(),a:gsRest(v)||'',ref:''});await saveGs(v);return renderGsEdit(v.id)}
-  if(a==='rdel'){v.red.splice(+b.dataset.i,1);await saveGs(v);return renderGsEdit(v.id)}
-  if(a==='ref'){const [k,id]=String(v.red[+b.dataset.i].ref||'').split(':');await saveGs(v);return k==='w'?renderWed(id):renderShoot(id)}
-  if(a==='link'){clearTimeout(gsT);await saveGs(v);S.pkInvQ=v.buyer||v.no||'';return renderPkInvLink('g',v.id)}
-  if(a==='unlink'){v.pk.inv=gsInv(v).filter(i=>String(i.id)!==b.dataset.id);await saveGs(v);return renderGsEdit(v.id)}
+  if(a==='back')return renderGs();
+  if(a==='edit')return gsEditStart(v);
+  if(a==='red')return gsEditStart(v,true);
+  if(a==='ref'){const [k,id]=String(v.red[+b.dataset.i].ref||'').split(':');return k==='w'?renderWed(id):renderShoot(id)}
+  if(a==='link'){S.pkInvQ=v.buyer||v.no||'';return renderPkInvLink('g',v.id)}
+  if(a==='unlink'){if(!confirm('Verknüpfung zur Rechnung lösen?'))return;v.pk.inv=gsInv(v).filter(i=>String(i.id)!==b.dataset.id);await saveGs(v);return renderGsEdit(v.id)}
   if(a==='pdf')return pkPdfView(v,'inv',b.dataset.id,saveGs);
   if(a==='pkinv')return gsPkInvoice(v);
-  if(a==='send'){clearTimeout(gsT);await saveGs(v);return renderGsSend(v.id)}
+  if(a==='send')return renderGsSend(v.id);
   if(a==='final')return gsInvFinal(v,b.dataset.id);
   if(a==='pkopen')return window.open(pkLink('inv',b.dataset.id),'_blank');
-  if(a==='mkp'||a==='mkd'){await saveGs(v);return gsMake(v,a==='mkp'?'druck':'digital')}
+  if(a==='mkp'||a==='mkd')return gsMake(v,a==='mkp'?'druck':'digital');
   if(a==='del'&&confirm(`Gutschein ${v.no||''} löschen?`)){await DB.del('vouchers',v.id);S.gs=S.gs.filter(q=>q!==v);renderGs();toast('Gutschein gelöscht','Rückgängig',async()=>{await saveGs(v);renderGsEdit(v.id)},6000)}});
 async function gsPkInvoice(v){if(gsImp(v)||gsInv(v).length||String(v.invNo||'').trim())return toast('Für diesen Gutschein gibt es schon eine Rechnung – für einen neuen bitte einen neuen Gutschein-Vorgang anlegen');const T=num(v.value);if(!T)return toast('Erst den Wert eintragen');if(!String(v.buyer||'').trim())return toast('Erst eintragen, wer den Gutschein gekauft hat');
   if(!confirm(`Rechnung über ${eurV(T)} an ${v.buyer} als Entwurf in Papierkram anlegen?`))return;
@@ -3406,7 +3437,7 @@ function gsFile(v,ext,s=''){return `Gutschein_${(v.no||'Zweistil').replace(/[^\w
 async function gsMake(v,fmt){if(gsImp(v))return toast('Aus Papierkram übernommen – für einen neuen Gutschein bitte einen neuen Vorgang anlegen');if(gsStorno(v))return toast('Die Rechnung zu diesem Gutschein ist storniert – kein Gutschein erzeugen');if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
   if(S.gs.some(o=>o!==v&&o.no===v.no))return toast(`Die Nummer ${v.no} gibt es schon zweimal – bitte erst ändern`);
   if(!gsPaidOk(v)&&!confirm(v.bill==='rg'?'Die Rechnung ist noch nicht als bezahlt erfasst. Gutschein trotzdem schon erzeugen?':'Für diesen Gutschein ist keine Rechnung hinterlegt. Trotzdem erzeugen?'))return;
-  if(!v.code)v.code=gsNewCode();clearTimeout(gsT);busy(true);
+  if(!v.code)v.code=gsNewCode();busy(true);
   try{const [f,b]=await gsRender(v);
     if(fmt==='druck'){const {PDFDocument}=await loadPdfLib(),d=await PDFDocument.create();d.setTitle(`Gutschein ${v.no}`);d.setAuthor('Zweistil Fotografie');d.setCreator('Zweistil-App');
       for(const c of [f,b]){const im=await d.embedJpg(await (await gsJpg(c)).arrayBuffer()),p=d.addPage([425.28,600.72]);p.drawImage(im,{x:0,y:0,width:425.28,height:600.72})}
@@ -3442,7 +3473,7 @@ body.addEventListener('click',async e=>{if(S.view!=='gsc')return;const b=e.targe
   if(a==='go')return renderGsCheck(($('#gscNo')||{}).value||'',($('#gscCode')||{}).value||'');
   if(a==='sync'){await syncNow(true);return renderGsCheck(($('#gscNo')||{}).value||'',($('#gscCode')||{}).value||'')}
   if(a==='open')return renderGsEdit(b.dataset.id);
-  if(a==='red'){const v=gsGet(b.dataset.id);if(!v)return;v.red=(v.red||[]).concat({d:todayISO(),a:gsRest(v)||'',ref:''});await saveGs(v);renderGsEdit(v.id);setTimeout(()=>{const r=body.querySelectorAll('.gsred');r.length&&r[r.length-1].scrollIntoView({block:'center'})},60)}});
+  if(a==='red'){const v=gsGet(b.dataset.id);if(!v)return;S.gsId=v.id;S.view='gsv';gsEditStart(v,true)}});
 body.addEventListener('keydown',e=>{if(S.view==='gsc'&&e.key==='Enter'&&e.target.closest('#gscNo,#gscCode'))renderGsCheck(($('#gscNo')||{}).value||'',($('#gscCode')||{}).value||'')});
 function gsHashOpen(){const m=location.hash.match(/^#gs=(.+)\.([A-Za-z0-9]{6,12})$/);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);renderGsCheck(decodeURIComponent(m[1]),m[2]);return true}
 window.addEventListener('hashchange',gsHashOpen);
