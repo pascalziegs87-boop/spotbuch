@@ -1153,6 +1153,7 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
     ${pers?'':'<button class="btn" data-act="persist">Speicher dauerhaft machen</button>'}<button class="btn" data-act="diag">Bildschirm-Diagnose</button></div>
    <h3>Visitenkarte</h3><div class="acts"><button class="btn" data-act="card">${ic('qr')} Digitale Visitenkarte zeigen</button></div>
    ${syncSection()}
+   ${pkSection()}
    <details class="vinfo"><summary>Version ${VERSION} · Was ist neu</summary><ul>${CHANGELOG.map(c=>`<li><b>${c[0]}</b> – ${esc(c[1])}</li>`).join('')}</ul></details>
    <h3>Tipps</h3><p class="note">Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Als App gestartet bleiben die Daten dauerhaft und Standort/Kamera funktionieren.<br><br>KML lässt sich in Google My Maps oder Google Earth importieren, GPX in Navi- und Wander-Apps. Ein Backup kannst du auf einem zweiten Gerät einlesen; vorhandene Spots werden zusammengeführt.</p>`,true)}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
@@ -2073,8 +2074,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.16.1',APPV='v'+VERSION;
+const VERSION='2.17.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.17.0','Papierkram verbinden (Einstellungen): Token liegt nur verschlüsselt auf dem NAS'],
  ['2.16.1','Hinweise unten heben sich klar vom Inhalt ab; keine Backup-Erinnerung mehr, wenn der NAS-Sync läuft'],
  ['2.16.0','Aufgaben neu gestaltet: gut lesbares Eingabefeld, großes Abhaken mit Animation, ruhiger Editor ohne Springen (Schalter für „Wichtig“, Bereich zum Aufklappen); weiche Seitenübergänge in der ganzen App'],
  ['2.15.0','Neues Startmenü mit großen Buttons statt Leiste unten; Bereiche öffnen als ganze Seite mit „Start“-Knopf zurück, die Karte nur noch unter „Spots & Karte“'],
@@ -2935,6 +2937,26 @@ async function vtrDocx(c){const X=s=>String(s??'').replace(/&/g,'&amp;').replace
    {name:'word/_rels/document.xml.rels',data:rel(['<Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>','<Relationship Id="rIdH" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>','<Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>',...rels])},
    {name:'word/_rels/header1.xml.rels',data:rel(hrels)},...media];
   return zipStore(files)}
+
+/* ---------- Papierkram (über den NAS, Token liegt nur dort) ---------- */
+const PKWEB='https://dennisvanselowpasca.papierkram.de',PK={cfg:null};
+async function pkApi(path,{method='GET',json,body,headers={}}={}){if(!SY.on)throw new Error('Erst den NAS-Sync einrichten');let r;
+  try{r=await fetch(SY.url+'/pk/'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+SY.tok,...(json?{'Content-Type':'application/json'}:{}),...headers},body:json?JSON.stringify(json):body})}
+  catch(e){throw new Error('NAS nicht erreichbar – ist Tailscale verbunden?')}
+  const ct=r.headers.get('Content-Type')||'';const data=ct.includes('json')?await r.json().catch(()=>({})):await r.blob();
+  if(!r.ok){const m=data&&(data.error||data.message||(data.errors&&JSON.stringify(data.errors)))||'Fehler '+r.status;throw new Error(r.status===401?'Sync-Token passt nicht':r.status===503?'NAS-Ordner ist gesperrt':typeof m==='string'?m:JSON.stringify(m))}
+  return data}
+function pkSection(){if(!SY.on)return '';const c=PK.cfg;if(c==null)setTimeout(pkLoadCfg,50);
+  return `<h3>Papierkram</h3><div class="f"><p class="note" id="pkMsg">${c==null?'Status wird geprüft …':c.configured?'Verbunden ✓ – Rechnungen, Angebote und Belege laufen über deinen NAS.':'Noch nicht verbunden.'}</p>
+   ${c&&c.configured?'':`<label>API-Token aus Papierkram<input type="password" id="pkTok" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Papierkram → Einstellungen → API → Token"></label><p class="note">Der Token wird nur auf dem NAS im verschlüsselten Ordner gespeichert, nicht in der App.</p>`}</div>
+   <div class="acts">${c&&c.configured?'<button class="btn" data-pk="test">Verbindung testen</button><button class="btn" data-pk="off">Trennen</button>':'<button class="btn pri" data-pk="save">Mit Papierkram verbinden</button>'}</div>`}
+async function pkLoadCfg(){try{PK.cfg=await pkApi('config')}catch(e){PK.cfg={configured:false,err:e.message}}if($('#pkMsg')&&S.view==='settings'){const sc=body.scrollTop;await renderSettings();body.scrollTop=sc}}
+body.addEventListener('click',async e=>{const b=e.target.closest('[data-pk]');if(!b)return;const a=b.dataset.pk,msg=t=>{const m=$('#pkMsg');if(m)m.textContent=t};
+  try{if(a==='save'){const t=($('#pkTok').value||'').replace(/^Bearer\s+/i,'').trim();if(!t)return toast('Token einfügen');msg('Verbinde …');
+      await pkApi('config',{method:'PUT',json:{url:PKWEB+'/api/v1',token:t}});await pkApi('info');PK.cfg={configured:true};toast('Papierkram verbunden');return renderSettings()}
+    if(a==='test'){msg('Teste …');const i=await pkApi('info');msg('Verbunden ✓ – API '+((i.api&&i.api.version)||'')+' antwortet.');return}
+    if(a==='off'){if(!confirm('Papierkram-Verbindung trennen? Der Token wird vom NAS gelöscht.'))return;await pkApi('config',{method:'PUT',json:{url:PKWEB+'/api/v1',token:'',remove:true}});PK.cfg={configured:false};return renderSettings()}}
+  catch(err){msg('Fehler: '+err.message)}});
 
 
 /* ---------- Hinweise, Badge & Erinnerungen ---------- */
