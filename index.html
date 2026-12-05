@@ -2096,8 +2096,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.36.1',APPV='v'+VERSION;
+const VERSION='2.36.2',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.36.2','Gutscheine als eigener Button im Hauptmenü (mit Anzahl und Restwert der offenen)'],
  ['2.36.1','Gutschein-Rückseite: kein „Prüfcode“-Text mehr – der Code steht nur noch direkt unter dem QR-Code; auch in der Mail nur „Code“'],
  ['2.36.0','Gutscheine: QR-Scanner mit der Handykamera zum Prüfen und Einlösen. Rechnung wird als Entwurf in Papierkram angelegt (vorhandener Kunde wird wiederverwendet) und lässt sich in der App abschließen. Neu „Versenden“: Gutschein (PDF oder Bilder) und Rechnung mit fertigem Text an Käufer oder Beschenkte per Mail, WhatsApp & Co.'],
  ['2.35.1','Gutscheine: aus Papierkram übernommene Gutscheine können nicht neu erzeugt werden und bekommen keine neue Rechnung – dafür einen neuen Gutschein-Vorgang anlegen'],
@@ -3891,10 +3892,10 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-pkshare]')&&S.p
 body.addEventListener('click',e=>{const b=e.target.closest('[data-pkpdf]');if(!b)return;const sh=S.view==='shoot',x=sh?shoot(S.shootId):wed(S.wedId);if(!x)return;pkPdfView(x,b.dataset.k,b.dataset.pkpdf,sh?saveShoot:saveWed)});
 
 /* ---------- Startseite anpassen ---------- */
-const HTILES=[['weds','cal','#c2417a','Hochzeiten'],['shoots','img','#d9822b','Shootings'],['tasks','check','#3a7bd5','Aufgaben'],['fairs','list','#7a5ab8','Messen'],['spots','pin','#2f8f6a','Spots & Karte'],['poses','img','#a0627a','Posen'],['studio','sun','#7d6b5a','Studio'],['belege','list','#2b8a8a','Belege'],['card','qr','#444','Visitenkarte']];
+const HTILES=[['weds','cal','#c2417a','Hochzeiten'],['shoots','img','#d9822b','Shootings'],['tasks','check','#3a7bd5','Aufgaben'],['fairs','list','#7a5ab8','Messen'],['spots','pin','#2f8f6a','Spots & Karte'],['poses','img','#a0627a','Posen'],['studio','sun','#7d6b5a','Studio'],['gs','gift','#b8862e','Gutscheine'],['belege','list','#2b8a8a','Belege'],['card','qr','#444','Visitenkarte']];
 const HSECS=[['menu','Bereiche (Buttons)'],['money','Umsatz (Papierkram)'],['wx','Wetter heute'],['sun','Goldene Stunde & Sonnenuntergang'],['next','Als Nächstes (nächster Termin)'],['alerts','Zu beachten (Hinweise)'],['week','Diese Woche'],['quick','Schnell anlegen']];
 const HSEC_DEF=['wx','sun','menu','money','next','alerts','week','quick'];
-function homeCfg(){const c=ls.get('homeCfg',{})||{};let order=(c.order||[]).filter(k=>HTILES.some(t=>t[0]===k));for(const t of HTILES)if(!order.includes(t[0]))order.push(t[0]);
+function homeCfg(){const c=ls.get('homeCfg',{})||{};let order=(c.order||[]).filter(k=>HTILES.some(t=>t[0]===k));HTILES.forEach((t,i)=>{if(order.includes(t[0]))return;const nx=HTILES.slice(i+1).map(x=>order.indexOf(x[0])).find(j=>j>=0);if(nx==null)order.push(t[0]);else order.splice(nx,0,t[0])});
   let so=(c.secOrder||[]).filter(k=>HSECS.some(t=>t[0]===k));for(const k of HSEC_DEF)if(!so.includes(k))so.splice(HSEC_DEF.indexOf(k),0,k);return {order,off:c.off||[],secOff:c.secOff||[],secOrder:so}}
 function renderHomeEdit(){S.view='homeEdit';const c=homeCfg(),n=c.order.length;
   showSheet(`<div class="hd"><button type="button" class="ib pback" data-hdone>${ic('back')}<span>Start</span></button><div style="flex:1"></div><button type="button" class="btn acc sm" data-hdone>Fertig</button></div>
@@ -3986,7 +3987,7 @@ function renderHome(){S.view='home';const now=new Date(),h=now.getHours(),t=toda
   const up=d=>d&&d>=t,nW=S.weds.filter(w=>up(w.date)&&w.status!=='abgesagt').length,nS=S.shoots.filter(x=>!x.wedDay&&(up(x.date)||!x.date)).length,nF=S.fairs.filter(f=>up(f.date)&&f.status!=='abgesagt').length;
   const oT=S.tasks.filter(x=>!x.done).length,dT=S.tasks.filter(x=>!x.done&&x.due&&x.due<=t).length,nP=[...S.poses.values()].filter(p=>!p.builtin||p.blob).length;
   const M=(k,icn,col,label,sub,badge)=>`<button ${k==='card'?'data-act="card"':`data-hm="${k}"`} style="--mc:${col}"><span class="mi">${ic(icn)}</span><b>${label}</b><small>${sub}</small>${badge?`<i class="mb">${badge}</i>`:''}</button>`;
-  const sub={weds:nW?`${nW} anstehend`:'Keine anstehend',shoots:nS?`${nS} offen`:'Keine offen',tasks:oT?`${oT} offen`:'Alles erledigt',fairs:nF?`${nF} anstehend`:'Keine anstehend',spots:`${S.spots.length} Spot${S.spots.length===1?'':'s'}`,poses:`${nP} Pose${nP===1?'':'n'}`,studio:'Setups & Produktfotos',card:'QR-Code & Kontakt',belege:!pkOn()?'Papierkram verbinden':BEL.d?(belOpen()?`${belOpen()} zu prüfen`:'Alles erledigt'):'Eingang & Regeln'};
+  const sub={weds:nW?`${nW} anstehend`:'Keine anstehend',shoots:nS?`${nS} offen`:'Keine offen',tasks:oT?`${oT} offen`:'Alles erledigt',fairs:nF?`${nF} anstehend`:'Keine anstehend',spots:`${S.spots.length} Spot${S.spots.length===1?'':'s'}`,poses:`${nP} Pose${nP===1?'':'n'}`,studio:'Setups & Produktfotos',card:'QR-Code & Kontakt',gs:(()=>{const o=S.gs.filter(v=>['offen','teil'].includes(gsState(v)));return o.length?`${o.length} offen · ${eur(o.reduce((a,v)=>a+gsRest(v),0))}`:'Keine offen'})(),belege:!pkOn()?'Papierkram verbinden':BEL.d?(belOpen()?`${belOpen()} zu prüfen`:'Alles erledigt'):'Eingang & Regeln'};
   const hc=homeCfg(),on=k=>!hc.off.includes(k),son=k=>!hc.secOff.includes(k),tiles=hc.order.filter(on).map(k=>{const d=HTILES.find(x=>x[0]===k);return M(k,d[1],d[2],d[3],sub[k],k==='tasks'?dT:k==='belege'?belOpen():0)}).join('');if(pkOn()&&!hc.off.includes('belege')&&Date.now()-BEL.at>5*60e3)setTimeout(async()=>{const o=belOpen(),d=await belLoad();if(d&&S.view==='home'&&belOpen()!==o)renderHome()},400);
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(greet)}</h2><div class="meta"><span>${now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</span></div></div><button class="ib" data-hset aria-label="Einstellungen">${ic('gear')}</button></div>
    ${(()=>{const B={wx:son('wx')?'<div class="hwx" id="hwx"><span class="ex">Wetter wird geladen …</span></div>':'',
@@ -4001,7 +4002,7 @@ function renderHome(){S.view='home';const now=new Date(),h=now.getHours(),t=toda
   if(son('wx'))homeWeather().then(d=>{const el=$('#hwx');if(!el)return;const c=d.current,dd=d.daily;el.innerHTML=`<b>${Math.round(c.temperature_2m)}°</b><span>${esc(WXC[c.weather_code]||'')} · ${HOME.name}<br><small>${Math.round(dd.temperature_2m_min[0])}° / ${Math.round(dd.temperature_2m_max[0])}° · Regen ${dd.precipitation_probability_max[0]??0} % · Wind ${Math.round(c.wind_speed_10m)} km/h</small></span>`}).catch(()=>{const el=$('#hwx');if(el)el.innerHTML='<span class="ex">Wetter gerade nicht abrufbar.</span>'});
   if(nx&&son('next')){const q=evPlace(nx);if(q&&q.lat!=null&&days(nx.d)<=15)fillWeather($('#wxHome'),q.lat,q.lng,nx.d,nx.tm,+nx.x.duration||90)}}
 body.addEventListener('click',e=>{if(e.target.closest('[data-hset]')){$('#btnMenu').click();return}const m=e.target.closest('[data-hmap]');if(m){window.open(evMaps(JSON.parse(m.dataset.hmap)),'_blank');return}
-  const hm=e.target.closest('[data-hm]');if(hm){const k=hm.dataset.hm;if(k==='weds')return renderWeds();if(k==='shoots')return renderShoots();if(k==='fairs')return renderFairs();if(k==='tasks')return renderTasks();if(k==='spots')return renderList();if(k==='poses'){S.libTypes=[];return renderPoseLib()}if(k==='studio')return renderLib();if(k==='belege')return renderBelege();return}
+  const hm=e.target.closest('[data-hm]');if(hm){const k=hm.dataset.hm;if(k==='weds')return renderWeds();if(k==='shoots')return renderShoots();if(k==='fairs')return renderFairs();if(k==='tasks')return renderTasks();if(k==='spots')return renderList();if(k==='poses'){S.libTypes=[];return renderPoseLib()}if(k==='studio')return renderLib();if(k==='belege')return renderBelege();if(k==='gs')return renderGs();return}
   const b=e.target.closest('[data-hq]');if(!b)return;const a=b.dataset.hq;
   if(a==='wed'){const x=document.createElement('button');x.dataset.og='newwed';body.appendChild(x);x.click();x.remove();return}
   if(a==='shoot')return renderShootEdit(null);
