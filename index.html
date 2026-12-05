@@ -2095,8 +2095,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.34.0',APPV='v'+VERSION;
+const VERSION='2.35.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.35.0','Gutscheine & Papierkram: Stornos richtig erkennen – stornierte Rechnungen und Storno-Belege (…-S, Minusbetrag) zählen nie als Verkauf oder Zahlung; Gutscheine mit stornierter Rechnung stehen unter „Storniert – nicht einlösen“. Bezahlte Rechnungen werden täglich nachgeprüft (falls später storniert). Import erkennt Einlösungen in späteren Rechnungen und verknüpft neu ausgestellte Rechnungen. Umsatz-Übersicht zählt Storno-Belege nicht mehr doppelt ab'],
  ['2.34.0','Gutscheine erzeugen: Druck-PDF (A5) und digitale Bilder im Zweistil-Design, personalisiert (Für, Von, persönliche Nachricht); jede Karte bekommt einen eindeutigen Prüfcode und QR-Code. Neu: „Gutschein prüfen / einlösen“ zeigt Echtheit, Zahlung, Gültigkeit und Restwert und erfasst die Einlösung'],
  ['2.33.0','Gutscheine: bestehende Gutscheine aus Papierkram-Rechnungen laden – Gutscheinnummer wird aus der Rechnung übernommen, ausgestellt am Rechnungsdatum, gültig 3 Jahre ab Rechnungsdatum; Rechnung wird verknüpft, doppelte werden übersprungen'],
  ['2.32.0','Neuer Orga-Bereich Gutscheine: verkaufte und verschenkte Gutscheine mit Rechnung (Papierkram verknüpfen oder Entwurf erstellen, PDF hochladen), Ablaufdatum (3 Jahre zum Jahresende), Einlösungen und Restwert; Übersicht „Umsatz nach Jahren“ mit erhaltenen Anzahlungen, bezahltem Rest und was noch kommt'],
@@ -3220,7 +3221,7 @@ body.addEventListener('change',e=>{const t=e.target;if(t.dataset.pki==null||!S.p
 const PKST={draft:'Entwurf',unpaid:'offen',paid:'bezahlt',canceled:'storniert',sent:'versendet'};
 function invC(x){if(x.contract)return x.contract;if(!num(x.price))return null;const T=num(x.price),D=num(x.deposit);return {names:x.couple||'Brautpaar',street:'',city:'',date:x.date||'',pos:[{t:'Fotografische Hochzeitsbegleitung'+(x.date?' am '+deDate(x.date):'')+' laut Vertrag',p:T}],pay:D?'split':'after',pct:D?Math.round(D/T*1000)/10:30,depAmt:D||null,pseudo:true}}
 function pkCard(x){const RD=(x.docs||[]).map((d,i)=>[d,i]).filter(([d])=>d.kind==='rechnung');if(!pkOn()&&!(x.pk&&x.pk.inv&&x.pk.inv.length)&&!RD.length&&x.status==='abgesagt')return '';const L=(x.pk&&x.pk.inv)||[],c=invC(x),has=k=>L.some(i=>i.kind===k&&i.state!=='canceled')||RD.some(([d])=>d.ikind===k);
-  if(pkOn()&&L.some(i=>i.state!=='paid'&&i.state!=='canceled')&&Date.now()-((x.pk&&x.pk.at)||0)>5*60e3)setTimeout(()=>pkRefresh(x,true),400);
+  if(pkOn()&&L.some(pkStale)&&Date.now()-((x.pk&&x.pk.at)||0)>5*60e3)setTimeout(()=>pkRefresh(x,true),400);
   const pay=c?(c.pay||'split'):'split';const row=i=>`<div class="pkinv ${i.state}"><div><b>${i.kind==='dep'?'Anzahlung':i.kind==='all'?'Rechnung':'Schlussrechnung'}${i.no?' · '+esc(i.no):''}</b><span>${eurV(+i.total||0)} · <i class="pkst">${PKST[i.state]||esc(i.state||'')}</i>${i.paid?' am '+fmtD(i.paid):''}${i.ext?' · verknüpft':''}</span></div><span class="vdb">${i.state==='draft'?`<button class="mini mapb" data-pkd="send" data-k="inv" data-id="${i.id}">${ic('send')} Senden</button>`:''}<button class="mini mapb" data-pkpdf="${i.id}" data-k="inv">${ic('list')} PDF</button></span></div>`;
   const KL={dep:'Anzahlung',fin:'Schlussrechnung',all:'Rechnung'},rowD=([d,i])=>`<div class="pkinv ${d.paid?'paid':'unpaid'}"><div><b>${KL[d.ikind]||'Rechnung'}${d.no?' · '+esc(d.no):''} <small class="ext">PDF</small></b><span>${eurV(+d.total||0)} · <i class="pkst">${d.paid?'bezahlt am '+fmtD(d.paid):'offen'}</i></span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-ri="edit" data-i="${i}" aria-label="Bearbeiten">${ic('edit')}</button></span></div>`;
   return `<h3>Rechnungen${L.length&&pkOn()?`<button class="lnk h3l" data-pkr="sync">${ic('refresh')} Aktualisieren</button>`:''}</h3><div class="card pkc">${L.map(row).join('')}${RD.map(rowD).join('')}${L.length||RD.length?'':'<p class="ex" style="margin:0">Noch keine Rechnung zu dieser Hochzeit.</p>'}
@@ -3245,10 +3246,10 @@ async function pkInvoice(x,kind){const c=invC(x);if(!c||!vSum(c))return toast('E
     toast('Entwurf in Papierkram angelegt – dort prüfen und versenden','Öffnen',()=>window.open(pkLink('inv',r.id),'_blank'),8000)}
   catch(err){toast('Papierkram: '+err.message)}finally{busy(false)}}
 async function pkRefresh(x,quiet){const L=(x.pk&&x.pk.inv)||[];if(!pkOn()||!L.length)return;let ch=false;
-  for(const i of L){if(i.state==='paid'||i.state==='canceled')continue;try{const r=await pkApi('income/invoices/'+i.id);const n={no:r.invoice_no||i.no,state:r.state,total:pkNet(r),paid:r.paid_at_date||''};if(JSON.stringify(n)!==JSON.stringify({no:i.no,state:i.state,total:i.total,paid:i.paid})){Object.assign(i,n);ch=true}}catch(e){if(!quiet)toast('Papierkram: '+e.message);return}}
-  for(const i of L){if(i.state==='paid'){if((i.kind==='dep'||i.kind==='all')&&!x.depPaid){x.depPaid=true;ch=true}if((i.kind==='fin'||i.kind==='all')&&!x.restPaid){x.restPaid=true;ch=true;await wedPaid(x)}}}
+  for(const i of L){if(!pkStale(i))continue;i.chk=Date.now();try{const r=await pkApi('income/invoices/'+i.id);const n={no:r.invoice_no||i.no,state:r.state,total:pkNet(r),paid:r.paid_at_date||''};if(JSON.stringify(n)!==JSON.stringify({no:i.no,state:i.state,total:i.total,paid:i.paid})){Object.assign(i,n);ch=true}}catch(e){if(!quiet)toast('Papierkram: '+e.message);return}}
+  for(const i of L){if(i.state==='paid'&&!pkIsStorno(i)){if((i.kind==='dep'||i.kind==='all')&&!x.depPaid){x.depPaid=true;ch=true}if((i.kind==='fin'||i.kind==='all')&&!x.restPaid){x.restPaid=true;ch=true;await wedPaid(x)}}}
   x.pk.at=Date.now();await saveWed(x);if(ch&&S.view==='wed'&&S.wedId===x.id){const sc=body.scrollTop;renderWed(x.id);body.scrollTop=sc}if(!quiet)toast(ch?'Status aktualisiert':'Keine Änderung')}
-async function pkAutoRefresh(){if(!pkOn())return;for(const x of S.shoots){const L=(x.pk&&x.pk.inv)||[];if(L.some(i=>i.state!=='paid'&&i.state!=='canceled')&&Date.now()-((x.pk&&x.pk.at)||0)>30*60e3)await pkRefreshS(x,true)}for(const x of S.weds){const L=(x.pk&&x.pk.inv)||[];if(L.some(i=>i.state!=='paid'&&i.state!=='canceled')&&Date.now()-((x.pk&&x.pk.at)||0)>30*60e3)await pkRefresh(x,true)}await gsRefresh()}
+async function pkAutoRefresh(){if(!pkOn())return;for(const x of S.shoots){const L=(x.pk&&x.pk.inv)||[];if(L.some(pkStale)&&Date.now()-((x.pk&&x.pk.at)||0)>30*60e3)await pkRefreshS(x,true)}for(const x of S.weds){const L=(x.pk&&x.pk.inv)||[];if(L.some(pkStale)&&Date.now()-((x.pk&&x.pk.at)||0)>30*60e3)await pkRefresh(x,true)}await gsRefresh()}
 body.addEventListener('click',e=>{const b=e.target.closest('[data-pkr]');if(!b)return;const x=wed(S.wedId);if(!x)return;const a=b.dataset.pkr;if(a==='sync')return pkRefresh(x);if(a==='link')return renderPkInvLink('w',x.id);return pkInvoice(x,a)});
 /* Gemeinsame Ablage für Hochzeiten und Shootings */
 const ENT={w:{get:id=>wed(id),save:x=>saveWed(x),show:id=>renderWed(id),lab:'Hochzeit',idk:'wedId'},s:{get:id=>shoot(id),save:x=>saveShoot(x),show:id=>renderShoot(id),lab:'Shooting',idk:'shootId'}};
@@ -3262,22 +3263,23 @@ const gsGet=id=>S.gs.find(v=>v.id===id);
 async function saveGs(v){await DB.put('vouchers',v);if(!S.gs.includes(v))S.gs.push(v)}
 ENT.g={get:gsGet,save:saveGs,show:id=>renderGsEdit(id),lab:'Gutschein',idk:'gsId'};
 const GSB=[['rg','Rechnung'],['offen','Nicht berechnet'],['frei','Geschenkt']];
-const GSST={offen:['offen','#2f8f6a'],teil:['teilweise eingelöst','#d9822b'],ein:['eingelöst','#5b8def'],verf:['abgelaufen','#8a919c']};
+const GSST={storno:['storniert','#8a919c'],offen:['offen','#2f8f6a'],teil:['teilweise eingelöst','#d9822b'],ein:['eingelöst','#5b8def'],verf:['abgelaufen','#8a919c']};
 const gsExp=d=>`${(+String(d||todayISO()).slice(0,4)||new Date().getFullYear())+3}-12-31`;
 const gsUsed=v=>(v.red||[]).reduce((a,r)=>a+num(r.a),0);
-const gsRest=v=>v.done?0:Math.max(0,r2(num(v.value)-gsUsed(v)));
-const gsState=v=>v.done||(num(v.value)>0&&gsRest(v)<=0.004)?'ein':v.exp&&v.exp<todayISO()?'verf':(v.red||[]).length?'teil':'offen';
+const gsStorno=v=>!!v.storno||(v.bill==='rg'&&gsInv(v).length>0&&gsInv(v).every(i=>i.state==='canceled'||pkIsStorno(i)));
+const gsRest=v=>v.done||gsStorno(v)?0:Math.max(0,r2(num(v.value)-gsUsed(v)));
+const gsState=v=>gsStorno(v)?'storno':v.done||(num(v.value)>0&&gsRest(v)<=0.004)?'ein':v.exp&&v.exp<todayISO()?'verf':(v.red||[]).length?'teil':'offen';
 const gsInv=v=>(v.pk&&v.pk.inv)||[];
-const gsPaidAmt=v=>{const P=gsInv(v).filter(i=>i.state==='paid').reduce((a,i)=>a+num(i.total),0);return P||(v.invPaid?num(v.invAmt)||num(v.value):0)};
-const gsInvNo=v=>gsInv(v).map(i=>i.no).filter(Boolean).join(', ')||v.invNo||'';
+const gsPaidAmt=v=>{const P=gsInv(v).filter(i=>i.state==='paid'&&!pkIsStorno(i)&&num(i.total)>0).reduce((a,i)=>a+num(i.total),0);return P||(v.invPaid?num(v.invAmt)||num(v.value):0)};
+const gsInvNo=v=>{const L=gsInv(v).filter(i=>!pkIsStorno(i)),A=L.filter(i=>i.state!=='canceled');return (A.length?A:L).map(i=>i.no).filter(Boolean).join(', ')||v.invNo||''};
 function gsNextNo(){const y=new Date().getFullYear(),n=Math.max(0,...S.gs.map(v=>{const m=String(v.no||'').match(new RegExp(`^G-${y}-(\\d+)$`));return m?+m[1]:0}));return `G-${y}-${String(n+1).padStart(3,'0')}`}
-function gsBillTxt(v){if(v.bill==='frei')return 'geschenkt – kein Umsatz';if(v.bill!=='rg')return 'noch nicht berechnet';const no=gsInvNo(v),pd=gsPaidAmt(v);return `Rechnung${no?' '+no:''} · ${pd?'bezahlt':'offen'}`}
+function gsBillTxt(v){if(gsStorno(v))return `Rechnung${gsInvNo(v)?' '+gsInvNo(v):''} storniert`;if(v.bill==='frei')return 'geschenkt – kein Umsatz';if(v.bill!=='rg')return 'noch nicht berechnet';const no=gsInvNo(v),pd=gsPaidAmt(v);return `Rechnung${no?' '+no:''} · ${pd?'bezahlt':'offen'}`}
 function gsRow(v){const st=gsState(v),[sl,sc]=GSST[st],n=v.exp?days(v.exp):null,soon=st!=='ein'&&st!=='verf'&&n!=null&&n<=90;
-  return `<button type="button" class="belr" data-og="gsv" data-id="${v.id}" style="--c:${soon?'#d64545':sc}"><div class="belm"><b>${esc(v.no||'Gutschein')}${v.buyer?' · '+esc(v.buyer):''}</b><small>${[v.to?'für '+esc(v.to):'',esc(v.what||'')].filter(Boolean).join(' · ')||'&nbsp;'}</small><small class="belw">${gsBillTxt(v)}${v.exp?` · ${st==='verf'?'abgelaufen am':'gültig bis'} ${fmtD(v.exp)}${soon?` (noch ${n} Tage)`:''}`:''}</small></div><div class="belv"><b>${eurV(st==='ein'?num(v.value):gsRest(v))}</b><i>${soon?'läuft bald ab':sl}</i></div></button>`}
-function renderGs(){S.view='gs';const L=[...S.gs],by=k=>L.filter(v=>gsState(v)===k);
+  return `<button type="button" class="belr" data-og="gsv" data-id="${v.id}" style="--c:${soon?'#d64545':sc}"><div class="belm"><b>${esc(v.no||'Gutschein')}${v.buyer?' · '+esc(v.buyer):''}</b><small>${[v.to?'für '+esc(v.to):'',esc(v.what||'')].filter(Boolean).join(' · ')||'&nbsp;'}</small><small class="belw">${gsBillTxt(v)}${v.exp&&st!=='storno'?` · ${st==='verf'?'abgelaufen am':'gültig bis'} ${fmtD(v.exp)}${soon?` (noch ${n} Tage)`:''}`:''}</small></div><div class="belv"><b>${eurV(st==='ein'?num(v.value):gsRest(v))}</b><i>${soon?'läuft bald ab':sl}</i></div></button>`}
+function renderGs(){S.view='gs';gsFix();const L=[...S.gs],by=k=>L.filter(v=>gsState(v)===k);
   const open=L.filter(v=>['offen','teil'].includes(gsState(v))).sort((a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999'));
-  const ein=by('ein').sort((a,b)=>(b.issued||'').localeCompare(a.issued||'')),verf=by('verf');
-  const rest=open.reduce((a,v)=>a+gsRest(v),0),fut=open.filter(v=>v.bill==='offen').reduce((a,v)=>a+gsRest(v),0),soon=open.filter(v=>v.exp&&days(v.exp)<=90).length,unpaid=L.filter(v=>v.bill==='rg'&&!gsPaidAmt(v)).length;
+  const ein=by('ein').sort((a,b)=>(b.issued||'').localeCompare(a.issued||'')),verf=by('verf'),sto=by('storno');
+  const rest=open.reduce((a,v)=>a+gsRest(v),0),fut=open.filter(v=>v.bill==='offen').reduce((a,v)=>a+gsRest(v),0),soon=open.filter(v=>v.exp&&days(v.exp)<=90).length,unpaid=L.filter(v=>v.bill==='rg'&&!gsStorno(v)&&!gsPaidAmt(v)).length;
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Gutscheine')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${orgSeg('gs')}
    <div class="tiles"><div><b>${eur(rest)}</b><small>Restwert ${open.length} offene</small></div><div><b>${eur(fut)}</b><small>kommt noch als Umsatz (nicht berechnet)</small></div><div><b${soon?' style="color:#d64545"':''}>${soon}</b><small>laufen in 90 Tagen ab</small></div></div>
    <div class="pkbtn"><button type="button" class="btn" data-og="gscheck">${ic('check')} Gutschein prüfen / einlösen</button></div>
@@ -3287,6 +3289,7 @@ function renderGs(){S.view='gs';const L=[...S.gs],by=k=>L.filter(v=>gsState(v)==
    ${open.length?`<h3>Offen <span class="sum">${open.length}</span></h3><div class="bell">${open.map(gsRow).join('')}</div>`:''}
    ${verf.length?`<h3>Abgelaufen, nicht eingelöst <span class="sum">${verf.length}</span></h3><div class="bell">${verf.map(gsRow).join('')}</div>`:''}
    ${ein.length?`<h3>Eingelöst <span class="sum">${ein.length}</span></h3><div class="bell">${ein.map(gsRow).join('')}</div>`:''}
+   ${sto.length?`<h3>Storniert – nicht einlösen <span class="sum">${sto.length}</span></h3><div class="bell">${sto.map(gsRow).join('')}</div>`:''}
    ${ogFab('data-og="newgs"','Neuer Gutschein','#2f8f6a')}`,true)}
 async function newGs(){const t=Date.now(),d=todayISO(),v={id:uid(),no:gsNextNo(),code:gsNewCode(),buyer:'',from:'',to:'',msg:'',what:'Wertgutschein',value:'',issued:d,exp:gsExp(d),bill:'rg',red:[],docs:[],notes:'',created:t};await saveGs(v);renderGsEdit(v.id)}
 function gsRefOpts(sel){const L=[...S.weds.filter(w=>w.status!=='abgesagt').map(w=>['w:'+w.id,'💍 '+(w.couple||'Hochzeit'),w.date||'']),...S.shoots.filter(s=>!s.wedDay&&shootStatus(s)!=='abgesagt').map(s=>['s:'+s.id,'📷 '+(s.name||'Shooting'),s.date||''])].sort((a,b)=>b[2].localeCompare(a[2]));
@@ -3355,8 +3358,8 @@ async function gsPkInvoice(v){const T=num(v.value);if(!T)return toast('Erst den 
     v.pk=Object.assign(v.pk||{},{cust,inv:gsInv(v).concat({id:r.id,no:r.invoice_no||'',state:r.state||'draft',total:r.total_gross,paid:r.paid_at_date||''})});await saveGs(v);renderGsEdit(v.id);
     toast('Entwurf in Papierkram angelegt – dort prüfen und versenden','Öffnen',()=>window.open(pkLink('inv',r.id),'_blank'),8000)}
   catch(err){toast('Papierkram: '+err.message)}finally{busy(false)}}
-async function gsRefresh(){if(!pkOn())return;for(const v of S.gs){const L=gsInv(v);if(!L.some(i=>i.state!=='paid'&&i.state!=='canceled')||Date.now()-((v.pk&&v.pk.at)||0)<30*60e3)continue;let ch=false;
-  for(const i of L){if(i.state==='paid'||i.state==='canceled')continue;try{const r=await pkApi('income/invoices/'+i.id);const n={no:r.invoice_no||i.no,state:r.state,total:i.part?i.total:pkNet(r),paid:r.paid_at_date||''};if(JSON.stringify(n)!==JSON.stringify({no:i.no,state:i.state,total:i.total,paid:i.paid})){Object.assign(i,n);ch=true}}catch(e){return}}
+async function gsRefresh(){if(!pkOn())return;for(const v of S.gs){const L=gsInv(v);if(!L.some(pkStale)||Date.now()-((v.pk&&v.pk.at)||0)<30*60e3)continue;let ch=false;
+  for(const i of L){if(!pkStale(i))continue;i.chk=Date.now();try{const r=await pkApi('income/invoices/'+i.id);const n={no:r.invoice_no||i.no,state:r.state,total:i.part?i.total:pkNet(r),paid:r.paid_at_date||''};if(JSON.stringify(n)!==JSON.stringify({no:i.no,state:i.state,total:i.total,paid:i.paid})){Object.assign(i,n);ch=true}}catch(e){return}}
   v.pk.at=Date.now();await saveGs(v);if(ch&&S.view==='gs')renderGs()}}
 
 /* Gutschein erzeugen (Druck-PDF A5 + digital), Prüfcode & Echtheitsprüfung */
@@ -3367,7 +3370,8 @@ const gsCodeNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace
 const gsCodeEq=(a,b)=>!!a&&!!b&&gsCodeNorm(a).replace(/0/g,'O')===gsCodeNorm(b).replace(/0/g,'O');
 const gsUrl=v=>location.origin+location.pathname.replace(/index\.html$/,'')+'#gs='+encodeURIComponent(v.no||'')+'.'+v.code;
 const gsEurTxt=n=>{n=num(n);return n?(Math.round(n)===n?n.toLocaleString('de-DE'):n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}))+' €':''};
-const gsPaidOk=v=>v.bill==='frei'||(v.bill==='rg'&&gsPaidAmt(v)>0);
+const gsPaidOk=v=>!gsStorno(v)&&(v.bill==='frei'||(v.bill==='rg'&&gsPaidAmt(v)>0));
+async function gsFix(){for(const v of S.gs){let ch=false;if(num(v.value)<0){v.value=String(Math.abs(num(v.value)));ch=true}if(v.to&&/Papierkram übernommen/.test(v.notes||'')&&GS_TOSTOP.test(v.to.trim())){v.to='';ch=true}if(ch)await saveGs(v)}}
 let _gsImg={};function gsImg(n){return _gsImg[n]||(_gsImg[n]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{delete _gsImg[n];rej(new Error('Vorlage nicht geladen – kurz online gehen'))};i.src=`gs-${n}.jpg`}))}
 const GS_FONT='"Helvetica Neue",Helvetica,Arial,sans-serif';
 function gsFit(x,t,maxW,size,weight='500',style=''){let s=size;do{x.font=`${style} ${weight} ${s}px ${GS_FONT}`.trim();if(x.measureText(t).width<=maxW)break;s-=2}while(s>26);return s}
@@ -3389,7 +3393,7 @@ async function gsRender(v){const [fi,bi]=await Promise.all([gsImg('front'),gsImg
   return [f,b]}
 const gsJpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.9));
 function gsFile(v,ext,s=''){return `Gutschein_${(v.no||'Zweistil').replace(/[^\w-]+/g,'_')}${v.to?'_'+v.to.replace(/[^\wäöüÄÖÜß-]+/g,'_'):''}${s}.${ext}`}
-async function gsMake(v,fmt){if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
+async function gsMake(v,fmt){if(gsStorno(v))return toast('Die Rechnung zu diesem Gutschein ist storniert – kein Gutschein erzeugen');if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
   if(S.gs.some(o=>o!==v&&o.no===v.no))return toast(`Die Nummer ${v.no} gibt es schon zweimal – bitte erst ändern`);
   if(!gsPaidOk(v)&&!confirm(v.bill==='rg'?'Die Rechnung ist noch nicht als bezahlt erfasst. Gutschein trotzdem schon erzeugen?':'Für diesen Gutschein ist keine Rechnung hinterlegt. Trotzdem erzeugen?'))return;
   if(!v.code)v.code=gsNewCode();clearTimeout(gsT);busy(true);
@@ -3407,12 +3411,12 @@ function gsOutTxt(v){const o=v.out||[];if(!o.length)return 'Noch nicht erzeugt.'
 function gsFind(no,code){no=String(no||'').trim().toUpperCase();const byNo=no?S.gs.filter(v=>String(v.no||'').trim().toUpperCase()===no):[],byCode=code?S.gs.filter(v=>gsCodeEq(v.code,code)):[];
   const hit=byNo.find(v=>gsCodeEq(v.code,code))||(!no&&byCode.length===1?byCode[0]:null);return {hit,byNo,byCode}}
 async function renderGsCheck(no='',code=''){S.view='gsc';S.gsChk={no,code};const asked=!!(no||code),{hit,byNo,byCode}=gsFind(no,code);
-  if(hit&&pkOn()&&gsInv(hit).some(i=>i.state!=='paid'&&i.state!=='canceled')&&!S.gsChkRef){S.gsChkRef=1;hit.pk.at=0;gsRefresh().then(()=>{S.gsChkRef=0;if(S.view==='gsc')renderGsCheck(no,code)})}
+  if(hit&&pkOn()&&gsInv(hit).some(i=>i.state!=='canceled'&&!pkIsStorno(i))&&!S.gsChkRef&&Date.now()-(S.gsChkAt||0)>6e4){S.gsChkRef=1;S.gsChkAt=Date.now();hit.pk.at=0;gsInv(hit).forEach(i=>i.chk=0);gsRefresh().then(()=>{S.gsChkRef=0;if(S.view==='gsc')renderGsCheck(no,code)})}
   const L=(ok,t,s)=>`<div class="gsck ${ok===true?'ok':ok===false?'no':'mid'}"><b>${ok===true?'✓':ok===false?'✕':'!'}</b><div><strong>${t}</strong>${s?`<span>${s}</span>`:''}</div></div>`;let res='';
   if(asked&&hit){const v=hit,st=gsState(v),pd=gsPaidAmt(v),last=ls.get('syncLast',0);
     res=`<div class="card">${L(true,'Echt',`${esc(v.no)} steht in eurem Register, Prüfcode stimmt.`)}
-      ${v.bill==='frei'?L(true,'Verschenkt','kein Zahlungseingang nötig'):v.bill==='rg'?(pd?L(true,'Bezahlt',`${eurV(pd)}${gsInvNo(v)?' · Rechnung '+esc(gsInvNo(v)):''}${gsInv(v).find(i=>i.paid)?' · am '+fmtD(gsInv(v).find(i=>i.paid).paid):v.invPaid?' · am '+fmtD(v.invPaid):''}`):L(false,'Nicht bezahlt',gsInvNo(v)?'Rechnung '+esc(gsInvNo(v))+' ist noch offen':'keine Rechnung erfasst')):L(null,'Nicht berechnet','wird erst bei Einlösung abgerechnet')}
-      ${st==='verf'?L(false,'Abgelaufen',`seit ${fmtD(v.exp)}`):st==='ein'?L(false,'Schon eingelöst',(v.red||[]).map(r=>fmtD(r.d)).filter(Boolean).join(', ')):L(true,'Gültig',`bis ${v.exp?fmtD(v.exp):'–'} · Restwert <b>${eurV(gsRest(v))}</b>${(v.red||[]).length?' (teilweise eingelöst)':''}`)}
+      ${st==='storno'?L(false,'Storniert – nicht einlösen',`Die Rechnung zu diesem Gutschein wurde in Papierkram storniert${gsInv(v).length?' ('+esc(gsInv(v).map(i=>i.no).filter(Boolean).join(', '))+')':''}.`):v.bill==='frei'?L(true,'Verschenkt','kein Zahlungseingang nötig'):v.bill==='rg'?(pd?L(true,'Bezahlt',`${eurV(pd)}${gsInvNo(v)?' · Rechnung '+esc(gsInvNo(v)):''}${gsInv(v).find(i=>i.paid)?' · am '+fmtD(gsInv(v).find(i=>i.paid).paid):v.invPaid?' · am '+fmtD(v.invPaid):''}`):L(false,'Nicht bezahlt',gsInvNo(v)?'Rechnung '+esc(gsInvNo(v))+' ist noch offen':'keine Rechnung erfasst')):L(null,'Nicht berechnet','wird erst bei Einlösung abgerechnet')}
+      ${st==='storno'?'':st==='verf'?L(false,'Abgelaufen',`seit ${fmtD(v.exp)}`):st==='ein'?L(false,'Schon eingelöst',(v.red||[]).map(r=>fmtD(r.d)).filter(Boolean).join(', ')):L(true,'Gültig',`bis ${v.exp?fmtD(v.exp):'–'} · Restwert <b>${eurV(gsRest(v))}</b>${(v.red||[]).length?' (teilweise eingelöst)':''}`)}
       <div class="kv"><span>Für</span><b>${esc(v.to||'–')}</b></div><div class="kv"><span>Von</span><b>${esc(v.from||v.buyer||'–')}</b></div><div class="kv"><span>Leistung</span><b>${esc([gsEurTxt(v.value),v.what].filter(Boolean).join(' · ')||'–')}</b></div><div class="kv"><span>Ausgestellt</span><b>${v.issued?fmtD(v.issued):'–'}</b></div>
       <p class="ex" style="margin:8px 0 0">${SY.on?`Stand vom letzten Sync: ${last?new Date(last).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'noch nie'}`:'Nur der Stand auf diesem Gerät.'}</p>
       <div class="vadd"><button type="button" class="btn" data-gsc="open" data-id="${v.id}">Gutschein öffnen ›</button>${st==='offen'||st==='teil'?`<button type="button" class="btn" data-gsc="red" data-id="${v.id}">${ic('plus')} Einlösung erfassen</button>`:''}</div></div>`}
@@ -3439,36 +3443,57 @@ function gsNoFrom(s){s=String(s||'').replace(/\s+/g,' ');
   const R=[new RegExp('gutschein\\s*-?\\s*(?:nummer|nr\\.?|code|no\\.?)\\s*[:#]?\\s*'+tok,'i'),new RegExp('gutschein\\s*[:#]?\\s*'+tok,'i'),new RegExp('(?:nummer|nr\\.?|code)\\s*[:#]?\\s*'+tok,'i')];
   for(const re of R){const m=s.match(re);if(m)return m[1].replace(/[\-\/.]+$/,'')}return ''}
 function gsWhatFrom(name,no){let w=String(name||'').replace(/wert?gutschein|gutschein/ig,'');if(no)w=w.split(no).join('');w=w.replace(/(?:nummer|nr\.?|code)\s*[:#]?/ig,'').replace(/(^|\s)(?:über|im Wert von|Wert)(?=\s|$)/ig,' ').replace(/[\d.,]+\s*(?:€|EUR|Euro)/ig,'').replace(/\bfür\s+.*$/i,'').replace(/[()]/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–:·,]+|[\s\-–:·,]+$/g,'');return w.length>2?w:'Wertgutschein'}
+const GS_TOSTOP=/^(?:ein|eine|einen|einem|euer|eure|euren|eurer|das|die|den|dem|der|zwei|drei|1|2|ca|bis|max|insgesamt|alle|unser|unsere)\b/i;
+function gsToFrom(d){const m=String(d||'').match(/(?:^|[·,\n]\s*)für\s+([^·,.\n]+)/i);if(!m)return '';const t=m[1].trim();return !GS_TOSTOP.test(t)&&/^\p{Lu}/u.test(t)&&t.split(/\s+/).length<=4?t:''}
+const GS_REDEEM=/einl(?:ö|oe)s|eingel(?:ö|oe)st|abz(?:ü|ue)?gl|abzüglich|verrechn|anrechn|angerechnet/i;
 async function gsPkImport(){if(!pkOn())return toast('Erst Papierkram in den Einstellungen verbinden');
-  if(!confirm('Alle Papierkram-Rechnungen nach Gutscheinen durchsuchen und neue Gutscheine anlegen?\n\nGutscheinnummer kommt aus der Rechnung, ausgestellt am Rechnungsdatum, gültig 3 Jahre ab Rechnungsdatum. Schon verknüpfte Rechnungen und vorhandene Nummern werden übersprungen.'))return;
-  busy(true);const found=[];let checked=0,errs=0,L=[];
+  if(!confirm('Alle Papierkram-Rechnungen nach Gutscheinen durchsuchen?\n\n• Verkauf: Rechnungsposten „Gutschein …“ → neuer Gutschein, Nummer aus der Rechnung, ausgestellt am Rechnungsdatum, gültig 3 Jahre.\n• Stornierte Rechnungen und Storno-Belege (…-S) werden nie als Verkauf oder Zahlung gewertet.\n• Minus-Posten „Gutschein … eingelöst/abzüglich“ werden als Einlösung beim passenden Gutschein eingetragen.'))return;
+  /* erst den aktuellen Stand der schon verknüpften Rechnungen holen (z. B. inzwischen storniert) */
+  for(const v of S.gs)if(gsInv(v).some(i=>i.state!=='canceled')){gsInv(v).forEach(i=>i.chk=0);if(v.pk)v.pk.at=0}
+  busy(true);try{await gsRefresh()}catch(e){}
+  const found=[],red=[],relink=[],skip={sto:0,null:0,noref:[]};let checked=0,errs=0;
+  const refOf=id=>{const w=S.weds.find(x=>((x.pk&&x.pk.inv)||[]).some(i=>String(i.id)===String(id)));if(w)return 'w:'+w.id;const sh=S.shoots.find(x=>((x.pk&&x.pk.inv)||[]).some(i=>String(i.id)===String(id)));return sh?'s:'+sh.id:''};
   try{let all=[];for(let p=1;p<=30;p++){const r=await pkApi(`income/invoices?page=${p}&page_size=100&order_by=document_date&order_direction=desc`);all=all.concat(r.entries||[]);if(!r.has_more)break}
-    const linked=new Set(S.gs.flatMap(v=>gsInv(v).map(i=>String(i.id)))),nos=new Set(S.gs.map(v=>String(v.no||'').trim().toLowerCase()).filter(Boolean));
-    L=all.filter(i=>!['canceled','draft'].includes(i.state)&&!linked.has(String(i.id)));
+    const linked=new Set(S.gs.flatMap(v=>gsInv(v).map(i=>String(i.id)))),key=n=>String(n||'').trim().toLowerCase(),byNo=new Map(S.gs.filter(v=>v.no).map(v=>[key(v.no),v]));
+    const L=all.filter(i=>{if(i.record_state==='deleted'||i.state==='draft')return false;if(i.state==='canceled'||pkIsStorno(i)){if(/gutschein/i.test(i.name||''))skip.sto++;return false}return true});
     for(const i of L){checked++;if(checked%15===0)toast(`Prüfe Rechnung ${checked} von ${L.length} …`);
       let r=i;if(!Array.isArray(i.line_items)){try{r=await pkApi('income/invoices/'+i.id)}catch(e){errs++;continue}}
-      const items=(r.line_items||[]).filter(l=>l.type_of!=='group');let G=items.filter(l=>/gutschein/i.test(`${l.name||''} ${l.description||''}`));
-      if(!G.length&&/gutschein/i.test(r.name||''))G=items.length===1?items:[{name:r.name,description:'',price:pkNet(r),quantity:1}];
-      if(!G.length)continue;const date=String(r.document_date||i.document_date||'').slice(0,10);if(!date)continue;
-      const cust=r.customer||i.customer||{},buyer=cust.name||(r.billing&&(r.billing.company||r.billing.contact_person))||'',invNo=r.invoice_no||i.invoice_no||'';
-      for(const l of G){const no=gsNoFrom(l.name)||gsNoFrom(l.description)||(G.length===1?gsNoFrom(r.name):'');
-        if(no&&nos.has(no.toLowerCase()))continue;
-        const amt=Math.round(((+l.price||0)*(+l.quantity||1)-(+l.discount_calculated||0))*100)/100,val=G.length===1&&!amt?pkNet(r):amt;
-        const fm=String(l.description||'').match(/(?:^|[·,\n]\s*)für\s+([^·,\n]+)/i);
-        found.push({id:uid(),no,buyer,to:fm?fm[1].trim():'',what:gsWhatFrom(l.name,no),value:val,issued:date,exp:gsAddY(date,3),expTouched:true,bill:'rg',red:[],docs:[],
-          notes:`Aus Papierkram übernommen (Rechnung ${invNo} vom ${fmtD(date)}). Einlösungen bitte nachtragen.`,created:Date.now(),invDate:date,
-          pk:{cust:cust.id||null,inv:[{id:r.id||i.id,kind:'all',no:invNo,state:r.state||i.state||'unpaid',total:G.length===1?(pkNet(r)||val):val,part:G.length>1,paid:r.paid_at_date||'',linked:true}]}});
-        if(no)nos.add(no.toLowerCase())}}}
+      if(r.state==='canceled'||pkIsStorno(r))continue;
+      const date=String(r.document_date||i.document_date||'').slice(0,10),invNo=r.invoice_no||i.invoice_no||'';if(!date)continue;
+      const items=(r.line_items||[]).filter(l=>l.type_of!=='group'),amtOf=l=>Math.round(((+l.price||0)*(+l.quantity||1)-(+l.discount_calculated||0))*100)/100;
+      /* Einlösungen: Minus-Posten oder Posten mit „eingelöst/abzüglich …“ */
+      for(const l of items){const t=`${l.name||''} ${l.description||''}`;if(!/gutschein/i.test(t))continue;const amt=amtOf(l);if(!(amt<0||GS_REDEEM.test(t)))continue;
+        const no=gsNoFrom(l.name)||gsNoFrom(l.description),v=no&&(byNo.get(key(no))||found.find(f=>key(f.no)===key(no)));
+        if(!v){skip.noref.push(`${invNo}${no?' ('+no+')':''}`);continue}
+        const a=Math.abs(amt);if((v.red||[]).some(x=>x.inv===invNo&&Math.abs(num(x.a)-a)<0.01))continue;red.push([v,{d:date,a,ref:refOf(r.id||i.id),inv:invNo}])}
+      /* Verkauf: nur Posten, deren Name „Gutschein“ enthält, positiver Betrag, keine Einlösung */
+      let G=items.filter(l=>/gutschein/i.test(l.name||'')&&!GS_REDEEM.test(`${l.name||''} ${l.description||''}`)&&amtOf(l)>0);
+      if(!G.length&&/gutschein/i.test(r.name||'')&&!GS_REDEEM.test(r.name||'')&&items.length===1&&amtOf(items[0])>0)G=[{...items[0],name:items[0].name&&/gutschein/i.test(items[0].name)?items[0].name:r.name}];
+      if(!G.length||linked.has(String(r.id||i.id)))continue;
+      const cust=r.customer||i.customer||{},buyer=cust.name||(r.billing&&(r.billing.company||r.billing.contact_person))||'';
+      for(const l of G){const no=gsNoFrom(l.name)||gsNoFrom(l.description)||(G.length===1?gsNoFrom(r.name):''),val=amtOf(l);if(!val){skip.null++;continue}
+        const inv={id:r.id||i.id,kind:'all',no:invNo,state:r.state||'unpaid',total:G.length===1?(pkNet(r)||val):val,part:G.length>1,paid:r.paid_at_date||'',linked:true,chk:Date.now()};
+        const old=no&&byNo.get(key(no));
+        if(old){if(gsStorno(old))relink.push([old,inv]);continue}   /* gleiche Nummer neu berechnet, nachdem die alte Rechnung storniert wurde */
+        if(no&&found.some(f=>key(f.no)===key(no)))continue;
+        const fm=gsToFrom(l.description);
+        found.push({id:uid(),no,buyer,to:fm,what:gsWhatFrom(l.name,no),value:val,issued:date,exp:gsAddY(date,3),expTouched:true,bill:'rg',red:[],docs:[],
+          notes:`Aus Papierkram übernommen (Rechnung ${invNo} vom ${fmtD(date)}). Einlösungen bitte prüfen.`,created:Date.now(),invDate:date,pk:{cust:cust.id||null,inv:[inv]}})}}}
   catch(err){busy(false);return toast('Papierkram: '+err.message)}
   busy(false);
-  if(!found.length)return toast(`Keine neuen Gutscheine gefunden (${checked} Rechnungen geprüft${errs?`, ${errs} nicht lesbar`:''})`,null,null,6000);
+  if(!found.length&&!red.length&&!relink.length){renderGs();return toast(`Keine neuen Gutscheine oder Einlösungen gefunden (${checked} Rechnungen geprüft${skip.sto?`, ${skip.sto} stornierte übersprungen`:''}${errs?`, ${errs} nicht lesbar`:''})`,null,null,7000)}
   const miss=found.filter(v=>!v.no).length;
-  const list=found.slice(0,15).map(v=>`• ${v.no||'(ohne Nr.)'} · ${v.buyer||'–'} · ${eurV(v.value)} · ${fmtD(v.issued)} → gültig bis ${fmtD(v.exp)}`).join('\n');
-  if(!confirm(`${found.length} Gutschein${found.length===1?'':'e'} gefunden:\n\n${list}${found.length>15?`\n… und ${found.length-15} weitere`:''}${miss?`\n\n${miss} ohne erkennbare Gutscheinnummer – bitte danach eintragen.`:''}\n\nAlle übernehmen?`))return;
-  for(const v of found)await saveGs(v);renderGs();toast(`${found.length} Gutschein${found.length===1?'':'e'} übernommen${miss?` – ${miss} ohne Nummer`:''}`,null,null,6000)}
+  const list=found.slice(0,12).map(v=>`• ${v.no||'(ohne Nr.)'} · ${v.buyer||'–'} · ${eurV(v.value)} · ${fmtD(v.issued)} → gültig bis ${fmtD(v.exp)} · ${v.pk.inv[0].state==='paid'?'bezahlt':'offen'}`).join('\n');
+  const rl=red.map(([v,x])=>`• ${v.no}: ${eurV(x.a)} eingelöst am ${fmtD(x.d)} (Rechnung ${x.inv})`).join('\n'),ll=relink.map(([v,i])=>`• ${v.no}: neue Rechnung ${i.no} statt der stornierten`).join('\n');
+  if(!confirm([found.length?`${found.length} neue${found.length===1?'r':''} Gutschein${found.length===1?'':'e'}:\n${list}${found.length>12?`\n… und ${found.length-12} weitere`:''}`:'',red.length?`Einlösungen:\n${rl}`:'',relink.length?`Neu verknüpft:\n${ll}`:'',
+    skip.sto?`${skip.sto} stornierte Gutschein-Rechnung${skip.sto===1?'':'en'} bzw. Storno-Belege übersprungen.`:'',miss?`${miss} ohne erkennbare Gutscheinnummer – bitte danach eintragen.`:'',skip.noref.length?`Einlösung ohne passenden Gutschein (bitte prüfen): ${skip.noref.join(', ')}`:''].filter(Boolean).join('\n\n')+'\n\nÜbernehmen?'))return renderGs();
+  for(const v of found)await saveGs(v);
+  for(const [v,x] of red){v.red=(v.red||[]).concat(x);await saveGs(v)}
+  for(const [v,i] of relink){v.pk=v.pk||{};v.pk.inv=gsInv(v).concat(i);v.storno=false;await saveGs(v)}
+  renderGs();toast(`Übernommen: ${found.length} Gutschein${found.length===1?'':'e'}${red.length?`, ${red.length} Einlösung${red.length===1?'':'en'}`:''}${relink.length?`, ${relink.length} neu verknüpft`:''}`,null,null,6000)}
 
 /* ---------- Umsatz nach Jahren ---------- */
-function revItems(){const out=[],paidInv=x=>((x.pk&&x.pk.inv)||[]).filter(i=>i.state==='paid'),docInv=x=>(x.docs||[]).filter(d=>d.kind==='rechnung'&&d.paid);
+function revItems(){const out=[],paidInv=x=>((x.pk&&x.pk.inv)||[]).filter(i=>i.state==='paid'&&!pkIsStorno(i)),docInv=x=>(x.docs||[]).filter(d=>d.kind==='rechnung'&&d.paid);
   for(const w of S.weds){if(['anfrage','angebot','abgesagt'].includes(w.status||'anfrage'))continue;const c=invC(w);if(!c)continue;const {T,A,pay}=vSplit(c);if(!T)continue;
     let dep=0,rest=0;const I=paidInv(w),D=docInv(w);
     if(I.length||D.length){for(const i of I){const n=num(i.total);if(i.kind==='dep')dep+=n;else rest+=n}for(const d of D){const n=num(d.total);if(d.ikind==='dep')dep+=n;else rest+=n}}
@@ -3477,8 +3502,8 @@ function revItems(){const out=[],paidInv=x=>((x.pk&&x.pk.inv)||[]).filter(i=>i.s
   for(const s of S.shoots){if(s.wedDay||['anfrage','abgesagt'].includes(shootStatus(s)))continue;const T=num(s.price);if(!T)continue;const I=paidInv(s),D=docInv(s);
     let dep=0,rest=0;if(I.length||D.length){for(const i of I){const n=num(i.total);if(i.kind==='dep')dep+=n;else rest+=n}for(const d of D){const n=num(d.total);if(d.ikind==='dep')dep+=n;else rest+=n}}else if(s.paid)rest=T;
     out.push({k:'s',id:s.id,y:(s.date||'').slice(0,4)||'–',t:'📷 '+(s.name||'Shooting'),d:s.date||'',T,dep,rest})}
-  for(const v of S.gs){if(v.bill==='frei')continue;const st=gsState(v);
-    if(v.bill==='rg'){const T=num(gsInv(v).reduce((a,i)=>a+num(i.total),0))||num(v.invAmt)||num(v.value);if(!T)continue;const p=gsPaidAmt(v);out.push({k:'g',id:v.id,y:(v.invDate||v.issued||'').slice(0,4)||'–',t:'🎁 Gutschein '+(v.no||'')+(v.buyer?' · '+v.buyer:''),d:v.issued||'',T,dep:0,rest:Math.min(p,T)})}
+  for(const v of S.gs){if(v.bill==='frei')continue;const st=gsState(v);if(st==='storno')continue;
+    if(v.bill==='rg'){const T=num(gsInv(v).filter(i=>i.state!=='canceled'&&!pkIsStorno(i)).reduce((a,i)=>a+num(i.total),0))||num(v.invAmt)||num(v.value);if(!T)continue;const p=gsPaidAmt(v);out.push({k:'g',id:v.id,y:(v.invDate||v.issued||'').slice(0,4)||'–',t:'🎁 Gutschein '+(v.no||'')+(v.buyer?' · '+v.buyer:''),d:v.issued||'',T,dep:0,rest:Math.min(p,T)})}
     else if(st==='offen'||st==='teil'){const T=gsRest(v);if(T)out.push({k:'g',id:v.id,y:'Gutscheine',t:'🎁 Gutschein '+(v.no||'')+(v.to?' · für '+v.to:''),d:v.exp||'',T,dep:0,rest:0,gs:1})}}
   return out}
 function revHTML(){const R=revItems();if(!R.length)return '';const ys=[...new Set(R.map(r=>r.y))].sort((a,b)=>(a==='Gutscheine')-(b==='Gutscheine')||(a==='–')-(b==='–')||a.localeCompare(b)),cy=String(new Date().getFullYear());
@@ -3497,7 +3522,7 @@ async function renderPkInvLink(k,id){const E=ENT[k];const x=E.get(id);if(!x)retu
   try{if(!S.pkInvAll||Date.now()-S.pkInvAt>120e3){let all=[];for(let p=1;p<=4;p++){const r=await pkApi(`income/invoices?page=${p}&page_size=100&order_by=document_date&order_direction=desc`);all=all.concat(r.entries||[]);if(!r.has_more)break}S.pkInvAll=all;S.pkInvAt=Date.now()}pkInvList()}
   catch(err){const l=$('#pkIL');if(l)l.innerHTML=`<p class="ex">Fehler: ${esc(err.message)}</p>`}}
 function pkInvList(){const {x}=entCur(),l=$('#pkIL');if(!x||!l||!S.pkInvAll)return;const have=new Set(((x.pk&&x.pk.inv)||[]).map(i=>String(i.id))),q=String(S.pkInvQ||'').toLowerCase().trim();
-  const L=S.pkInvAll.filter(i=>i.state!=='canceled'&&!have.has(String(i.id))&&(!q||[i.invoice_no,i.name,i.customer&&i.customer.name,i.billing&&i.billing.company,i.billing&&i.billing.contact_person].join(' ').toLowerCase().includes(q))).slice(0,60);
+  const L=S.pkInvAll.filter(i=>i.state!=='canceled'&&!pkIsStorno(i)&&!have.has(String(i.id))&&(!q||[i.invoice_no,i.name,i.customer&&i.customer.name,i.billing&&i.billing.company,i.billing&&i.billing.contact_person].join(' ').toLowerCase().includes(q))).slice(0,60);
   l.innerHTML=L.length?`<div class="pkil">${L.map(i=>`<div class="card pkir"><div><b>${esc((i.customer&&i.customer.name)||(i.billing&&i.billing.company)||i.name||'Rechnung')}</b><small>${esc(i.invoice_no||'Entwurf')} · ${i.document_date?fmtD(i.document_date):''} · ${eurV(pkNet(i))} · ${PKINVST[i.state]||esc(i.state||'')}</small>${i.name?`<small>${esc(i.name)}</small>`:''}</div><div class="pkik">${(entK()==='g'?[['all','Verknüpfen']]:[['dep','Anzahlung'],['fin','Schluss'],['all','Ganze']]).map(([k,l])=>`<button class="chip ${pkGuessKind(i)===k?'on':''}" data-pki="${k}" data-id="${i.id}">${l}</button>`).join('')}</div></div>`).join('')}</div>`:`<p class="ex">${q?'Nichts gefunden – Suchbegriff ändern oder leeren.':'Keine Rechnungen gefunden.'}</p>`}
 let pkIqT;body.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pki==='q'){S.pkInvQ=e.target.value;clearTimeout(pkIqT);pkIqT=setTimeout(pkInvList,200)}});
 body.addEventListener('click',async e=>{const b=e.target.closest('[data-pki]');if(!b||b.tagName==='INPUT')return;const {k:ek,E,x}=entCur();if(!x)return;const a=b.dataset.pki;
@@ -3668,7 +3693,7 @@ function shMoneyHTML(x){if(x.wedDay)return '';const C=x.costs||[];
 function invDocRow([d,i]){const KL={dep:'Anzahlung',fin:'Schlussrechnung',all:'Rechnung'};return `<div class="pkinv ${d.paid?'paid':'unpaid'}"><div><b>${KL[d.ikind]||'Rechnung'}${d.no?' · '+esc(d.no):''} <small class="ext">PDF</small></b><span>${eurV(+d.total||0)} · <i class="pkst">${d.paid?'bezahlt am '+fmtD(d.paid):'offen'}</i></span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-ri="edit" data-i="${i}" aria-label="Bearbeiten">${ic('edit')}</button></span></div>`}
 function docRows(x,kinds){return (x.docs||[]).map((d,i)=>[d,i]).filter(([d])=>kinds.includes(d.kind||'vertrag')).map(([d,i])=>`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-vd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-vd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('')}
 function pkCardS(x){const L=(x.pk&&x.pk.inv)||[],RD=(x.docs||[]).map((d,i)=>[d,i]).filter(([d])=>d.kind==='rechnung'),act=L.some(i=>i.state!=='canceled')||RD.length;
-  if(pkOn()&&L.some(i=>i.state!=='paid'&&i.state!=='canceled')&&Date.now()-((x.pk&&x.pk.at)||0)>5*60e3)setTimeout(()=>pkRefreshS(x,true),400);
+  if(pkOn()&&L.some(pkStale)&&Date.now()-((x.pk&&x.pk.at)||0)>5*60e3)setTimeout(()=>pkRefreshS(x,true),400);
   const D=docRows(x,['dok','vertrag','angebot']);
   return `<h3>Unterlagen</h3><div class="card rl">${D||'<p class="ex" style="margin:0">Verträge, Angebote oder sonstige Dokumente zum Shooting.</p>'}<div class="vupb"><label class="chip">${ic('share')} Dokument hochladen<input type="file" class="vdocin" data-kind="dok" accept="application/pdf,image/*,.doc,.docx" hidden></label></div></div>
    <h3>Rechnungen${L.length&&pkOn()?`<button class="lnk h3l" data-pks="sync">${ic('refresh')} Aktualisieren</button>`:''}</h3><div class="card pkc">
@@ -3697,8 +3722,8 @@ async function pkInvoiceS(x){const pos=(x.pkPos&&x.pkPos.length)?x.pkPos:(num(x.
     toast('Entwurf in Papierkram angelegt – dort prüfen und versenden','Öffnen',()=>window.open(pkLink('inv',r.id),'_blank'),8000)}
   catch(err){toast('Papierkram: '+err.message)}finally{busy(false)}}
 async function pkRefreshS(x,quiet){const L=(x.pk&&x.pk.inv)||[];if(!pkOn()||!L.length)return;let ch=false;
-  for(const i of L){if(i.state==='paid'||i.state==='canceled')continue;try{const r=await pkApi('income/invoices/'+i.id);const n={no:r.invoice_no||i.no,state:r.state,total:pkNet(r),paid:r.paid_at_date||''};if(JSON.stringify(n)!==JSON.stringify({no:i.no,state:i.state,total:i.total,paid:i.paid})){Object.assign(i,n);ch=true}}catch(e){if(!quiet)toast('Papierkram: '+e.message);return}}
-  if(L.some(i=>i.state==='paid')&&!x.paid){x.paid=true;ch=true}if(L.some(i=>i.state==='paid'||i.state==='unpaid')&&shootStatus(x)!=='abgeschlossen'&&!x.status){}
+  for(const i of L){if(!pkStale(i))continue;i.chk=Date.now();try{const r=await pkApi('income/invoices/'+i.id);const n={no:r.invoice_no||i.no,state:r.state,total:pkNet(r),paid:r.paid_at_date||''};if(JSON.stringify(n)!==JSON.stringify({no:i.no,state:i.state,total:i.total,paid:i.paid})){Object.assign(i,n);ch=true}}catch(e){if(!quiet)toast('Papierkram: '+e.message);return}}
+  if(L.some(i=>i.state==='paid'&&!pkIsStorno(i))&&!x.paid){x.paid=true;ch=true}if(L.some(i=>i.state==='paid'||i.state==='unpaid')&&shootStatus(x)!=='abgeschlossen'&&!x.status){}
   x.pk.at=Date.now();await saveShoot(x);if(ch&&S.view==='shoot'&&S.shootId===x.id)smRe();if(!quiet)toast(ch?'Status aktualisiert':'Keine Änderung')}
 
 /* Umsatz-Übersicht aus Papierkram */
@@ -3706,7 +3731,7 @@ const PKSUM={y:null,at:0,d:null,busy:false};
 async function pkYear(force){const y=new Date().getFullYear();if(!pkOn())return null;if(!force&&PKSUM.d&&PKSUM.y===y&&Date.now()-PKSUM.at<15*60e3)return PKSUM.d;if(PKSUM.busy)return PKSUM.d;PKSUM.busy=true;
   try{const all=async p=>{let out=[],pg=1;for(;pg<=20;pg++){const r=await pkApi(`${p}?page=${pg}&page_size=100&document_date_range_start=${y}-01-01&document_date_range_end=${y}-12-31`);out=out.concat(r.entries||[]);if(!r.has_more)break}return out};
     const inv=await all('income/invoices'),vou=await all('expense/vouchers');
-    const paid=inv.filter(i=>i.state==='paid').reduce((a,i)=>a+pkNet(i),0),open=inv.filter(i=>i.state==='unpaid').reduce((a,i)=>a+(i.outstanding_amount!=null?+i.outstanding_amount:pkNet(i)),0),draft=inv.filter(i=>i.state==='draft').length;
+    const paid=inv.filter(i=>i.state==='paid'&&!pkIsStorno(i)).reduce((a,i)=>a+pkNet(i),0),open=inv.filter(i=>i.state==='unpaid').reduce((a,i)=>a+(i.outstanding_amount!=null?+i.outstanding_amount:pkNet(i)),0),draft=inv.filter(i=>i.state==='draft').length;
     const out=vou.filter(v=>v.state!=='canceled'&&v.record_state!=='deleted').reduce((a,v)=>a+(+v.amount||+v.invoice_amount||0),0);
     PKSUM.d={y,paid,open,draft,out,nInv:inv.length};PKSUM.y=y;PKSUM.at=Date.now();return PKSUM.d}
   catch(e){return PKSUM.d}finally{PKSUM.busy=false}}
@@ -3722,6 +3747,9 @@ body.addEventListener('click',async e=>{if(!e.target.closest('[data-pky]'))retur
 /* ---------- Angebot & Rechnungen: anlegen, verknüpfen, abschließen & versenden ---------- */
 const PKKIND={dep:'Anzahlung',fin:'Schlussrechnung',all:'Rechnung'};
 const pkNet=i=>(+i.total_gross||0)+Math.min(0,+i.down_payment_total_gross||0);
+/* Papierkram-Storno: Original bekommt state 'canceled', dazu entsteht ein Storno-Beleg „<Nr>-S“ mit negativem Betrag und state 'paid'. Der zählt nie als Zahlung. */
+const pkIsStorno=i=>/-S$/i.test(String(i.invoice_no||i.no||'').trim())||(+(i.total_gross??i.total)||0)<0;
+const pkStale=i=>i.state!=='canceled'&&!pkIsStorno(i)&&(i.state!=='paid'||Date.now()-(i.chk||0)>864e5);
 function pkGuessKind(i){const s=((i.type_of||'')+' '+(i.name||'')).toLowerCase();return /down|abschlag|anzahlung/.test(s)?'dep':/final|schluss/.test(s)?'fin':'all'}
 function pkEstLines(c){const L=[];let grp=false;
   for(const p of (c.pos||[])){if(!String(p.t||'').trim()&&!num(p.p))continue;
