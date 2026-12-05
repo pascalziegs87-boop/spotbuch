@@ -2096,8 +2096,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.36.0',APPV='v'+VERSION;
+const VERSION='2.36.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.36.1','Gutschein-Rückseite: kein „Prüfcode“-Text mehr – der Code steht nur noch direkt unter dem QR-Code; auch in der Mail nur „Code“'],
  ['2.36.0','Gutscheine: QR-Scanner mit der Handykamera zum Prüfen und Einlösen. Rechnung wird als Entwurf in Papierkram angelegt (vorhandener Kunde wird wiederverwendet) und lässt sich in der App abschließen. Neu „Versenden“: Gutschein (PDF oder Bilder) und Rechnung mit fertigem Text an Käufer oder Beschenkte per Mail, WhatsApp & Co.'],
  ['2.35.1','Gutscheine: aus Papierkram übernommene Gutscheine können nicht neu erzeugt werden und bekommen keine neue Rechnung – dafür einen neuen Gutschein-Vorgang anlegen'],
  ['2.35.0','Gutscheine & Papierkram: Stornos richtig erkennen – stornierte Rechnungen und Storno-Belege (…-S, Minusbetrag) zählen nie als Verkauf oder Zahlung; Gutscheine mit stornierter Rechnung stehen unter „Storniert – nicht einlösen“. Bezahlte Rechnungen werden täglich nachgeprüft (falls später storniert). Import erkennt Einlösungen in späteren Rechnungen und verknüpft neu ausgestellte Rechnungen. Umsatz-Übersicht zählt Storno-Belege nicht mehr doppelt ab'],
@@ -3322,7 +3323,7 @@ function renderGsEdit(id){const v=gsGet(id);if(!v)return renderGs();S.view='gsv'
      <p class="ex" style="margin:6px 0">${gsOutTxt(v)}${!gsPaidOk(v)?' · ⚠️ noch nicht bezahlt':''}</p>
      <div class="vadd"><button type="button" class="btn acc" data-gsa="send">${ic('send')} Versenden (Mail / WhatsApp)</button></div>
      <div class="vadd"><button type="button" class="btn" data-gsa="mkp">${ic('share')} Druck-PDF (A5)</button><button type="button" class="btn" data-gsa="mkd">${ic('share')} Digital (Bilder)</button></div>${(v.sent||[]).length?`<p class="ex" style="margin:6px 0 0">Versendet: ${v.sent.length}×, zuletzt ${new Date(v.sent[v.sent.length-1].at).toLocaleDateString('de-DE')}</p>`:''}
-     <p class="ex" style="margin:6px 0 0">Auf der Rückseite stehen Nummer, Prüfcode und ein QR-Code – damit prüft ihr Echtheit, Zahlung und Restwert.</p></div>`}
+     <p class="ex" style="margin:6px 0 0">Auf der Rückseite stehen Nummer, QR-Code und darunter der Code (ohne Beschriftung) – damit prüft ihr Echtheit, Zahlung und Restwert.</p></div>`}
    <h3>Unterlagen</h3><div class="card rl">${docs||'<p class="ex" style="margin:0">Noch nichts hochgeladen.</p>'}<div class="vupb"><label class="chip">${ic('share')} Gutschein / Rechnung hochladen<input type="file" class="gsdoc" accept="application/pdf,image/*" hidden></label></div></div>
    <h3>Einlösungen</h3>${red||'<p class="ex">Noch nicht eingelöst.</p>'}
    <div class="vadd"><button type="button" class="btn sm" data-gsa="red">${ic('plus')} Einlösung</button><label class="vbook" style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" class="sw g" data-gsa="done" ${v.done?'checked':''}>komplett eingelöst</label></div>
@@ -3394,10 +3395,10 @@ async function gsRender(v){const [fi,bi]=await Promise.all([gsImg('front'),gsImg
   const b=mk(),y=b.getContext('2d');y.drawImage(bi,0,0,W,H);y.textBaseline='alphabetic';
   const q=qrcode(0,'M');q.addData(gsUrl(v));q.make();const n=q.getModuleCount(),qs=330,qx=1262,qy=1790,m=qs/(n+4);
   y.fillStyle='#fff';y.fillRect(qx,qy,qs,qs);y.fillStyle='#2b2b2b';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))y.fillRect(Math.floor(qx+(c+2)*m),Math.floor(qy+(r+2)*m),Math.ceil(m),Math.ceil(m));
-  y.fillStyle='#6d6d6a';y.font=`500 30px ${GS_FONT}`;y.textAlign='center';y.fillText('Echtheit prüfen',qx+qs/2,qy+qs+46);
+  y.fillStyle='#4a4a47';y.font=`600 32px ${GS_FONT}`;y.textAlign='center';y.fillText(gsCodeFmt(v.code),qx+qs/2,qy+qs+46);
   let ty=2262;if(String(v.msg||'').trim()){y.fillStyle='#4a4a47';y.font=`italic 400 46px ${GS_FONT}`;const L=gsWrap(y,v.msg.trim(),1300).slice(0,3);for(const l of L){y.fillText(l,W/2,ty);ty+=60}ty+=10}else ty=2330;
-  y.fillStyle='#6d6d6a';y.font=`600 34px ${GS_FONT}`;y.fillText(`Gutschein-Nr. ${v.no||''}  ·  Prüfcode ${gsCodeFmt(v.code)}`,W/2,ty);
-  y.font=`400 32px ${GS_FONT}`;y.fillText(`gültig bis ${v.exp?deDate(v.exp):'–'}  ·  nur mit Nummer und Prüfcode gültig`,W/2,ty+48);
+  y.fillStyle='#6d6d6a';y.font=`600 34px ${GS_FONT}`;y.fillText(`Gutschein-Nr. ${v.no||''}`,W/2,ty);
+  y.font=`400 32px ${GS_FONT}`;y.fillText(`gültig bis ${v.exp?deDate(v.exp):'–'}`,W/2,ty+48);
   return [f,b]}
 const gsJpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.9));
 function gsFile(v,ext,s=''){return `Gutschein_${(v.no||'Zweistil').replace(/[^\w-]+/g,'_')}${v.to?'_'+v.to.replace(/[^\wäöüÄÖÜß-]+/g,'_'):''}${s}.${ext}`}
@@ -3484,8 +3485,8 @@ async function gsInvFinal(v,id){const i=gsInv(v).find(q=>String(q.id)===String(i
 const GS_KONTAKT='kontakt@zweistilfotografie.com oder unter 0152 / 266 02 602';
 const gsFirst=n=>String(n||'').trim().split(/\s*(?:&|und|,)\s*/)[0].split(/\s+/)[0]||'';
 function gsSendText(v,who,inv){const val=[gsEurTxt(v.value),v.what&&!/^wertgutschein$/i.test(v.what.trim())?v.what.trim():''].filter(Boolean).join(' · ');
-  const facts=[`Gutschein-Nr.: ${v.no||''}`,who==='buyer'&&v.to?`Für: ${v.to}`:'',val?`Wert: ${val}`:'',`Gültig bis: ${v.exp?deDate(v.exp):'–'}`,v.code?`Prüfcode: ${gsCodeFmt(v.code)}`:''].filter(Boolean).join('\n');
-  const outro=`Zum Einlösen einfach bei uns melden – per Mail an ${GS_KONTAKT} – dann suchen wir zusammen einen Termin. Bitte Gutschein-Nr. und Prüfcode mit angeben.`,sig='Liebe Grüße\nPascal & Dennis\nZweistil Fotografie';
+  const facts=[`Gutschein-Nr.: ${v.no||''}`,who==='buyer'&&v.to?`Für: ${v.to}`:'',val?`Wert: ${val}`:'',`Gültig bis: ${v.exp?deDate(v.exp):'–'}`,v.code?`Code: ${gsCodeFmt(v.code)}`:''].filter(Boolean).join('\n');
+  const outro=`Zum Einlösen einfach bei uns melden – per Mail an ${GS_KONTAKT} – dann suchen wir zusammen einen Termin. Bitte die Gutschein-Nr. mit angeben.`,sig='Liebe Grüße\nPascal & Dennis\nZweistil Fotografie';
   if(who==='to'){const fr=v.from||v.buyer;return `Hallo ${gsFirst(v.to)||''},\n\n${fr?fr+(/&|\sund\s|,/.test(fr)?' haben':' hat'):'Du hast'} ${fr?'dir':''} einen Gutschein von Zweistil Fotografie ${fr?'geschenkt':'bekommen'}. Im Anhang findest du ihn${String(v.msg||'').trim()?` – mit einem Gruß:\n„${v.msg.trim()}“`:'.'}\n\n${facts}\n\n${outro}\n\nWir freuen uns auf dich!\n\n${sig}`.replace(/ {2,}/g,' ')}
   const pay=!inv?'':inv.state==='paid'?`Die Rechnung ${inv.no||''} über ${eurV(num(inv.total))} ist schon bezahlt – danke!`:`Rechnung ${inv.no||''} über ${eurV(num(inv.total))}: Bitte überweise den Betrag${inv.due?' bis zum '+deDate(inv.due):''} – die Bankverbindung steht auf der Rechnung.`;
   return `Hallo ${gsFirst(v.buyer)},\n\nvielen Dank für deinen Gutschein-Kauf bei Zweistil Fotografie! Im Anhang findest du ${inv?'den Gutschein und die Rechnung':'den Gutschein'}.\n\n${facts}${pay?'\n\n'+pay:''}\n\n${outro}\n\n${sig}`}
