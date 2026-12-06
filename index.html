@@ -1168,6 +1168,7 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
   const n=[...S.photos.values()].reduce((a,b)=>a+b.length,0);
   showSheet(`<div class="hd"><div style="flex:1"><h2>Daten & Backup</h2></div><button class="ib" data-act="close" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
    <p class="note">${S.spots.length} Spots · ${n} Referenzfotos${est?' · '+est:''}.<br>${SY.on?'Deine Daten werden automatisch mit dem NAS synchronisiert.':'Alles liegt nur auf diesem Gerät. Richte unten den Sync mit dem NAS ein oder mach regelmäßig ein Backup.'}${pers?'':'<br><b>Speicher ist noch nicht als dauerhaft markiert.</b>'}</p>
+   <p class="note">Das Backup enthält alles aus der App: Spots, Fotos, Posen, Shootings, Hochzeiten mit Verträgen, Unterschriften und hochgeladenen Dokumenten, Rechnungs-PDFs, Messen, Aufgaben mit Anhängen, Gutscheine mit Dateien, Ausrüstung und deine Einstellungen. Nicht enthalten: der Sync-Schlüssel und alles, was nur auf dem NAS liegt (Belege-Eingang, Papierkram-Zugang).</p>
    <div class="acts"><button class="btn pri" data-act="backup">Backup speichern (.json)</button><button class="btn" data-act="restore">Backup einlesen</button>
     <button class="btn" data-act="gpx">Spots als GPX</button><button class="btn" data-act="kml">Spots als KML</button>
     ${pers?'':'<button class="btn" data-act="persist">Speicher dauerhaft machen</button>'}<button class="btn" data-act="diag">Bildschirm-Diagnose</button></div>
@@ -1181,13 +1182,32 @@ async function deliver(blob,name){const file=new File([blob],name,{type:blob.typ
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const stamp=()=>todayISO();
-async function backup(){busy(true);try{const photos=[];for(const list of S.photos.values())for(const p of list){const {blob,thumb,...m}=p;photos.push({...m,data:await blobToData(blob),thumbData:await blobToData(thumb||blob)})}
-  const poses=[];for(const r of await DB.all('poses')){const {blob,thumb,orig,...m}=r;poses.push({...m,data:blob?await blobToData(blob):null,thumbData:thumb?await blobToData(thumb):null})}
-  const setups=[];for(const x of S.setups){const ph=[];for(const p of x.photos||[]){const {blob,thumb,...m}=p;ph.push({...m,data:await blobToData(blob),thumbData:await blobToData(thumb||blob)})}setups.push({...x,photos:ph})}
-  const shots=[];for(const x of S.shots){const {blob,thumb,...m}=x;shots.push({...m,data:await blobToData(blob),thumbData:await blobToData(thumb||blob)})}
-  const json=JSON.stringify({app:'spotbuch',version:5,exported:new Date().toISOString(),spots:S.spots,photos,poses,shoots:await Promise.all(S.shoots.map(async x=>x.refs&&x.refs.length?{...x,refs:await Promise.all(x.refs.map(async r=>({id:r.id,created:r.created,data:await blobToData(r.blob),thumbData:await blobToData(r.thumb||r.blob)})))}:x)),setups,shots,gear:S.gear,weddings:S.weds,fairs:S.fairs,tasks:S.tasks,vouchers:S.gs.map(v=>({...v,docs:(v.docs||[]).map(d=>({name:d.name,mime:d.mime,at:d.at}))}))});
-  await deliver(new Blob([json],{type:'application/json'}),`zweistil-backup-${stamp()}.json`);ls.set('lastBackup',Date.now());ls.set('chg',0)}finally{busy(false)}}
+const BK_STORES=['spots','photos','poses','shoots','setups','shots','weddings','fairs','tasks','vouchers','kv'];
+const BK_LSKEEP=['homeCfg','gReviewUrl','revTpl','userName','nachWho','tkSort','tkPF','tkDF','tkXF','sort','layer','pkLastCat','syncUrl'];
+const BK_LAB={spots:'Spots',photos:'Spot-Fotos',poses:'Posen',shoots:'Shootings',setups:'Setups',shots:'Shotlist-Fotos',weddings:'Hochzeiten',fairs:'Messen',tasks:'Aufgaben',vouchers:'Gutscheine',kv:'Einstellungen/Ausrüstung'};
+async function backup(){busy(true);try{const blobs=[],seen=new Map(),cnt={};
+  const strip=v=>{if(v instanceof Blob){if(!seen.has(v)){seen.set(v,blobs.length);blobs.push(v)}return {$bk:seen.get(v)}}if(Array.isArray(v))return v.map(strip);if(v&&typeof v==='object'&&!(v instanceof Date)){const o={};for(const k of Object.keys(v))o[k]=strip(v[k]);return o}return v};
+  const stores={};for(const n of BK_STORES){try{const L=await DB.all(n);stores[n]=L.map(strip);cnt[n]=L.length}catch(e){stores[n]=[];cnt[n]=0}}
+  const lsd={};for(const k of BK_LSKEEP){const v=localStorage.getItem('sb_'+k);if(v!=null)lsd[k]=v}
+  const head={app:'spotbuch',version:6,exported:new Date().toISOString(),appVersion:VERSION,counts:cnt,files:blobs.length,ls:lsd,stores};
+  const parts=[JSON.stringify(head).slice(0,-1),',"blobs":['];let bytes=0;
+  for(const [i,b] of blobs.entries()){const d=await blobToData(b);bytes+=b.size;parts.push((i?',':'')+'{"t":'+JSON.stringify(b.type||'')+',"d":"');parts.push(d.slice(d.indexOf(',')+1));parts.push('"}')}
+  parts.push(']}');const out=new Blob(parts,{type:'application/json'});
+  await deliver(out,`zweistil-backup-${stamp()}.json`);ls.set('lastBackup',Date.now());ls.set('chg',0);
+  const sum=['weddings','shoots','tasks','vouchers','fairs','spots'].filter(k=>cnt[k]).map(k=>`${cnt[k]} ${BK_LAB[k]}`).join(', ');
+  toast(`Backup: ${sum}${blobs.length?`, ${blobs.length} Dateien/Fotos`:''} · ${(out.size/1048576).toFixed(1).replace('.',',')} MB`,null,null,8000)}
+ catch(e){toast('Backup fehlgeschlagen: '+e.message)}finally{busy(false)}}
+async function restoreV6(d){const B=d.blobs||[],cache=new Map();
+  const toBlob=async i=>{if(cache.has(i))return cache.get(i);const q=B[i];const b=q?await (await fetch(`data:${q.t||'application/octet-stream'};base64,${q.d}`)).blob():null;cache.set(i,b);return b};
+  const un=async v=>{if(v&&typeof v==='object'){if(Array.isArray(v))return Promise.all(v.map(un));if('$bk' in v&&Object.keys(v).length===1)return toBlob(v.$bk);const o={};for(const k of Object.keys(v))o[k]=await un(v[k]);return o}return v};
+  const res={};
+  for(const n of BK_STORES){const L=(d.stores||{})[n]||[];if(!L.length)continue;const key=n==='kv'?'k':'id',cur=new Map((await DB.all(n)).map(r=>[r[key],r]));let c=0;
+    for(const r0 of L){const ex=cur.get(r0[key]);if(ex&&(r0.updated||0)<=(ex.updated||0))continue;const r=await un(r0);if(n==='spots')migrate(r);await DB.put(n,r,true);c++}res[n]=c}
+  for(const [k,v] of Object.entries(d.ls||{}))if(localStorage.getItem('sb_'+k)==null)try{localStorage.setItem('sb_'+k,v)}catch(e){}
+  await reloadAll();scheduleSync(3000);
+  const sum=Object.entries(res).filter(([,c])=>c).map(([k,c])=>`${c} ${BK_LAB[k]}`).join(', ');return sum||'nichts Neues – alles war schon aktuell'}
 async function restore(file){busy(true);let ns=0,np=0;try{const d=JSON.parse(await file.text());if(d.app!=='spotbuch')throw new Error('Kein Backup dieser App');
+  if(d.version>=6){const sum=await restoreV6(d);if(S.view==='welcome'||S.view==='settings'){sheet.hidden=true;S.view=null}renderMarkers();return toast('Backup eingelesen: '+sum,null,null,8000)}
   for(const s of d.spots||[]){migrate(s);const ex=spot(s.id);if(!ex||(s.updated||0)>(ex.updated||0)){await DB.put('spots',s);if(ex)Object.assign(ex,s);else S.spots.push(s);ns++}}
   const have=new Set([...S.photos.values()].flat().map(p=>p.id));
   for(const p of d.photos||[]){if(have.has(p.id))continue;const {data,thumbData,...m}=p;
@@ -2096,8 +2116,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.40.0',APPV='v'+VERSION;
+const VERSION='2.40.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.40.1','Backup komplett: sichert jetzt alle Daten inklusive aller Dateien (Vertrags- und Rechnungs-PDFs, Unterschriften, hochgeladene Dokumente, Aufgaben-Anhänge, Gutschein-Dateien), Gutscheine, Messen und Einstellungen; Einlesen stellt alles wieder her und gleicht mit dem NAS ab'],
  ['2.40.0','Aufgaben aus Text: Mail/Notiz/Chat einfügen – einzelne Aufgaben, Termine (bis Freitag, Ende Januar, 15.12., in 2 Wochen, vor der Messe …), Bereich, Person, Priorität und Checklisten werden erkannt und vor dem Anlegen zur Prüfung angezeigt; mehrzeiliger Text ins Aufgabenfeld öffnet das automatisch'],
  ['2.39.4','Verträge: alle Beträge mit zwei Nachkommastellen (z. B. 1.549,00 €)'],
  ['2.39.3','Umsatz nach Jahren: sobald eine Rechnung existiert, zählt sie mit Betrag und Rechnungsdatum; nur der noch nicht berechnete Rest wird geplant (Anzahlung zum Vertragsdatum, Rest im Monat des Termins). Rechnungsdaten werden aus Papierkram nachgeladen'],
