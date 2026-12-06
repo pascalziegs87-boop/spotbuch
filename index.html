@@ -2116,8 +2116,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.40.1',APPV='v'+VERSION;
+const VERSION='2.40.2',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.40.2','Prüfung & Fehlerbehebung: Belege-Liste stürzte bei Belegen ohne Datei ab; Aufgaben-Texterkennung kompatibel mit älteren iPhones (iOS < 16.4); NAS-Sync verwechselt keine gleich großen Dateien mehr innerhalb eines Eintrags (z. B. zwei Gutschein-Dokumente oder Unterschriften)'],
  ['2.40.1','Backup komplett: sichert jetzt alle Daten inklusive aller Dateien (Vertrags- und Rechnungs-PDFs, Unterschriften, hochgeladene Dokumente, Aufgaben-Anhänge, Gutschein-Dateien), Gutscheine, Messen und Einstellungen; Einlesen stellt alles wieder her und gleicht mit dem NAS ab'],
  ['2.40.0','Aufgaben aus Text: Mail/Notiz/Chat einfügen – einzelne Aufgaben, Termine (bis Freitag, Ende Januar, 15.12., in 2 Wochen, vor der Messe …), Bereich, Person, Priorität und Checklisten werden erkannt und vor dem Anlegen zur Prüfung angezeigt; mehrzeiliger Text ins Aufgabenfeld öffnet das automatisch'],
  ['2.39.4','Verträge: alle Beträge mit zwei Nachkommastellen (z. B. 1.549,00 €)'],
@@ -2383,7 +2384,7 @@ async function syApi(path,opt={}){let r;try{r=await fetch(SY.url+path,{...opt,ca
   if(!r.ok)throw new Error(r.status===401?'Token passt nicht':r.status===413?'Datei zu groß für den Server':r.status===503?'NAS-Ordner ist gesperrt – in der Synology entsperren':'NAS antwortet mit Fehler '+r.status);return r}
 function sySer(v,owner,field,blobs){if(v instanceof Blob){const key=`${owner}.${field}.${v.size}`.replace(/[^A-Za-z0-9_.-]/g,'_');blobs.set(key,v);return {$b:key}}
   if(Array.isArray(v))return v.map((x,i)=>sySer(x,owner,field+i,blobs));
-  if(v&&typeof v==='object'&&!(v instanceof Date)){const o={},oid=v.id||owner;for(const k of Object.keys(v))o[k]=sySer(v[k],oid,k,blobs);return o}return v}
+  if(v&&typeof v==='object'&&!(v instanceof Date)){const o={},oid=v.id||owner;for(const k of Object.keys(v))o[k]=sySer(v[k],oid,v.id||!field?k:field+'_'+k,blobs);return o}return v}
 async function syDeser(v){if(Array.isArray(v))return Promise.all(v.map(syDeser));
   if(v&&typeof v==='object'){if(v.$b)return await (await syApi('/blob/'+v.$b)).blob();const o={};for(const k of Object.keys(v))o[k]=await syDeser(v[k]);return o}return v}
 function syStatus(){if(!SY.on)return 'Noch nicht eingerichtet.';const l=ls.get('syncLast',0);
@@ -2922,7 +2923,7 @@ function tkParseText(txt,now=new Date()){const out=[],lines=String(txt||'').repl
   for(const raw of lines){const ind=(raw.match(/^\s*/)[0].replace(/\t/g,'  ')).length,line=raw.trim();if(!line){parent=null;continue}
     const bullet=/^([-–•*·▪︎◦]|\d+[.)]|\[\s?[x ]?\])\s+/.test(line);
     if(bullet||line.length<140){units.push({s:line,ind,bullet});continue}
-    for(const p of line.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„"])|;\s+/))if(p.trim())units.push({s:p.trim(),ind,bullet:false})}
+    for(const p of line.replace(/([.!?])\s+(?=[A-ZÄÖÜ„"])/g,'$1\u0001').split(/\u0001|;\s+/))if(p.trim())units.push({s:p.trim(),ind,bullet:false})}
   for(const u of units){const s=u.s;if(TKSKIP.test(s)&&s.length<60){continue}if(!u.bullet&&!/\s/.test(s.replace(/[:.,!]+$/,'')))continue;
     const D=tkDate(s,now),isHead=/:\s*$/.test(s),who=whoOf(s);
     if(isHead){const body=s.replace(/:\s*$/,'');const act=!/\b(folgendes|folgende|to ?dos?|aufgaben|offene punkte|noch zu (tun|erledigen)|was noch|zu erledigen|nächste schritte|liste)\b/i.test(body)&&TKACT.test(body.toLowerCase())&&tkClean(body,D.hit).split(' ').length>1&&!/^(bis|am|zum|zur|diese|nächste|ab)\b/i.test(body);
@@ -3916,7 +3917,7 @@ async function belApi(path,{method='GET',json}={}){if(!SY.on)throw new Error('Er
 async function belLoad(force){if(!SY.on)return null;if(!force&&BEL.d&&Date.now()-BEL.at<60e3)return BEL.d;try{const d=await belApi('list');if(!d||!Array.isArray(d.items))throw new Error('Beleg-Dienst auf dem NAS fehlt noch');d.rules=d.rules||[];BEL.d=d;BEL.at=Date.now()}catch(e){BEL.at=Date.now();if(force)throw e}return BEL.d}
 const belOpen=()=>BEL.d?BEL.d.items.filter(i=>i.state==='pruefen').length:0;
 const belAmt=i=>i.f&&i.f.total!=null?eurV(+i.f.total):'–';
-function belRow(i){const s=BST[i.state]||[i.state,'#888'],f=i.f||{};return `<button class="belr" data-bl="item" data-id="${i.id}"><span class="belm"><b>${esc(i.label_full||i.label||f.supplier||(i.mail&&i.mail.from)||i.doc.name)}</b><small>${esc([f.date?deDate(f.date):'',i.mail?i.mail.to.split('@')[0]+' · '+(i.mail.subject||''):'aus der App'].filter(Boolean).join(' · '))}</small>${i.why?`<small class="belw">${esc(i.why)}</small>`:''}</span><span class="belv"><b>${belAmt(i)}</b><i style="--c:${s[1]}">${s[0]}</i></span></button>`}
+function belRow(i){const s=BST[i.state]||[i.state,'#888'],f=i.f||{};return `<button class="belr" data-bl="item" data-id="${i.id}"><span class="belm"><b>${esc(i.label_full||i.label||f.supplier||(i.mail&&i.mail.from)||(i.doc&&i.doc.name)||'Beleg')}</b><small>${esc([f.date?deDate(f.date):'',i.mail?String(i.mail.to||i.mail.from||'').split('@')[0]+' · '+(i.mail.subject||''):'aus der App'].filter(Boolean).join(' · '))}</small>${i.why?`<small class="belw">${esc(i.why)}</small>`:''}</span><span class="belv"><b>${belAmt(i)}</b><i style="--c:${s[1]}">${s[0]}</i></span></button>`}
 async function renderBelege(force){S.view='belege';const d=BEL.d;
   if(!d||force){if(!d)showSheet(`<div class="hd"><button class="ib" data-act="close" aria-label="Zurück">${ic('back')}</button><div style="flex:1"><h2>Belege</h2></div></div><p class="ex">Wird geladen …</p>`,true);
     try{await belLoad(true)}catch(e){return showSheet(`<div class="hd"><button class="ib" data-act="close" aria-label="Zurück">${ic('back')}</button><div style="flex:1"><h2>Belege</h2></div></div><div class="card"><b>Nicht erreichbar</b><p class="ex">${esc(e.message)}</p><button class="btn" data-bl="reload">Nochmal</button></div>`,true)}if(S.view!=='belege')return}
@@ -3936,7 +3937,7 @@ async function belPages(d){if(BELPV[d.fn])return BELPV[d.fn];const bl=await belA
   return BELPV[d.fn]=pages}
 async function belPreview(i){const el=$('#belPvI');if(!el)return;try{const pg=await belPages(i.doc);if(S.view!=='belItem'||S.belId!==i.id)return;const e2=$('#belPvI');if(!e2)return;
   e2.innerHTML=pg.length?pg.map(u=>`<img src="${u}" alt="Beleg" data-bl="zoom">`).join(''):'<p class="ex">Keine Vorschau – Datei über den Knopf unten öffnen.</p>'}catch(e){const e2=$('#belPvI');if(e2)e2.innerHTML=`<p class="ex">Vorschau nicht möglich: ${esc(e.message)}</p>`}}
-function belFull(){const i=belItem(S.belId),pg=i&&BELPV[i.doc.fn];if(!pg||!pg.length)return toast('Vorschau lädt noch');viewPages(pg)}
+function belFull(){const i=belItem(S.belId),pg=i&&i.doc&&BELPV[i.doc.fn];if(!pg||!pg.length)return toast('Vorschau lädt noch');viewPages(pg)}
 async function pdfPages(blob,max=12){const P=await import('./vendor/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',location.href).href;const doc=await P.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise,out=[];for(let n=1;n<=Math.min(doc.numPages,max);n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c.toDataURL('image/jpeg',.85))}return out}
 function viewPages(pg,extra){let z=100;const d=document.createElement('div');d.className='belfull';
   d.innerHTML=`<div class="belfb"><button type="button" data-z="-" aria-label="Kleiner">−</button><span>100 %</span><button type="button" data-z="+" aria-label="Größer">+</button>${extra||''}<button type="button" data-z="x" aria-label="Schließen">${ic('x')}</button></div><div class="belfs">${pg.map(u=>`<img src="${u}" alt="">`).join('')}</div>`;
@@ -3945,7 +3946,7 @@ function viewPages(pg,extra){let z=100;const d=document.createElement('div');d.c
 function renderBelItem(id){const i=belItem(id);if(!i)return renderBelege();S.view='belItem';S.belId=id;const f=i.f||{},s=BST[i.state]||[i.state,'#888'],done=i.state==='angelegt',rule=(BEL.d.rules||[]).find(r=>r.match&&((f.supplier||'').toLowerCase().includes(r.match)));
   const per=f.period||(f.date||'').slice(0,7),cat=i.cat||(rule&&rule.cat)||'',dup=i.dup&&belItem(i.dup);
   showSheet(`<div class="tke"><div class="hd tkeh"><button type="button" class="ib pback" data-bl="back">${ic('back')}<span>Belege</span></button><div style="flex:1"></div></div>
-   <h2 style="margin:4px 0 2px">${esc(i.label_full||f.supplier||i.doc.name)}</h2><p class="ex"><i class="belst" style="--c:${s[1]}">${s[0]}</i> ${esc(i.why||'')}${i.by?` · ausgelesen per ${esc(i.by)}`:''}</p>
+   <h2 style="margin:4px 0 2px">${esc(i.label_full||f.supplier||(i.doc&&i.doc.name)||"Beleg")}</h2><p class="ex"><i class="belst" style="--c:${s[1]}">${s[0]}</i> ${esc(i.why||'')}${i.by?` · ausgelesen per ${esc(i.by)}`:''}</p>
    <div class="belsplit"><div class="belpv"><div class="belpvi" id="belPvI"><p class="ex">Vorschau lädt …</p></div><button type="button" class="belzoom" data-bl="zoom">${ic('plus')} Groß ansehen</button></div><div class="belform">
    ${i.mail?`<div class="card belmail"><small>Mail an ${esc(i.mail.to)}</small><b>${esc(i.mail.subject||'(ohne Betreff)')}</b><small>von ${esc(i.mail.from)}</small></div>`:''}
    <div class="belfiles">${i.files.map(x=>`<button class="btn sm" data-bl="file" data-fn="${esc(x.fn)}">${ic('list')} ${esc(x.name)}</button>`).join('')}</div>
