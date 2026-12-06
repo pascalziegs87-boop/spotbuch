@@ -684,6 +684,8 @@ function viewMehr(){
     <h2>Belegerkennung</h2>
     <p class="note">Damit Betrag, Datum und Aussteller automatisch aus dem Foto gelesen werden, braucht die App einen Anthropic-API-Schlüssel (console.anthropic.com → API Keys). Er bleibt nur auf diesem Gerät. Ohne Schlüssel füllst du die Felder selbst aus.</p>
     <label class="field"><span>API-Schlüssel</span><input id="setApiKey" type="password" value="${esc(s.apiKey)}" placeholder="sk-ant-…" autocomplete="off"></label>
+    <div class="quick"><button class="chipbtn" data-act="testKey">Key testen</button></div>
+    <p class="note" id="keyStatus" role="status">${s.apiKey ? "Ein Schlüssel ist gespeichert." : "Noch kein Schlüssel gespeichert."}</p>
   </section>
   <section class="card setgrid">
     <h2>Export</h2>
@@ -766,6 +768,7 @@ document.addEventListener("click", ev => {
   else if (a === "wd"){ const d = +b.dataset.d; const w = S.settings.workdays.includes(d) ? S.settings.workdays.filter(x=>x!==d) : [...S.settings.workdays, d].sort(); setSettings({workdays:w}); }
   else if (a === "export") exportCsv(b.dataset.scope);
   else if (a === "backup") doBackup();
+  else if (a === "testKey") testApiKey();
   else if (a === "restore") doRestore();
   else if (a === "scan") startScan(b.dataset.trip || null);
   else if (a === "newTrip") openTrip(null);
@@ -783,7 +786,7 @@ document.addEventListener("change", ev => {
   else if (id === "setVacDate") setSettings({vacStartDate:v});
   else if (id === "setArbzg") setSettings({arbzg:ev.target.checked});
   else if (id === "setName") setSettings({name:v.trim()});
-  else if (id === "setApiKey") setSettings({apiKey:v.trim()});
+  else if (id === "setApiKey"){ S.settings = {...S.settings, apiKey:v.trim()}; persist("settings"); const o = document.getElementById("keyStatus"); if (o){ o.textContent = v.trim() ? "Schlüssel gespeichert. Mit „Key testen“ prüfen." : "Noch kein Schlüssel gespeichert."; o.style.color = ""; } }
   else if (id === "setImport"){ const i = v.indexOf("#import="); if (i < 0){ toast("Das ist kein Import-Link."); return; } try{ importItems(JSON.parse(b64urlDecode(v.slice(i+8).trim()))); }catch(e){ toast("Der Import-Link ist unvollständig."); } ev.target.value = ""; }
   else if (id === "setFirm") setSettings({firm:v.trim()});
   else if (id === "setKm") setSettings({kmRate:Math.max(0, parseFloat(v.replace(",", "."))||0)});
@@ -1044,6 +1047,28 @@ function startScan(tripId){
     openReceipt(null, {img, rot:0, enhance:true, tripId});
   };
   scanInput.click();
+}
+async function testApiKey(){
+  const inp = document.getElementById("setApiKey"), out = document.getElementById("keyStatus");
+  const say = (msg, ok) => { if (out){ out.textContent = msg; out.style.color = ok === true ? "#1a7f37" : ok === false ? "#c0392b" : ""; } };
+  const key = (inp ? inp.value : S.settings.apiKey || "").trim();
+  if (!key){ say("Bitte zuerst einen Schlüssel einfügen.", false); return; }
+  if (key !== S.settings.apiKey){ S.settings = {...S.settings, apiKey:key}; persist("settings"); }
+  say("Schlüssel wird geprüft …");
+  try{
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
+    const res = await fetch("https://api.anthropic.com/v1/messages", {method:"POST", signal:ctl.signal, headers:{"content-type":"application/json", "x-api-key":key, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-haiku-5-5", max_tokens:1, messages:[{role:"user", content:"Hi"}]})});
+    clearTimeout(to);
+    let msg = ""; try{ const j = await res.json(); msg = (j.error && j.error.message || "").toLowerCase(); }catch(e){}
+    if (res.ok) say("✓ Schlüssel funktioniert und ist gespeichert.", true);
+    else if (res.status === 401) say("✗ Schlüssel ungültig oder abgelaufen. Bitte in der Claude Console einen neuen anlegen.", false);
+    else if (msg.includes("credit")) say("✗ Schlüssel stimmt, aber das API-Guthaben ist leer. Aufladen unter Settings → Billing in der Claude Console.", false);
+    else if (res.status === 403) say("✗ Schlüssel hat keine Berechtigung für diese Anfrage.", false);
+    else if (res.status === 429) say("Schlüssel stimmt, aber gerade zu viele Anfragen. Später nochmal testen.", null);
+    else if (res.status >= 500) say("Anthropic ist gerade nicht erreichbar. Später nochmal testen.", null);
+    else say("✗ Unbekannter Fehler (" + res.status + ").", false);
+  }catch(e){ say(navigator.onLine === false ? "Kein Internet. Test nicht möglich." : "Keine Antwort von Anthropic. Später nochmal testen.", null); }
 }
 async function recognize(canvas){
   const key = S.settings.apiKey;
