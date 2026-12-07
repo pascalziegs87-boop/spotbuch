@@ -2186,8 +2186,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.45.0',APPV='v'+VERSION;
+const VERSION='2.45.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.45.1','Digitaler Gutschein ist jetzt eine einzige Seite: Vorderseite mit Leiste für Nachricht, Gutschein-Nr., Gültigkeit und QR-Code – gilt auch für Versand per Mail/WhatsApp (Bild oder PDF); nur das Druck-PDF bleibt zweiseitig'],
  ['2.45.0','Globale Suche (Lupe auf der Startseite, ⌘K oder /): findet Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine und Spots – auch über Ort, E-Mail, Notizen, Rechnungs- und Angebotsnummer; Desktop-Ansicht ab 1100 px mit Seitenleiste und breiterem Inhalt; Scrappbook-Link ist jetzt in jeder Hochzeit von Anfang an da'],
  ['2.44.0','Verschlüsseltes Backup (.zwbk, AES-256 mit eigenem Passwort) für iCloud Drive: Einstellungen → „Verschlüsselt sichern“, Einlesen mit Passwort; Erinnerung in „Zu beachten“, wenn das letzte verschlüsselte Backup älter als 7 Tage ist; Teilen klappt jetzt auch nach längerer Vorbereitung (Knopf „Sichern“)'],
  ['2.43.0','Weiteres Gerät per QR-Code verbinden: Einstellungen → Sync → „Weiteres Gerät verbinden“ zeigt einen QR-Code zum Installieren und einen Verbindungs-Code (Sync-Adresse, Schlüssel, Person, Bewertungslink); auf dem neuen Handy „Mit QR-Code verbinden“ scannen – fertig'],
@@ -3869,6 +3870,18 @@ async function gsRender(v){const [fi,bi]=await Promise.all([gsImg('front'),gsImg
   y.fillStyle='#6d6d6a';y.font=`600 34px ${GS_FONT}`;y.fillText(`Gutschein-Nr. ${v.no||''}`,W/2,ty);
   y.font=`400 32px ${GS_FONT}`;y.fillText(`gültig bis ${v.exp?deDate(v.exp):'–'}`,W/2,ty+48);
   return [f,b]}
+/* Digitale Version: eine einzige Seite – Vorderseite plus Leiste mit Nachricht, Nummer, Gültigkeit und QR-Code */
+async function gsRenderDigital(v){const [f]=await gsRender(v),W=f.width,SH=560,c=document.createElement('canvas');c.width=W;c.height=f.height+SH;const x=c.getContext('2d');
+  x.drawImage(f,0,0);x.fillStyle='#eaebe5';x.fillRect(0,f.height,W,SH);x.fillStyle='#d6d4cc';x.fillRect(0,f.height,W,4);
+  const q=qrcode(0,'M');q.addData(gsUrl(v));q.make();const n=q.getModuleCount(),qs=360,qx=W-qs-110,qy=f.height+70,m=qs/(n+4);
+  x.fillStyle='#fff';x.fillRect(qx,qy,qs,qs);x.fillStyle='#2b2b2b';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(Math.floor(qx+(k+2)*m),Math.floor(qy+(r+2)*m),Math.ceil(m),Math.ceil(m));
+  x.fillStyle='#4a4a47';x.font=`600 32px ${GS_FONT}`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(gsCodeFmt(v.code),qx+qs/2,qy+qs+50);
+  x.textAlign='left';const lx=110,mw=qx-lx-80;let ty=f.height+130;
+  if(String(v.msg||'').trim()){x.fillStyle='#4a4a47';x.font=`italic 400 46px ${GS_FONT}`;for(const l of gsWrap(x,v.msg.trim(),mw).slice(0,4)){x.fillText(l,lx,ty);ty+=60}ty+=30}else ty+=40;
+  x.fillStyle='#3b3b3b';x.font=`600 40px ${GS_FONT}`;x.fillText(`Gutschein-Nr. ${v.no||''}`,lx,ty);
+  x.fillStyle='#6d6d6a';x.font=`400 34px ${GS_FONT}`;x.fillText(`gültig bis ${v.exp?deDate(v.exp):'–'}`,lx,ty+52);
+  x.font=`400 28px ${GS_FONT}`;x.fillText('QR-Code scannen, um den Gutschein zu prüfen.',lx,ty+100);
+  return c}
 const gsJpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.9));
 function gsFile(v,ext,s=''){return `Gutschein_${(v.no||'Zweistil').replace(/[^\w-]+/g,'_')}${v.to?'_'+v.to.replace(/[^\wäöüÄÖÜß-]+/g,'_'):''}${s}.${ext}`}
 async function gsMake(v,fmt){if(gsImp(v))return toast('Aus Papierkram übernommen – für einen neuen Gutschein bitte einen neuen Vorgang anlegen');if(gsStorno(v))return toast('Die Rechnung zu diesem Gutschein ist storniert – kein Gutschein erzeugen');if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
@@ -3879,7 +3892,7 @@ async function gsMake(v,fmt){if(gsImp(v))return toast('Aus Papierkram übernomme
     if(fmt==='druck'){const {PDFDocument}=await loadPdfLib(),d=await PDFDocument.create();d.setTitle(`Gutschein ${v.no}`);d.setAuthor('Zweistil Fotografie');d.setCreator('Zweistil-App');
       for(const c of [f,b]){const im=await d.embedJpg(await (await gsJpg(c)).arrayBuffer()),p=d.addPage([425.28,600.72]);p.drawImage(im,{x:0,y:0,width:425.28,height:600.72})}
       await gsLog(v,'Druck-PDF');busy(false);await deliver(new Blob([await d.save()],{type:'application/pdf'}),gsFile(v,'pdf'))}
-    else{const F=[new File([await gsJpg(f)],gsFile(v,'jpg','_1'),{type:'image/jpeg'}),new File([await gsJpg(b)],gsFile(v,'jpg','_2'),{type:'image/jpeg'})];await gsLog(v,'Digital');busy(false);
+    else{const F=[new File([await gsJpg(await gsRenderDigital(v))],gsFile(v,'jpg'),{type:'image/jpeg'})];await gsLog(v,'Digital');busy(false);
       try{if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F});return}}catch(e){if(e.name==='AbortError')return}
       for(const fl of F)await deliver(fl,fl.name)}}
   catch(e){toast('Gutschein: '+e.message)}finally{busy(false)}}
@@ -4029,9 +4042,9 @@ async function renderGsSend(id,keep){const v=gsGet(id);if(!v)return renderGs();S
    <h3>Nachricht</h3><textarea class="tkn card" id="gssTxt" rows="14">${esc(P.txt)}</textarea><button type="button" class="lnk" data-gss="reset">Text neu erzeugen</button>
    <div class="vadd" style="margin-top:12px"><button type="button" class="btn acc" data-gss="share" ${draft?'disabled':''}>${ic('send')} Teilen (Mail, WhatsApp …)</button><button type="button" class="btn" data-gss="copy">${ic('copy')} Text kopieren</button>${mail?`<button type="button" class="btn" data-gss="mail" ${draft?'disabled':''}>E-Mail an ${esc(mail)}</button>`:''}</div>
    ${(v.sent||[]).length?`<p class="ex">Zuletzt versendet: ${v.sent.slice(-3).reverse().map(s=>`${new Date(s.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})} an ${s.who==='to'?'Beschenkte':'Käufer'}${s.inv?' (mit Rechnung)':''}`).join(' · ')}</p>`:''}</div>`,true)}
-async function gsSendFiles(v,P){const inv=P.who==='buyer'?gsSendInv(v):null;if(!v.code)v.code=gsNewCode();const [f,b]=await gsRender(v),F=[];
-  if(P.fmt==='pdf'){const {PDFDocument}=await loadPdfLib(),d=await PDFDocument.create();d.setTitle(`Gutschein ${v.no}`);d.setAuthor('Zweistil Fotografie');for(const c of [f,b]){const im=await d.embedJpg(await (await gsJpg(c)).arrayBuffer()),p=d.addPage([425.28,600.72]);p.drawImage(im,{x:0,y:0,width:425.28,height:600.72})}F.push(new File([await d.save()],gsFile(v,'pdf'),{type:'application/pdf'}))}
-  else F.push(new File([await gsJpg(f)],gsFile(v,'jpg','_1'),{type:'image/jpeg'}),new File([await gsJpg(b)],gsFile(v,'jpg','_2'),{type:'image/jpeg'}));
+async function gsSendFiles(v,P){const inv=P.who==='buyer'?gsSendInv(v):null;if(!v.code)v.code=gsNewCode();const g=await gsRenderDigital(v),F=[];
+  if(P.fmt==='pdf'){const {PDFDocument}=await loadPdfLib(),d=await PDFDocument.create();d.setTitle(`Gutschein ${v.no}`);d.setAuthor('Zweistil Fotografie');const im=await d.embedJpg(await (await gsJpg(g)).arrayBuffer()),pw=425.28,ph=pw*g.height/g.width,p=d.addPage([pw,ph]);p.drawImage(im,{x:0,y:0,width:pw,height:ph});F.push(new File([await d.save()],gsFile(v,'pdf'),{type:'application/pdf'}))}
+  else F.push(new File([await gsJpg(g)],gsFile(v,'jpg'),{type:'image/jpeg'}));
   if(inv){if(inv.state==='draft')throw new Error('Rechnung ist noch ein Entwurf');F.push(new File([await gsInvPdf(v,inv)],`Rechnung_${(inv.no||inv.id+'').replace(/[^\w-]+/g,'_')}.pdf`,{type:'application/pdf'}))}
   return {F,inv}}
 async function gsSendGo(v,how){const P=S.gsSnd;P.txt=($('#gssTxt')||{}).value||P.txt;if(!gsPaidOk(v)&&P.who==='to'&&!confirm('Die Rechnung ist noch nicht bezahlt. Gutschein trotzdem schon an die beschenkte Person schicken?'))return;
