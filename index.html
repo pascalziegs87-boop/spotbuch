@@ -649,7 +649,7 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 <div class="busy" id="busy" hidden>Bilder werden verarbeitet …</div>
 <input type="file" id="fPhotos" accept="image/*" multiple hidden>
 <input type="file" id="fAddPh" accept="image/*" multiple hidden>
-<input type="file" id="fBackup" accept=".json,application/json" hidden>
+<input type="file" id="fBackup" accept=".json,.zwbk,application/json,application/octet-stream" hidden>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-rotate@0.6.2/dist/leaflet-rotate.js"></script>
@@ -1170,7 +1170,10 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
   showSheet(`<div class="hd"><div style="flex:1"><h2>Daten & Backup</h2></div><button class="ib" data-act="close" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
    <p class="note">${S.spots.length} Spots · ${n} Referenzfotos${est?' · '+est:''}.<br>${SY.on?'Deine Daten werden automatisch mit dem NAS synchronisiert.':'Alles liegt nur auf diesem Gerät. Richte unten den Sync mit dem NAS ein oder mach regelmäßig ein Backup.'}${pers?'':'<br><b>Speicher ist noch nicht als dauerhaft markiert.</b>'}</p>
    <p class="note">Das Backup enthält alles aus der App: Spots, Fotos, Posen, Shootings, Hochzeiten mit Verträgen, Unterschriften und hochgeladenen Dokumenten, Rechnungs-PDFs, Messen, Aufgaben mit Anhängen, Gutscheine mit Dateien, Ausrüstung und deine Einstellungen. Nicht enthalten: der Sync-Schlüssel und alles, was nur auf dem NAS liegt (Belege-Eingang, Papierkram-Zugang).</p>
-   <div class="acts"><button class="btn pri" data-act="backup">Backup speichern (.json)</button><button class="btn" data-act="restore">Backup einlesen</button>
+   <h3>Verschlüsseltes Backup (für iCloud Drive)</h3><p class="note">Das komplette Backup, mit deinem Passwort verschlüsselt (AES-256). Speichern → „In Dateien sichern“ → iCloud Drive, z. B. Ordner „Zweistil-Backups“. Ohne Passwort kann niemand die Datei lesen – auch Apple nicht. ${ls.get('lastEncBk',0)?`Letztes verschlüsseltes Backup: ${new Date(ls.get('lastEncBk',0)).toLocaleDateString('de-DE')}.`:'Noch keins gemacht.'}${ls.get('bkPw','')?' Passwort ist auf diesem Gerät gespeichert.':''}</p>
+   <div class="acts"><button class="btn pri" data-act="backupenc">🔒 Verschlüsselt sichern (.zwbk)</button>${ls.get('bkPw','')?'<button class="btn" data-act="bkpwdel">Passwort auf diesem Gerät vergessen</button>':''}</div>
+   <h3>Weitere Optionen</h3>
+   <div class="acts"><button class="btn" data-act="backup">Backup unverschlüsselt (.json)</button><button class="btn" data-act="restore">Backup einlesen (.json / .zwbk)</button>
     <button class="btn" data-act="gpx">Spots als GPX</button><button class="btn" data-act="kml">Spots als KML</button>
     ${pers?'':'<button class="btn" data-act="persist">Speicher dauerhaft machen</button>'}<button class="btn" data-act="diag">Bildschirm-Diagnose</button></div>
    <h3>Visitenkarte</h3><div class="acts"><button class="btn" data-act="card">${ic('qr')} Digitale Visitenkarte zeigen</button></div>
@@ -1180,23 +1183,33 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
    <h3>Tipps</h3><p class="note">Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Als App gestartet bleiben die Daten dauerhaft und Standort/Kamera funktionieren.<br><br>KML lässt sich in Google My Maps oder Google Earth importieren, GPX in Navi- und Wander-Apps. Ein Backup kannst du auf einem zweiten Gerät einlesen; vorhandene Spots werden zusammengeführt.</p>`,true)}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function deliver(blob,name){const file=new File([blob],name,{type:blob.type});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){toast(`${name} ist fertig`,'Sichern',()=>navigator.share({files:[file]}).catch(()=>{}),20000);return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const stamp=()=>todayISO();
 const BK_STORES=['spots','photos','poses','shoots','setups','shots','weddings','fairs','tasks','vouchers','kv'];
-const BK_LSKEEP=['homeCfg','gReviewUrl','revTpl','userName','nachWho','tkSort','tkPF','tkDF','tkXF','sort','layer','pkLastCat','syncUrl'];
+const BK_LSKEEP=['lastEncBk','homeCfg','gReviewUrl','revTpl','userName','nachWho','tkSort','tkPF','tkDF','tkXF','sort','layer','pkLastCat','syncUrl'];
 const BK_LAB={spots:'Spots',photos:'Spot-Fotos',poses:'Posen',shoots:'Shootings',setups:'Setups',shots:'Shotlist-Fotos',weddings:'Hochzeiten',fairs:'Messen',tasks:'Aufgaben',vouchers:'Gutscheine',kv:'Einstellungen/Ausrüstung'};
-async function backup(){busy(true);try{const blobs=[],seen=new Map(),cnt={};
+/* Verschlüsseltes Backup: AES-256-GCM, Schlüssel per PBKDF2-SHA256 (600.000 Runden) aus dem Passwort */
+const BK_MAGIC=new TextEncoder().encode('ZWBK1');
+async function bkKey(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function bkEncrypt(blob,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await bkKey(pw,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer());return new Blob([BK_MAGIC,salt,iv,ct],{type:'application/octet-stream'})}
+async function bkIsEnc(file){const h=new Uint8Array(await file.slice(0,5).arrayBuffer());return h.length===5&&h.every((b,i)=>b===BK_MAGIC[i])}
+async function bkDecrypt(file,pw){const b=new Uint8Array(await file.arrayBuffer()),salt=b.slice(5,21),iv=b.slice(21,33),key=await bkKey(pw,salt);
+  try{return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv},key,b.slice(33))],{type:'application/json'})}catch(e){throw new Error('Passwort falsch oder Datei beschädigt')}}
+function bkPw(){let pw=ls.get('bkPw','');if(pw)return pw;pw=prompt('Passwort für verschlüsselte Backups festlegen (mind. 10 Zeichen).\n\nOhne dieses Passwort lässt sich das Backup NICHT wiederherstellen – bitte sicher notieren (z. B. im Passwort-Manager).');if(!pw)return '';
+  if(pw.length<10){toast('Bitte mindestens 10 Zeichen');return ''}if(prompt('Passwort zur Kontrolle nochmal eingeben:')!==pw){toast('Die Passwörter stimmen nicht überein');return ''}ls.set('bkPw',pw);return pw}
+async function backup(enc){let pw='';if(enc){pw=bkPw();if(!pw)return}busy(true);try{const blobs=[],seen=new Map(),cnt={};
   const strip=v=>{if(v instanceof Blob){if(!seen.has(v)){seen.set(v,blobs.length);blobs.push(v)}return {$bk:seen.get(v)}}if(Array.isArray(v))return v.map(strip);if(v&&typeof v==='object'&&!(v instanceof Date)){const o={};for(const k of Object.keys(v))o[k]=strip(v[k]);return o}return v};
   const stores={};for(const n of BK_STORES){try{const L=await DB.all(n);stores[n]=L.map(strip);cnt[n]=L.length}catch(e){stores[n]=[];cnt[n]=0}}
   const lsd={};for(const k of BK_LSKEEP){const v=localStorage.getItem('sb_'+k);if(v!=null)lsd[k]=v}
   const head={app:'spotbuch',version:6,exported:new Date().toISOString(),appVersion:VERSION,counts:cnt,files:blobs.length,ls:lsd,stores};
   const parts=[JSON.stringify(head).slice(0,-1),',"blobs":['];let bytes=0;
   for(const [i,b] of blobs.entries()){const d=await blobToData(b);bytes+=b.size;parts.push((i?',':'')+'{"t":'+JSON.stringify(b.type||'')+',"d":"');parts.push(d.slice(d.indexOf(',')+1));parts.push('"}')}
-  parts.push(']}');const out=new Blob(parts,{type:'application/json'});
-  await deliver(out,`zweistil-backup-${stamp()}.json`);ls.set('lastBackup',Date.now());ls.set('chg',0);
+  parts.push(']}');let out=new Blob(parts,{type:'application/json'});
+  if(enc){out=await bkEncrypt(out,pw);ls.set('lastEncBk',Date.now())}
+  await deliver(out,`zweistil-backup-${stamp()}${enc?'.zwbk':'.json'}`);ls.set('lastBackup',Date.now());ls.set('chg',0);
   const sum=['weddings','shoots','tasks','vouchers','fairs','spots'].filter(k=>cnt[k]).map(k=>`${cnt[k]} ${BK_LAB[k]}`).join(', ');
-  toast(`Backup: ${sum}${blobs.length?`, ${blobs.length} Dateien/Fotos`:''} · ${(out.size/1048576).toFixed(1).replace('.',',')} MB`,null,null,8000)}
+  toast(`${enc?'Verschlüsseltes ':''}Backup: ${sum}${blobs.length?`, ${blobs.length} Dateien/Fotos`:''} · ${(out.size/1048576).toFixed(1).replace('.',',')} MB`,null,null,8000)}
  catch(e){toast('Backup fehlgeschlagen: '+e.message)}finally{busy(false)}}
 async function restoreV6(d){const B=d.blobs||[],cache=new Map();
   const toBlob=async i=>{if(cache.has(i))return cache.get(i);const q=B[i];const b=q?await (await fetch(`data:${q.t||'application/octet-stream'};base64,${q.d}`)).blob():null;cache.set(i,b);return b};
@@ -1207,7 +1220,7 @@ async function restoreV6(d){const B=d.blobs||[],cache=new Map();
   for(const [k,v] of Object.entries(d.ls||{}))if(localStorage.getItem('sb_'+k)==null)try{localStorage.setItem('sb_'+k,v)}catch(e){}
   await reloadAll();scheduleSync(3000);
   const sum=Object.entries(res).filter(([,c])=>c).map(([k,c])=>`${c} ${BK_LAB[k]}`).join(', ');return sum||'nichts Neues – alles war schon aktuell'}
-async function restore(file){busy(true);let ns=0,np=0;try{const d=JSON.parse(await file.text());if(d.app!=='spotbuch')throw new Error('Kein Backup dieser App');
+async function restore(file){busy(true);let ns=0,np=0;try{let src=file;if(await bkIsEnc(file)){let pw=ls.get('bkPw','');try{if(!pw)throw 0;src=await bkDecrypt(file,pw)}catch(e){busy(false);pw=prompt(ls.get('bkPw','')?'Das gespeicherte Passwort passt nicht zu diesem Backup. Passwort des Backups:':'Passwort für das verschlüsselte Backup:');if(!pw)return;busy(true);src=await bkDecrypt(file,pw)}}const d=JSON.parse(await src.text());if(d.app!=='spotbuch')throw new Error('Kein Backup dieser App');
   if(d.version>=6){const sum=await restoreV6(d);if(S.view==='welcome'||S.view==='settings'){sheet.hidden=true;S.view=null}renderMarkers();return toast('Backup eingelesen: '+sum,null,null,8000)}
   for(const s of d.spots||[]){migrate(s);const ex=spot(s.id);if(!ex||(s.updated||0)>(ex.updated||0)){await DB.put('spots',s);if(ex)Object.assign(ex,s);else S.spots.push(s);ns++}}
   const have=new Set([...S.photos.values()].flat().map(p=>p.id));
@@ -1310,7 +1323,7 @@ body.addEventListener('click',async e=>{
     try{if(navigator.share){const p=cover(s),files=p?[new File([p.blob],'referenz.jpg',{type:'image/jpeg'})]:[];
       await navigator.share(files.length&&navigator.canShare&&navigator.canShare({files})?{text:txt,files}:{text:txt});return}}catch(x){if(x.name==='AbortError')return}
     try{await navigator.clipboard.writeText(txt);toast('Name und Koordinaten kopiert')}catch(x){toast(fmtC(s.lat,s.lng),null,null,8000)}}
-  if(a==='backup')backup();if(a==='restore')$('#fBackup').click();if(a==='gpx')gpx();if(a==='kml')kml();
+  if(a==='backup')backup();if(a==='backupenc')backup(true);if(a==='bkpwdel'){if(confirm('Passwort auf diesem Gerät löschen? Beim nächsten verschlüsselten Backup fragt die App wieder danach. Bestehende Backups bleiben mit dem alten Passwort lesbar.')){ls.set('bkPw','');renderSettings()}}if(a==='restore')$('#fBackup').click();if(a==='gpx')gpx();if(a==='kml')kml();
   if(a==='persist'){try{const ok=await navigator.storage.persist();toast(ok?'Speicher ist jetzt dauerhaft':'Browser hat abgelehnt – als Home-Bildschirm-App öffnen');renderSettings()}catch(x){}}
 });
 body.addEventListener('input',e=>{if(e.target.id==='simT'){S.simMin=+e.target.value;updSim()}});
@@ -2119,8 +2132,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.43.0',APPV='v'+VERSION;
+const VERSION='2.44.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.44.0','Verschlüsseltes Backup (.zwbk, AES-256 mit eigenem Passwort) für iCloud Drive: Einstellungen → „Verschlüsselt sichern“, Einlesen mit Passwort; Erinnerung in „Zu beachten“, wenn das letzte verschlüsselte Backup älter als 7 Tage ist; Teilen klappt jetzt auch nach längerer Vorbereitung (Knopf „Sichern“)'],
  ['2.43.0','Weiteres Gerät per QR-Code verbinden: Einstellungen → Sync → „Weiteres Gerät verbinden“ zeigt einen QR-Code zum Installieren und einen Verbindungs-Code (Sync-Adresse, Schlüssel, Person, Bewertungslink); auf dem neuen Handy „Mit QR-Code verbinden“ scannen – fertig'],
  ['2.42.1','Hochzeiten: neuer Status „Zusage“ zwischen „Angebot raus“ und „Vertrag“ – zählt als gebucht (Umsatz, Verfügbarkeit, Zeitbudget), auch ohne Vertrag; wird ein Papierkram-Angebot angenommen, springt der Status automatisch auf „Zusage“'],
  ['2.42.0','Portfolio-Einwilligungen pro Hochzeit/Shooting (Website, Social, Blog, Dienstleister, Werbung – mit Quelle, Datum, Einschränkungen, Widerruf) und Übersicht im Büro; Datensicherung nach dem Termin als Checkliste (auslesen, zweite Kopie, NAS, prüfen – erst dann Karten formatieren) mit Hinweis in der Übersicht, solange nicht doppelt gesichert'],
@@ -2594,7 +2608,7 @@ body.addEventListener('click',async e=>{
       else x[l].push(l==='timeline'?{t:'',title:'',pl:'',addr:'',note:''}:l==='contacts'?{role:'',name:'',tel:''}:l==='places'?{id:uid(),type:'location',name:'',addr:''}:{t:'',done:false});
       await saveWed(x);wRe();if(wa.dataset.wa==='add'){const ins=body.querySelectorAll(`[data-wl^="${l}.${x[l].length-1}."]`);const f=[...ins].find(i=>i.type==='text')||ins[0];if(f)f.focus()}return}}
   const b=e.target.closest('[data-og]');if(!b)return;const a=b.dataset.og;
-  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
+  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='bkenc')return backup(true);if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
   if(a==='wed')return renderWed(b.dataset.id);if(a==='wnach')return renderWedNach(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
   if(a==='newshoot')return renderShootEdit(null);
   if(a==='newwed'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
@@ -4426,6 +4440,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
       if(n<-28&&!DONE.has(w.status))out.push({hi:n<-56,n,txt:`Noch nicht geliefert: ${w.couple||'Hochzeit'} – Hochzeit war vor ${-n} Tagen`,og:'wed',id:w.id});
       if(w.price&&!w.restPaid&&n<-14&&w.status==='geliefert')out.push({hi:false,n,txt:`Restzahlung offen: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id})}}
   for(const x of S.tasks)due([x],tcat(x.cat)[1],'task',x.id);
+  {const lb=ls.get('lastEncBk',0),dd2=lb?Math.floor((Date.now()-lb)/864e5):null;if((S.weds.length||S.tasks.length)&&(dd2==null||dd2>=7))out.push({hi:dd2!=null&&dd2>=14,n:-2,txt:dd2==null?'🔒 Noch kein verschlüsseltes Backup in der Cloud – jetzt sichern':`🔒 Letztes verschlüsseltes Backup vor ${dd2} Tagen – jetzt sichern`,og:'bkenc',id:''})}
   for(const w of S.weds)if(bkNeed(w))out.push({hi:true,n:-1,txt:`💾 Bilder von ${w.couple||'der Hochzeit'} noch nicht doppelt gesichert`,og:'wed',id:w.id});
   for(const s of S.shoots)if(!s.wedDay&&bkNeed(s))out.push({hi:true,n:-1,txt:`💾 Bilder vom Shooting ${s.name||''} noch nicht doppelt gesichert`,og:'shoot',id:s.id});
   for(const v of S.gs){const st=gsState(v);if(v.exp&&(st==='offen'||st==='teil')){const n=dd(v.exp);if(n>=0&&n<=30)out.push({hi:n<=7,n,txt:`Gutschein ${v.no||''} läuft ${n===0?'heute':'in '+n+' Tagen'} ab (${eurV(gsRest(v))} offen)`,og:'gsv',id:v.id})}}
