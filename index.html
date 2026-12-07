@@ -586,6 +586,58 @@ body.radar .fabs{bottom:calc(var(--tbh) + 92px)}.qgrid .qe{font-size:22px;line-h
 html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-action:manipulation}
 #radClose{width:44px;height:44px;flex:0 0 44px}
 </style>
+<style>
+/* Globale Suche */
+#gx{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.38);display:flex;justify-content:center;align-items:flex-start;padding:calc(var(--st) + 10px) 10px 10px;animation:pgFade .15s ease-out}
+#gx[hidden]{display:none}
+.gxb{width:100%;max-width:660px;max-height:calc(100dvh - var(--st) - 20px);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
+.gxh{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.gxh svg.i{width:20px;height:20px;color:var(--mute);flex:none}
+.gxh input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:10px 2px;outline:0}
+.gxh input::-webkit-search-cancel-button{display:none}
+.gxl{overflow-y:auto;padding:6px 6px 10px;-webkit-overflow-scrolling:touch}
+.gxg{font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 10px 4px}
+.gxr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:9px 10px;color:var(--ink)}
+.gxr.on,.gxr:hover{background:var(--soft)}
+.gxr .mi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--mc);color:#fff;flex:none}
+.gxr .mi svg.i{width:17px;height:17px;stroke:#fff}
+.gxr span:last-child{display:grid;min-width:0;flex:1}
+.gxr b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gxr small{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gxr small i{font-style:normal;color:var(--ink);opacity:.8}
+.gxe{color:var(--mute);text-align:center;padding:26px 16px;font-size:14px}
+.gxk{display:none}
+@media (min-width:900px){#gx{padding-top:9vh}.gxk{display:inline;color:var(--mute);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:auto}}
+/* Desktop-Ansicht: Seitenleiste + breiterer Inhalt */
+#dnav{display:none}
+@media (min-width:1100px){
+ #dnav{display:flex;flex-direction:column;gap:1px;position:fixed;left:0;top:0;bottom:0;width:232px;z-index:730;background:var(--panel);border-right:1px solid var(--line);padding:calc(var(--st) + 18px) 12px 14px;overflow-y:auto;box-sizing:border-box}
+ .dnt{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;font-weight:750;font-size:18px;letter-spacing:-.3px}
+ .dnt img{width:30px;height:30px;border-radius:8px}
+ .dns{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:11px;padding:9px 10px;margin:0 0 12px;font:inherit;font-size:14px;text-align:left}
+ .dns svg.i{width:16px;height:16px}
+ #dnav .dnb{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);border-radius:10px;padding:7px 8px;font:inherit;font-size:14.5px;font-weight:550;text-align:left;width:100%}
+ #dnav .dnb:hover{background:var(--soft)}
+ #dnav .dnb[aria-current=page]{background:color-mix(in srgb,var(--mc) 13%,var(--panel));color:var(--ink);font-weight:700}
+ #dnav .dnb .mi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 15%,transparent);color:var(--mc);flex:none}
+ #dnav .dnb[aria-current=page] .mi{background:var(--mc);color:#fff}
+ #dnav .dnb .mi svg.i{width:15px;height:15px}
+ #dnav .dnb em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;background:var(--pin);color:#fff;box-sizing:border-box}
+ .dnsep{height:1px;background:var(--line);margin:8px 6px}
+ .dnsp{flex:1}
+ #map,.top,.chips{left:232px}
+ #sheet.page{left:232px!important}
+ #sheet:not(.page){left:244px}
+ #planner{left:244px}
+ #toast{left:calc(50% + 116px)}
+ #sheet.page #sheetBody{max-width:1040px;padding-left:32px;padding-right:32px;box-sizing:border-box}
+ #sheet.page .stickyhd{margin-left:-32px;margin-right:-32px;padding-left:32px;padding-right:32px}
+ .hmenu{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .hmenu button:last-child:nth-child(odd){grid-column:auto}
+ .ogfab{right:max(18px,calc(50% - 636px))}
+ #sheet.page .hd .pback{display:none}
+}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="logo.png" alt=""><p class="spl-s">Zwei Fotografen. Zwei Blickwinkel.<br>Kein Kitsch.</p><span class="spl-v" id="splV"></span></div>
@@ -623,6 +675,8 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
     <button class="btn" id="crossCancel">Abbrechen</button><button class="btn acc" id="crossOk">Hier setzen</button></div>
 </div>
 
+<nav id="dnav" aria-label="Navigation"></nav>
+<div id="gx" hidden role="dialog" aria-label="Suche"><div class="gxb"><div class="gxh"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gxq" type="search" placeholder="Paar, Shooting, Aufgabe, Rechnungs-Nr. …" autocomplete="off" enterkeyhint="go" aria-label="Alles durchsuchen"><button class="lnk" id="gxc">Schließen</button></div><div class="gxl" id="gxl"></div></div></div>
 <section id="sheet" hidden aria-live="polite"><button class="grab" id="grab" aria-label="Größe ändern"></button><div id="sheetBody"></div></section>
 
 <div id="lb" hidden>
@@ -1880,7 +1934,7 @@ document.addEventListener('visibilitychange',async()=>{if(!$('#run').hidden&&doc
 
 /* ---------- Menüleiste unten ---------- */
 function syncTabs(){const v=sheet.hidden?null:S.view,t=v==='home'||v==='settings'||v==='card'?'home':!v||v==='spot'||v==='edit'||v==='wiz'||v==='welcome'?'spots':v==='setups'||v==='setup'||v==='lib'||v==='shot'?'studio':v==='gear'||v==='mood'?'shoots':v==='list'?'spots':v==='poseLib'||v==='poseView'||(v==='poseEdit'||v==='poseCrop')&&!(S.poseBack||'').startsWith('pick:')?'poses':'shoots';
-  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'))}
+  document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));if(typeof dnRender==='function')dnRender()}
 new MutationObserver(syncTabs).observe(sheet,{attributes:true,attributeFilter:['hidden']});
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
   if(t==='home'){if(S.plan)closePlanner();renderHome()}
@@ -2132,8 +2186,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.44.0',APPV='v'+VERSION;
+const VERSION='2.45.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.45.0','Globale Suche (Lupe auf der Startseite, ⌘K oder /): findet Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine und Spots – auch über Ort, E-Mail, Notizen, Rechnungs- und Angebotsnummer; Desktop-Ansicht ab 1100 px mit Seitenleiste und breiterem Inhalt; Scrappbook-Link ist jetzt in jeder Hochzeit von Anfang an da'],
  ['2.44.0','Verschlüsseltes Backup (.zwbk, AES-256 mit eigenem Passwort) für iCloud Drive: Einstellungen → „Verschlüsselt sichern“, Einlesen mit Passwort; Erinnerung in „Zu beachten“, wenn das letzte verschlüsselte Backup älter als 7 Tage ist; Teilen klappt jetzt auch nach längerer Vorbereitung (Knopf „Sichern“)'],
  ['2.43.0','Weiteres Gerät per QR-Code verbinden: Einstellungen → Sync → „Weiteres Gerät verbinden“ zeigt einen QR-Code zum Installieren und einen Verbindungs-Code (Sync-Adresse, Schlüssel, Person, Bewertungslink); auf dem neuen Handy „Mit QR-Code verbinden“ scannen – fertig'],
  ['2.42.1','Hochzeiten: neuer Status „Zusage“ zwischen „Angebot raus“ und „Vertrag“ – zählt als gebucht (Umsatz, Verfügbarkeit, Zeitbudget), auch ohne Vertrag; wird ein Papierkram-Angebot angenommen, springt der Status automatisch auf „Zusage“'],
@@ -2629,10 +2684,10 @@ let wT;body.addEventListener('input',e=>{if(S.view==='wedEdit'&&e.target.matches
 
 
 /* ---------- Galerie: versendet -> Schlussrechnung, Restzahlung -> abgeschlossen + Bewertung ---------- */
-function galHTML(x){const g=x.gallery||{};if(x.status==='abgesagt')return '';if(!g.sentAt&&!g.url&&(!x.date||x.date>todayISO()))return '';
+function galHTML(x){const g=x.gallery||{};if(x.status==='abgesagt')return '';const pre=!g.sentAt&&!g.url&&(!x.date||x.date>todayISO());
   return `<h3>Galerie</h3><div class="card galc"><label class="galu">Scrappbook-Link<input type="url" inputmode="url" data-gal="url" value="${esc(g.url||'')}" placeholder="Link zur Galerie einfügen"></label>
    ${g.url?`<div class="galb"><a class="btn sm" href="${esc(g.url)}" target="_blank" rel="noopener">${ic('img')} Öffnen</a><button class="btn sm" data-gal="copy">Link kopieren</button></div>`:''}
-   ${g.sentAt?`<p class="ex galok">✓ Ans Paar geschickt am ${fmtD(g.sentAt)}${x.restPaid?' · Restzahlung da':''}</p><button class="btn ${x.status==='abgeschlossen'&&!x.reviewAt?'acc':''}" data-rv="open">${ic('send')} ${x.reviewAt?'Bewertung nochmal anfragen':'Google-Bewertung per WhatsApp anfragen'}</button>${x.restPaid?'':`<button class="lnk" data-gal="undo">Doch noch nicht versendet</button>`}`:`<button class="btn acc" data-gal="sent">${ic('check')} Galerie ist versendet</button><p class="ex">Setzt die Hochzeit auf „Geliefert“, hakt die Nacharbeit ab und legt die Schlussrechnung als Entwurf in Papierkram an.</p>`}</div>`}
+   ${pre?`<p class="ex">Kannst du schon vorab anlegen – z.B. wenn die Scrappbook-Galerie für die Hochzeit steht.</p>`:g.sentAt?`<p class="ex galok">✓ Ans Paar geschickt am ${fmtD(g.sentAt)}${x.restPaid?' · Restzahlung da':''}</p><button class="btn ${x.status==='abgeschlossen'&&!x.reviewAt?'acc':''}" data-rv="open">${ic('send')} ${x.reviewAt?'Bewertung nochmal anfragen':'Google-Bewertung per WhatsApp anfragen'}</button>${x.restPaid?'':`<button class="lnk" data-gal="undo">Doch noch nicht versendet</button>`}`:`<button class="btn acc" data-gal="sent">${ic('check')} Galerie ist versendet</button><p class="ex">Setzt die Hochzeit auf „Geliefert“, hakt die Nacharbeit ab und legt die Schlussrechnung als Entwurf in Papierkram an.</p>`}</div>`}
 function galInvKind(x){const c=invC(x),pay=c?(c.pay||'split'):'split',L=(x.pk&&x.pk.inv)||[],has=k=>L.some(i=>i.kind===k&&i.state!=='canceled')||(x.docs||[]).some(d=>d.kind==='rechnung'&&d.ikind===k);
   return pkOn()&&c&&vSum(c)&&pay!=='before'&&!has('fin')&&!has('all')?(pay==='split'?'fin':'all'):null}
 async function galSent(x,fromTask){x.gallery=Object.assign(x.gallery||{},{sentAt:todayISO()});if(x.status!=='abgeschlossen')x.status='geliefert';
@@ -4492,7 +4547,7 @@ function renderHome(){S.view='home';const now=new Date(),h=now.getHours(),t=toda
   const M=(k,icn,col,label,sub,badge)=>`<button ${k==='card'?'data-act="card"':`data-hm="${k}"`} style="--mc:${col}"><span class="mi">${ic(icn)}</span><b>${label}</b><small>${sub}</small>${badge?`<i class="mb">${badge}</i>`:''}</button>`;
   const sub={weds:nW?`${nW} anstehend`:'Keine anstehend',shoots:nS?`${nS} offen`:'Keine offen',tasks:oT?`${oT} offen`:'Alles erledigt',fairs:nF?`${nF} anstehend`:'Keine anstehend',spots:`${S.spots.length} Spot${S.spots.length===1?'':'s'}`,poses:`${nP} Pose${nP===1?'':'n'}`,studio:'Setups & Produktfotos',card:'QR-Code & Kontakt',buero:(()=>{try{const w=bzPlan(ls.get('bzMe','P')).W[0];return `Diese Woche ${String(Math.round(w.used*10)/10).replace('.',',')}/${w.cap} Std.`}catch(e){return 'Zeit, Steuer, Fahrten'}})(),rev:(()=>{try{const {R}=revItems(),s=revSum(R);return s.T?`${eur(Math.max(0,s.T-s.P))} kommt noch`:'Übersicht nach Jahren'}catch(e){return 'Übersicht nach Jahren'}})(),gs:(()=>{const o=S.gs.filter(v=>['offen','teil'].includes(gsState(v)));return o.length?`${o.length} offen · ${eur(o.reduce((a,v)=>a+gsRest(v),0))}`:'Keine offen'})(),belege:!pkOn()?'Papierkram verbinden':BEL.d?(belOpen()?`${belOpen()} zu prüfen`:'Alles erledigt'):'Eingang & Regeln'};
   const hc=homeCfg(),on=k=>!hc.off.includes(k),son=k=>!hc.secOff.includes(k),tiles=hc.order.filter(on).map(k=>{const d=HTILES.find(x=>x[0]===k);return M(k,d[1],d[2],d[3],sub[k],k==='tasks'?dT:k==='belege'?belOpen():0)}).join('');if(pkOn()&&!hc.off.includes('belege')&&Date.now()-BEL.at>5*60e3)setTimeout(async()=>{const o=belOpen(),d=await belLoad();if(d&&S.view==='home'&&belOpen()!==o)renderHome()},400);
-  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(greet)}</h2><div class="meta"><span>${now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</span></div></div><button class="ib" data-hset aria-label="Einstellungen">${ic('gear')}</button></div>${SY.on?'':`<button type="button" class="card hpair" data-act="pairjoin"><b>📲 Läuft die App schon bei Pascal oder Dennis?</b><span>Mit QR-Code verbinden – alle Daten sind in einer Minute da.</span></button>`}
+  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(greet)}</h2><div class="meta"><span>${now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</span></div></div><button class="ib" data-gxo aria-label="Suchen (⌘K)">${ic('search')}</button><button class="ib" data-hset aria-label="Einstellungen">${ic('gear')}</button></div>${SY.on?'':`<button type="button" class="card hpair" data-act="pairjoin"><b>📲 Läuft die App schon bei Pascal oder Dennis?</b><span>Mit QR-Code verbinden – alle Daten sind in einer Minute da.</span></button>`}
    ${(()=>{const B={wx:son('wx')?'<div class="hwx" id="hwx"><span class="ex">Wetter wird geladen …</span></div>':'',
      sun:son('sun')?`<div class="hsun">${ic('sun')} Goldene Stunde ${fmtT(tt.goldA)}–${fmtT(tt.blueA)} · Sonnenuntergang ${fmtT(tt.set)}</div>`:'',
      menu:tiles?`<div class="hmenu">${tiles}</div>`:'',money:son('money')?pkYearHTML():'',
@@ -4633,6 +4688,58 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act=card]')){e.
   setTimeout(chkUpd,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chkUpd,1500)});
   if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')locate(false).catch(()=>{})}).catch(()=>{});
 })();
+/* ===== Globale Suche & Desktop-Seitenleiste ===== */
+Object.assign(IC,{search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>'});
+const GXT=[['weds','Hochzeiten','#c2417a','cal'],['shoots','Shootings','#d9822b','img'],['tasks','Aufgaben','#3a7bd5','check'],['fairs','Messen','#7a5ab8','list'],['gs','Gutscheine','#b8862e','gift'],['spots','Spots','#2f8f6a','pin']];
+const gxN=v=>String(v||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
+function gxStr(o,d=0,out=[]){if(o==null||d>5)return out;if(typeof o==='string'){if(o.length<600&&!o.startsWith('data:'))out.push(o)}
+  else if(typeof o==='number'){if(d===1)out.push(String(o))}else if(o instanceof Blob)return out;else if(Array.isArray(o))o.forEach(v=>gxStr(v,d+1,out));
+  else if(typeof o==='object')for(const [k,v] of Object.entries(o)){if(['blob','id','thumb','img','data','hash','created','updated','wedId','fairId','shootId'].includes(k))continue;gxStr(v,d+1,out)}return out}
+function gxSearch(q){const T=gxN(q).split(/\s+/).filter(Boolean);if(!T.length)return [];const R=[];
+  const add=(k,x,title,sub,go,dt)=>{const L=gxStr(x);if(!T.every(t=>L.some(s=>gxN(s).includes(t))))return;const tn=gxN(title);
+    let hit='';if(!T.every(t=>tn.includes(t))){const h=L.find(s=>s!==title&&T.some(t=>gxN(s).includes(t)))||'';if(h){const i=Math.max(0,gxN(h).indexOf(T.find(t=>gxN(h).includes(t))));hit=(i>28?'…':'')+h.slice(Math.max(0,i-28),i+70).replace(/\s+/g,' ')}}
+    R.push({k,title,sub,go,hit,dt:dt||'',sc:T.filter(t=>tn.includes(t)).length*10+(tn.startsWith(T[0])?6:0)+(x.done?-3:0)})};
+  const st=x=>(WSTAT.find(w=>w[0]===x.status)||['',''])[1];const D=d=>d?fmtD(d):'';
+  S.weds.forEach(x=>add('weds',x,x.couple||'Hochzeit',[D(x.date),st(x)].filter(Boolean).join(' · '),()=>renderWed(x.id),x.date));
+  S.shoots.filter(x=>!x.wedDay).forEach(x=>add('shoots',x,x.name||'Shooting',D(x.date),()=>renderShoot(x.id),x.date));
+  S.tasks.forEach(x=>add('tasks',x,x.t||'Aufgabe',[x.done?'erledigt':'offen',x.due?'bis '+D(x.due):''].filter(Boolean).join(' · '),()=>renderTaskEdit(x.id),x.due));
+  S.fairs.forEach(x=>add('fairs',x,x.name||'Messe',D(x.date),()=>renderFair(x.id),x.date));
+  (S.gs||[]).forEach(x=>add('gs',x,[x.no,x.buyer].filter(Boolean).join(' · ')||'Gutschein',[x.to?'für '+x.to:'',x.value?eur(x.value):''].filter(Boolean).join(' · '),()=>renderGsEdit(x.id),x.issued));
+  S.spots.forEach(x=>add('spots',x,x.name||'Spot',(x.tags||[]).join(', '),()=>{gxClose();openSpot(x.id,true)}));
+  R.sort((a,b)=>b.sc-a.sc||String(b.dt).localeCompare(String(a.dt)));return R}
+let gxSel=0,gxRes=[];
+function gxRun(q){const l=$('#gxl');if(!l)return;gxRes=[];gxSel=0;
+  if(!String(q||'').trim()){l.innerHTML=`<p class="gxe">Sucht in Hochzeiten, Shootings, Aufgaben, Messen, Gutscheinen und Spots – auch nach Namen, Orten, E-Mail, Telefon, Notizen und Rechnungs- oder Angebotsnummern.</p>`;return}
+  const R=gxSearch(q);if(!R.length){l.innerHTML=`<p class="gxe">Nichts gefunden für „${esc(q)}“.</p>`;return}
+  let h='';for(const [k,lab,col,icn] of GXT){const G=R.filter(r=>r.k===k).slice(0,8);if(!G.length)continue;h+=`<div class="gxg">${lab}</div>`;
+    G.forEach(r=>{const i=gxRes.push(r)-1;h+=`<button class="gxr" data-gxi="${i}" style="--mc:${col}"><span class="mi">${ic(icn)}</span><span><b>${esc(r.title)}</b><small>${esc(r.sub)}${r.hit?`${r.sub?' · ':''}<i>${esc(r.hit)}</i>`:''}</small></span></button>`})}
+  l.innerHTML=h;gxMark()}
+function gxMark(){document.querySelectorAll('#gxl .gxr').forEach(b=>b.classList.toggle('on',+b.dataset.gxi===gxSel));const on=$('#gxl .gxr.on');if(on)on.scrollIntoView({block:'nearest'})}
+function gxOpen(){const g=$('#gx');if(!g)return;g.hidden=false;const q=$('#gxq');gxRun(q.value);setTimeout(()=>{q.focus();q.select()},30)}
+function gxClose(){const g=$('#gx');if(g)g.hidden=true}
+function gxGo(i){const r=gxRes[i];if(!r)return;gxClose();r.go()}
+$('#gxq').addEventListener('input',e=>gxRun(e.target.value));
+$('#gxc').addEventListener('click',gxClose);
+$('#gx').addEventListener('click',e=>{if(e.target.id==='gx')return gxClose();const b=e.target.closest('[data-gxi]');if(b)gxGo(+b.dataset.gxi)});
+addEventListener('keydown',e=>{const open=!$('#gx').hidden;
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();return open?gxClose():gxOpen()}
+  if(!open){if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')&&$('#lb').hidden){e.preventDefault();gxOpen()}return}
+  if(e.key==='Escape'){e.preventDefault();gxClose()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(gxRes.length){gxSel=(gxSel+(e.key==='ArrowDown'?1:-1)+gxRes.length)%gxRes.length;gxMark()}}else if(e.key==='Enter'&&e.target.id==='gxq'){e.preventDefault();gxGo(gxSel)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-gxo]'))gxOpen()});
+const DNV={home:'home',settings:'settings',homeEdit:'home',orga:'orga',weds:'weds',wed:'weds',wedEdit:'weds',vtr:'weds',wedNach:'weds',invDoc:'weds',pkEst:'weds',pkEstPick:'weds',shoots:'shoots',shoot:'shoots',shootEdit:'shoots',gear:'shoots',mood:'shoots',fairs:'fairs',fair:'fairs',fairEdit:'fairs',tasks:'tasks',taskEdit:'tasks',tkimp:'tasks',gs:'gs',gsv:'gs',gsc:'gs',gss:'gs',rev:'rev',buero:'buero',belege:'belege',belRules:'belege',pkBeleg:'belege',list:'spots',spot:'spots',edit:'spots',wiz:'spots',welcome:'spots',poseLib:'poses',poseEdit:'poses',poseView:'poses',poseCrop:'poses',lib:'studio',setups:'studio',setup:'studio',shot:'studio',card:'card'};
+function dnGo(k){if(k==='home')return renderHome();if(k==='orga')return renderOrga();if(k==='card')return renderCard();if(k==='settings')return $('#btnMenu').click();if(k==='search')return gxOpen();
+  if(k==='weds')return renderWeds();if(k==='shoots')return renderShoots();if(k==='fairs')return renderFairs();if(k==='tasks')return renderTasks();if(k==='spots')return renderList();if(k==='poses'){S.libTypes=[];return renderPoseLib()}if(k==='studio')return renderLib();if(k==='belege')return renderBelege();if(k==='gs')return renderGs();if(k==='rev')return renderRev();if(k==='buero')return renderBuero()}
+let dnLast='';
+function dnRender(){const n=$('#dnav');if(!n||innerWidth<1100)return;const cur=sheet.hidden?'spots':(DNV[S.view]||'');
+  let dT=0;try{const t=todayISO();dT=S.tasks.filter(x=>!x.done&&x.due&&x.due<=t).length}catch(e){}
+  let order=[];try{const hc=homeCfg();order=hc.order.filter(k=>!hc.off.includes(k)&&k!=='card')}catch(e){order=HTILES.map(t=>t[0]).filter(k=>k!=='card')}
+  const B=(k,icn,col,lab,badge)=>`<button class="dnb" data-dn="${k}" style="--mc:${col}" ${cur===k?'aria-current="page"':''}><span class="mi">${ic(icn)}</span>${esc(lab)}${badge?`<em>${badge}</em>`:''}</button>`;
+  const h=`<div class="dnt"><img src="icon-180.png" alt="">Zweistil</div><button class="dns" data-dn="search">${ic('search')} Suchen <span class="gxk">⌘K</span></button>`+B('home','home','#555','Start')+B('orga','grid','#3f6fb5','Übersicht')+'<div class="dnsep"></div>'
+    +order.map(k=>{const d=HTILES.find(x=>x[0]===k);return d?B(k,d[1],d[2],d[3],k==='tasks'?dT:0):''}).join('')+'<div class="dnsp"></div>'+B('card','qr','#444','Visitenkarte')+B('settings','gear','#666','Einstellungen');
+  if(h!==dnLast){n.innerHTML=h;dnLast=h}}
+$('#dnav').addEventListener('click',e=>{const b=e.target.closest('[data-dn]');if(b)dnGo(b.dataset.dn)});
+addEventListener('resize',()=>{dnLast='';dnRender()});
+
 }
 </script>
 </body>
