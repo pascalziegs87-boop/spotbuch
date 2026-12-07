@@ -37,6 +37,8 @@ async def run(p,SCHEME,W):
         if path.startswith('/beleg/list'): return await J({'items':[{'id':'b1','status':'review','supplier':'De Lage Landen','total':119.0,'date':'2026-12-01','file':'x.pdf','fields':{}}],'rules':[]})
         if path.startswith('/beleg/next'): return await J({'item':None})
         return await J({'entries':[],'ok':True})
+      if 'photon.komoot.io' in u: return await r.fulfill(body=json.dumps({'features':[{'geometry':{'coordinates':[7.63,51.22]},'properties':{'name':'Test'}}]}),content_type='application/json',headers={'Access-Control-Allow-Origin':'*'})
+      if 'router.project-osrm.org' in u: return await r.fulfill(body=json.dumps({'routes':[{'distance':31500}]}),content_type='application/json',headers={'Access-Control-Allow-Origin':'*'})
       if 'unpkg' in u or 'fonts.' in u or 'open-meteo' in u or 'tile' in u: return await r.fulfill(body='',content_type='text/css')
       await r.continue_()
     await pg.route('**/*',route)
@@ -44,17 +46,18 @@ async def run(p,SCHEME,W):
     E=pg.evaluate
     await E("""(async()=>{const t=Date.now();const db=await new Promise(r=>{const q=indexedDB.open('spotbuch');q.onsuccess=()=>r(q.result)});const put=(st,v)=>new Promise(r=>{const tx=db.transaction(st,'readwrite');tx.objectStore(st).put(v);tx.oncomplete=r});
       const B=(s,ty)=>new Blob([s],{type:ty});
-      await put('weddings',{id:'w1',couple:'Sina & Marcel',date:'2027-10-09',status:'vertrag',price:2100,deposit:630,depPaid:true,created:t,email:'sina@test.de',phone:'0171',docs:[{id:'d1',kind:'vertrag',name:'Vertrag.pdf',mime:'application/pdf',at:'2026-11-20',blob:B('%PDF-1.4','application/pdf')}],contract:{names:'Sina & Marcel',date:'2027-10-09',pos:[{t:'Paket',p:1549},{t:'Drohne',p:249,opt:true,on:true}],pct:30,pay:'split',signDate:'2026-11-20',svc:[]},pk:{est:77,estNo:'A-00038',estInfo:{state:'accepted',total:2109.75,no:'A-00038'},inv:[{id:901,kind:'dep',no:'R-00120',state:'paid',total:630,paid:'2026-11-28',date:'2026-11-25'}]},todos:[{t:'Vorgespräch',due:'2026-12-20'}]});
+      await put('weddings',{id:'w1',couple:'Sina & Marcel',date:'2027-10-09',status:'vertrag',price:2100,places:[{id:'pl1',type:'location',name:'Schloss Neuenhof',addr:'58513 Lüdenscheid'}],deposit:630,depPaid:true,created:t,email:'sina@test.de',phone:'0171',docs:[{id:'d1',kind:'vertrag',name:'Vertrag.pdf',mime:'application/pdf',at:'2026-11-20',blob:B('%PDF-1.4','application/pdf')}],contract:{names:'Sina & Marcel',date:'2027-10-09',pos:[{t:'Paket',p:1549},{t:'Drohne',p:249,opt:true,on:true}],pct:30,pay:'split',signDate:'2026-11-20',svc:[]},pk:{est:77,estNo:'A-00038',estInfo:{state:'accepted',total:2109.75,no:'A-00038'},inv:[{id:901,kind:'dep',no:'R-00120',state:'paid',total:630,paid:'2026-11-28',date:'2026-11-25'}]},todos:[{t:'Vorgespräch',due:'2026-12-20'}]});
       await put('weddings',{id:'w2',couple:'Lena & Tom',date:'2026-08-15',status:'geliefert',price:1800,deposit:540,depPaid:true,restPaid:true,created:t});
       await put('weddings',{id:'w3',couple:'Anfrage Neu',date:'2027-06-02',status:'anfrage',price:1500,created:t});
       await put('shoots',{id:'s1',name:'Paarshooting Müller',date:'2026-12-20',price:290,status:'fix',items:[],created:t});
       await put('fairs',{id:'f1',name:'Hochzeitsmesse Lüdenscheid',date:'2027-01-24',todos:[{t:'Flyer',done:false}],created:t});
       await put('tasks',{id:'t1',t:'Flyer drucken',cat:'marketing',due:'2026-12-10',prio:3,created:t,check:[{t:'Datei',done:true},{t:'Druckerei',done:false}],costs:[{t:'Druck',a:'89',paid:false}],files:[{id:'fx',name:'foto.jpg',mime:'image/jpeg',blob:B('x','image/jpeg')}]});
       await put('vouchers',{id:'g1',no:'G-2026-001',buyer:'Oma Erika',to:'Lisa',what:'Wertgutschein',value:250,issued:'2026-11-02',exp:'2029-12-31',bill:'rg',invNo:'R-90',invAmt:250,red:[],docs:[],created:t});
+      await put('kv',{k:'biz',v:{home:{addr:'Teststraße 1, 58511 Lüdenscheid'},absent:[{id:'a1',who:'D',from:'2027-10-09',to:'2027-10-10',note:'Urlaub'}],trips:[]}});
       await put('spots',{id:'sp1',name:'Burg Altena',lat:51.29,lng:7.67,tags:[],created:t});
     })()""")
     await pg.reload();await pg.wait_for_timeout(3500)
-    SCREENS=["renderHome()","renderOrga()","renderWeds()","renderWed('w1')","renderWed('w3')","renderWedEdit('w1')","renderVtr('w1')","renderShoots()","renderShoot('s1')","renderFairs()","renderFair('f1')","renderTasks()","renderTaskEdit('t1')","renderTkImport('- Website bis Freitag')","renderGs()","renderGsEdit('g1')","renderRev()","document.querySelector('[data-hm=belege]')||renderHome(),renderHome(),document.querySelector('[data-hm=belege]').click()","document.querySelector('#btnMenu').click()","renderCard()","renderPoseLib()","renderLib()","renderList()","renderReview('w2')","renderHomeEdit()"]
+    SCREENS=["renderHome()","renderOrga()","renderWeds()","renderWed('w1')","renderWed('w3')","renderWedEdit('w1')","renderVtr('w1')","renderShoots()","renderShoot('s1')","renderFairs()","renderFair('f1')","renderTasks()","renderTaskEdit('t1')","renderTkImport('- Website bis Freitag')","renderGs()","renderGsEdit('g1')","renderRev()","document.querySelector('[data-hm=belege]')||renderHome(),renderHome(),document.querySelector('[data-hm=belege]').click()","document.querySelector('#btnMenu').click()","renderCard()","renderPoseLib()","renderLib()","renderList()","renderReview('w2')","renderHomeEdit()","renderBuero()","renderBuero(),document.querySelectorAll('.bzs').forEach(d=>d.open=true)"]
     BAD=re.compile(r'lösch|entfern|löschen|delete|trennen|abmelden|zurücksetzen|storn|versend|senden|abschließen|unterschreib|signieren|kamera|scan|foto aufnehmen|standort|teilen|share|drucken|export|backup|herunterladen|whatsapp|mail',re.I)
     stats={}
     for sc in SCREENS:
