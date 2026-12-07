@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# Smoke-Test der Zweistil-App: öffnet alle Hauptbildschirme mit Testdaten, klickt alle ungefährlichen Buttons,
+# sammelt JS-Fehler und prüft, ob etwas seitlich aus dem Bildschirm ragt.  python3 tests/smoke.py [--full]
+import asyncio, subprocess, time, sys, json, re
+from playwright.async_api import async_playwright
+import os
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));FIX=os.path.join(ROOT,'tests','fixtures')
+PORT=os.environ.get('PORT','8811');RUNS=[('light',390),('dark',360),('light',1024)] if '--full' in sys.argv else [('light',390)]
+srv=subprocess.Popen([sys.executable,'-m','http.server',PORT,'--directory',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+time.sleep(1)
+EST={'id':77,'estimate_no':'A-00038','name':'Eure Hochzeit am 09.10.2027','state':'sent','total_gross':2109.75,'document_date':'2026-11-26','customer':{'id':9,'name':'Sina Fetting'},'line_items':[{'name':'Hochzeit Medium Solo','price':1549,'quantity':1,'description':'- 8 Stunden'},{'name':'Drohne','price':249,'quantity':1,'optional':True}]}
+INV={'id':901,'invoice_no':'R-00120','state':'paid','total_gross':630,'document_date':'2026-11-25','paid_at_date':'2026-11-28','customer':{'id':9,'name':'Sina Fetting'}}
+problems=[]
+async def run(p,SCHEME,W):
+    exe=os.environ.get('CHROME');b=await (p.chromium.launch(executable_path=exe,args=['--no-sandbox']) if exe else p.chromium.launch(args=['--no-sandbox']))
+    ctx=await b.new_context(viewport={'width':W,'height':844},device_scale_factor=1,locale='de-DE',color_scheme=SCHEME,accept_downloads=True)
+    await ctx.add_init_script("localStorage.setItem('sb_syncUrl',JSON.stringify('https://nas.test'));localStorage.setItem('sb_syncTok',JSON.stringify('tok123'));navigator.share=undefined;")
+    pg=await ctx.new_page();ctx.on('page',lambda pg2:asyncio.ensure_future(pg2.close()) if pg2!=pg else None);errs=[];cur={'s':'load'}
+    pg.on('pageerror',lambda e:errs.append((cur['s'],'PAGEERR',str(e)[:300])))
+    pg.on('console',lambda m:errs.append((cur['s'],'CONSOLE',m.text[:300])) if m.type=='error' and 'Failed to load resource' not in m.text and 'net::' not in m.text else None)
+    pg.on('dialog',lambda d:asyncio.ensure_future(d.dismiss()))
+    async def route(r):
+      u=r.request.url;m=r.request.method
+      if 'leaflet.js' in u: return await r.fulfill(path=''+FIX+'/lstub.js',content_type='application/javascript')
+      if u.startswith('https://nas.test'):
+        path=u.split('nas.test')[1]
+        J=lambda o,st=200: r.fulfill(status=st,body=json.dumps(o),content_type='application/json',headers={'Access-Control-Allow-Origin':'*'})
+        if path.startswith('/manifest'): return await J({'recs':{},'blobs':[]})
+        if path.startswith('/pk/config'): return await J({'configured':True})
+        if path.startswith('/pk/income/estimates/77/pdf') or path.startswith('/pk/income/invoices/901/pdf'): return await r.fulfill(path=FIX+'/sample.pdf',content_type='application/pdf',headers={'Access-Control-Allow-Origin':'*'})
+        if path.startswith('/pk/income/estimates/77'): return await J(EST)
+        if path.startswith('/pk/income/estimates'): return await J({'entries':[EST]})
+        if path.startswith('/pk/income/invoices/901'): return await J(INV)
+        if path.startswith('/pk/income/invoices'): return await J({'entries':[INV]})
+        if path.startswith('/pk/income/payment_terms'): return await J({'entries':[{'id':13,'name':'sofort','default_template':True}]})
+        if path.startswith('/pk/contact/companies'): return await J({'entries':[{'id':9,'name':'Sina Fetting'}]})
+        if path.startswith('/beleg/list'): return await J({'items':[{'id':'b1','status':'review','supplier':'De Lage Landen','total':119.0,'date':'2026-12-01','file':'x.pdf','fields':{}}],'rules':[]})
+        if path.startswith('/beleg/next'): return await J({'item':None})
+        return await J({'entries':[],'ok':True})
+      if 'unpkg' in u or 'fonts.' in u or 'open-meteo' in u or 'tile' in u: return await r.fulfill(body='',content_type='text/css')
+      await r.continue_()
+    await pg.route('**/*',route)
+    await pg.goto(f'http://localhost:{PORT}/index.html');await pg.wait_for_timeout(3000)
+    E=pg.evaluate
+    await E("""(async()=>{const t=Date.now();const db=await new Promise(r=>{const q=indexedDB.open('spotbuch');q.onsuccess=()=>r(q.result)});const put=(st,v)=>new Promise(r=>{const tx=db.transaction(st,'readwrite');tx.objectStore(st).put(v);tx.oncomplete=r});
+      const B=(s,ty)=>new Blob([s],{type:ty});
+      await put('weddings',{id:'w1',couple:'Sina & Marcel',date:'2027-10-09',status:'vertrag',price:2100,deposit:630,depPaid:true,created:t,email:'sina@test.de',phone:'0171',docs:[{id:'d1',kind:'vertrag',name:'Vertrag.pdf',mime:'application/pdf',at:'2026-11-20',blob:B('%PDF-1.4','application/pdf')}],contract:{names:'Sina & Marcel',date:'2027-10-09',pos:[{t:'Paket',p:1549},{t:'Drohne',p:249,opt:true,on:true}],pct:30,pay:'split',signDate:'2026-11-20',svc:[]},pk:{est:77,estNo:'A-00038',estInfo:{state:'accepted',total:2109.75,no:'A-00038'},inv:[{id:901,kind:'dep',no:'R-00120',state:'paid',total:630,paid:'2026-11-28',date:'2026-11-25'}]},todos:[{t:'Vorgespräch',due:'2026-12-20'}]});
+      await put('weddings',{id:'w2',couple:'Lena & Tom',date:'2026-08-15',status:'geliefert',price:1800,deposit:540,depPaid:true,restPaid:true,created:t});
+      await put('weddings',{id:'w3',couple:'Anfrage Neu',date:'2027-06-02',status:'anfrage',price:1500,created:t});
+      await put('shoots',{id:'s1',name:'Paarshooting Müller',date:'2026-12-20',price:290,status:'fix',items:[],created:t});
+      await put('fairs',{id:'f1',name:'Hochzeitsmesse Lüdenscheid',date:'2027-01-24',todos:[{t:'Flyer',done:false}],created:t});
+      await put('tasks',{id:'t1',t:'Flyer drucken',cat:'marketing',due:'2026-12-10',prio:3,created:t,check:[{t:'Datei',done:true},{t:'Druckerei',done:false}],costs:[{t:'Druck',a:'89',paid:false}],files:[{id:'fx',name:'foto.jpg',mime:'image/jpeg',blob:B('x','image/jpeg')}]});
+      await put('vouchers',{id:'g1',no:'G-2026-001',buyer:'Oma Erika',to:'Lisa',what:'Wertgutschein',value:250,issued:'2026-11-02',exp:'2029-12-31',bill:'rg',invNo:'R-90',invAmt:250,red:[],docs:[],created:t});
+      await put('spots',{id:'sp1',name:'Burg Altena',lat:51.29,lng:7.67,tags:[],created:t});
+    })()""")
+    await pg.reload();await pg.wait_for_timeout(3500)
+    SCREENS=["renderHome()","renderOrga()","renderWeds()","renderWed('w1')","renderWed('w3')","renderWedEdit('w1')","renderVtr('w1')","renderShoots()","renderShoot('s1')","renderFairs()","renderFair('f1')","renderTasks()","renderTaskEdit('t1')","renderTkImport('- Website bis Freitag')","renderGs()","renderGsEdit('g1')","renderRev()","document.querySelector('[data-hm=belege]')||renderHome(),renderHome(),document.querySelector('[data-hm=belege]').click()","document.querySelector('#btnMenu').click()","renderCard()","renderPoseLib()","renderLib()","renderList()","renderReview('w2')","renderHomeEdit()"]
+    BAD=re.compile(r'lösch|entfern|löschen|delete|trennen|abmelden|zurücksetzen|storn|versend|senden|abschließen|unterschreib|signieren|kamera|scan|foto aufnehmen|standort|teilen|share|drucken|export|backup|herunterladen|whatsapp|mail',re.I)
+    stats={}
+    for sc in SCREENS:
+      cur['s']=sc
+      try: await E(sc)
+      except Exception as ex: errs.append((sc,'RENDER',str(ex)[:200]));continue
+      await pg.wait_for_timeout(500)
+      ov=await E("""()=>{const W=innerWidth,out=[];const inScroll=e=>{for(let p=e.parentElement;p;p=p.parentElement){const cs=getComputedStyle(p);if(/(auto|scroll|hidden)/.test(cs.overflowX)&&p.scrollWidth>p.clientWidth+1&&p!==document.body&&p.id!=='sheet')return true}return false};
+        for(const e of document.querySelectorAll('#sheet:not([hidden]) *')){const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;if(r.right>W+2&&!inScroll(e)){out.push((e.className||e.tagName)+':'+(e.innerText||'').slice(0,30)+' r='+Math.round(r.right))}}
+        return out.slice(0,6)}""")
+      if ov: problems.append((sc,'OVERFLOW',' | '.join(ov)))
+      cands=await E("""()=>{const r=document.querySelector('#sheet:not([hidden])')||document.body;const L=[...r.querySelectorAll('button,[data-act],[data-og],[data-vt],[data-tk],[data-gsa],summary,a[href^="#"]')].filter(e=>e.offsetParent!==null&&!e.disabled);return L.map((e,i)=>({i,t:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,40),a:[...e.attributes].map(a=>a.name+'='+a.value).join(' ').slice(0,120)}))}""")
+      stats[sc]=len(cands);n=0
+      for c in cands:
+        if BAD.search(c['t']+' '+c['a']) or 'close' in c['a'] or 'del' in c['a'].split('=')[-1]: continue
+        n+=1
+        if n>45: break
+        try:
+          await E(sc);await pg.wait_for_timeout(150)
+          cur['s']=f"{sc} › {c['t'] or c['a'][:50]}"
+          ok=await E("(i)=>{const r=document.querySelector('#sheet:not([hidden])')||document.body;const L=[...r.querySelectorAll('button,[data-act],[data-og],[data-vt],[data-tk],[data-gsa],summary,a[href^=\"#\"]')].filter(e=>e.offsetParent!==null&&!e.disabled);const e=L[i];if(!e)return false;e.click();return true}",c['i'])
+          await pg.wait_for_timeout(350)
+          await E("()=>{const f=document.querySelector('.belfull');if(f)f.remove()}")
+        except Exception as ex: errs.append((cur['s'],'CLICK',str(ex)[:200]))
+      cur['s']=sc
+    print(f'[{SCHEME} {W}px] Bildschirme: {len(SCREENS)}, Klicks: ~{sum(min(v,45) for v in stats.values())}')
+    for e in errs: problems.append((f'{SCHEME} {W}px: '+e[0],e[1],e[2]))
+    await b.close()
+async def main():
+  async with async_playwright() as p:
+    for sch,w in RUNS: await run(p,sch,w)
+try: asyncio.run(main())
+finally: srv.kill()
+seen=set();out=[]
+for e in problems:
+  k=(e[1],e[2][:120])
+  if k in seen: continue
+  seen.add(k);out.append(e)
+for e in out: print('PROBLEM',e)
+print('OK – keine Fehler gefunden' if not out else f'{len(out)} Problem(e) gefunden');sys.exit(1 if out else 0)

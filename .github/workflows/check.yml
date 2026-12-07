@@ -1,0 +1,33 @@
+name: App-Prüfung
+on:
+  push:
+    branches: [main]
+    paths: ['index.html','sw.js','tests/**','.github/workflows/check.yml']
+  workflow_dispatch:
+    inputs:
+      full: {description: 'Voller Smoke-Test (hell/dunkel/Tablet)', type: boolean, default: true}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Lint (Syntax, ESLint, Version/CHANGELOG)
+        run: npm i -g eslint@9 && sh tests/lint.sh
+      - name: Größerer Versionssprung?
+        id: v
+        run: |
+          NEW=$(grep -o "VERSION='[0-9.]*'" index.html | head -1 | grep -o "[0-9][0-9.]*")
+          OLD=$(git show HEAD~1:index.html 2>/dev/null | grep -o "VERSION='[0-9.]*'" | head -1 | grep -o "[0-9][0-9.]*" || echo "$NEW")
+          echo "Version $OLD -> $NEW"
+          if [ "${NEW%.*}" != "${OLD%.*}" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "full=1" >> $GITHUB_OUTPUT; fi
+      - name: Smoke-Test (alle Bildschirme durchklicken)
+        if: steps.v.outputs.full == '1'
+        run: |
+          pip install playwright==1.* && python -m playwright install --with-deps chromium
+          python tests/smoke.py --full
