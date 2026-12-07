@@ -2186,8 +2186,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.45.1',APPV='v'+VERSION;
+const VERSION='2.46.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.46.0','Unterschriebenen Vertrag hochladen (z.B. nach Adobe Sign): Knopf in der Vertragskarte der Hochzeit – Unterschriftsdatum wird aus dem Adobe-Protokoll gelesen, Status springt auf „Vertrag“, Umsatz rechnet die Anzahlung ab diesem Datum'],
  ['2.45.1','Digitaler Gutschein ist jetzt eine einzige Seite: Vorderseite mit Leiste für Nachricht, Gutschein-Nr., Gültigkeit und QR-Code – gilt auch für Versand per Mail/WhatsApp (Bild oder PDF); nur das Druck-PDF bleibt zweiseitig'],
  ['2.45.0','Globale Suche (Lupe auf der Startseite, ⌘K oder /): findet Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine und Spots – auch über Ort, E-Mail, Notizen, Rechnungs- und Angebotsnummer; Desktop-Ansicht ab 1100 px mit Seitenleiste und breiterem Inhalt; Scrappbook-Link ist jetzt in jeder Hochzeit von Anfang an da'],
  ['2.44.0','Verschlüsseltes Backup (.zwbk, AES-256 mit eigenem Passwort) für iCloud Drive: Einstellungen → „Verschlüsselt sichern“, Einlesen mit Passwort; Erinnerung in „Zu beachten“, wenn das letzte verschlüsselte Backup älter als 7 Tage ist; Teilen klappt jetzt auch nach längerer Vorbereitung (Knopf „Sichern“)'],
@@ -2743,6 +2744,7 @@ function contractFacts(t){const E=s=>num(String(s).replace(/\./g,'').replace(/\s
   return f}
 body.addEventListener('change',async e=>{const el=e.target;if(!el.classList||!el.classList.contains('vdocin')||!el.files[0])return;let f=el.files[0];
   if(f.size>25e6)return toast('Datei ist größer als 25 MB');const dk=el.dataset.kind||'';
+  if(dk==='signed')return vExtSigned(f);
   if(S.view==='shoot'||dk){entFromView();const {E,x}=entCur();if(!x)return;busy(true);try{if(/^image\//.test(f.type))f=await pkShrink(f);x.docs=(x.docs||[]).concat({id:uid(),kind:dk||'dok',name:f.name||'Dokument',mime:f.type||'application/octet-stream',size:f.size,at:todayISO(),blob:f});await E.save(x);S.entK=null;E.show(x.id);toast(dk==='angebot'?'Angebot hochgeladen':'Dokument hochgeladen')}catch(err){toast('Hochladen ging nicht: '+err.message)}finally{busy(false)}return}
   const x=wed(S.wedId);if(!x)return;busy(true);
   try{if(/^image\//.test(f.type))f=await pkShrink(f);const d={id:uid(),name:f.name||'Vertrag',mime:f.type||'application/octet-stream',size:f.size,at:todayISO(),signed:true,blob:f};
@@ -2756,7 +2758,7 @@ body.addEventListener('click',async e=>{const b=e.target.closest('[data-vd]');if
   const bl=d.blob instanceof Blob?new Blob([d.blob],{type:d.mime}):null;
   if(b.dataset.vd==='open'){if(!bl)return toast('Datei ist auf diesem Gerät noch nicht da – kurz synchronisieren');if(/pdf/.test(d.mime||'')){busy(true);try{const pg=await pdfPages(bl);S.pkPdfBlob={bl,nm:d.name};viewPages(pg,`<button type="button" data-pkshare aria-label="Teilen">${ic('share')}</button>`)}catch(err){window.open(URL.createObjectURL(bl),'_blank')}finally{busy(false)}return}if(/^image\//.test(d.mime||''))return viewPages([URL.createObjectURL(bl)]);return window.open(URL.createObjectURL(bl),'_blank')}
   if(b.dataset.vd==='share'){if(!bl)return toast('Datei ist auf diesem Gerät noch nicht da');return deliver(bl,d.name)}
-  if(b.dataset.vd==='del'&&confirm(`„${d.name}“ entfernen?`)){x.docs=x.docs.filter(q=>q!==d);await E.save(x);E.show(x.id);toast('Entfernt','Rückgängig',async()=>{x.docs.push(d);await E.save(x);E.show(x.id)},6000)}});
+  if(b.dataset.vd==='del'&&confirm(`„${d.name}“ entfernen?`)){x.docs=x.docs.filter(q=>q!==d);const ex=x.contract&&x.contract.ext;if(ex&&ex.doc===d.id)delete x.contract.ext;await E.save(x);E.show(x.id);toast('Entfernt','Rückgängig',async()=>{x.docs.push(d);if(ex&&ex.doc===d.id&&x.contract)x.contract.ext=ex;await E.save(x);E.show(x.id)},6000)}});
 
 /* ---------- Hochzeitsmessen ---------- */
 S.fairs=[];
@@ -3310,11 +3312,23 @@ function vtrDocsHTML(x){const D=x.docs||[];return `${D.map((d,i)=>d.kind==='rech
 function vtrCard(x){const c=x.contract,D=(x.docs||[]).filter(d=>d.kind!=='rechnung'&&d.kind!=='angebot'),up=`<label class="btn ${c||D.length?'sm':''}">${ic('share')} ${D.length?'Weiteres Dokument hochladen':'Vorhandenen Vertrag hochladen'}<input type="file" class="vdocin" accept="application/pdf,image/*,.doc,.docx" hidden></label>`;
   if(!c&&!D.length)return x.status==='abgesagt'?'':`<div class="card nach"><b>Vertrag</b><span>Dienstleistungsvertrag ausfüllen – gern direkt aus eurem Papierkram-Angebot – oder einen bestehenden, schon unterschriebenen Vertrag hochladen.</span><div class="vupb"><button class="btn acc" data-vt="open">${ic('edit')} Vertrag erstellen</button>${up}</div></div>`;
   const T=c?vSplit(c).T:0;return `<h3>Vertrag</h3><div class="card rl">${c?`<div class="rp"><div><b>${esc(c.names||'Kunde fehlt')}</b><span>${T?eurV(T):'Noch kein Preis'} · ${(c.svc||[]).filter(Boolean).length} Leistungen${vtrCardStatus(c)?' · '+vtrCardStatus(c):''}</span></div><span class="vdb"><button class="mini mapb" data-vt="open">${ic('edit')} Öffnen</button><button class="mini" data-vt="vdel" aria-label="Vertragsentwurf löschen">${ic('x')}</button></span></div>`:''}${vtrDocsHTML(x)}
+   ${c&&!c.ext&&x.status!=='abgesagt'?`<div class="vupb"><label class="btn acc">${ic('check')} Unterschriebenen Vertrag hochladen<input type="file" class="vdocin" data-kind="signed" accept="application/pdf,image/*" hidden></label></div><p class="ex" style="margin:0">Nach Adobe Sign: das fertig signierte PDF hier ablegen – das Datum wird aus dem Adobe-Protokoll übernommen.</p>`:''}
    <div class="vupb">${up}${c?'':`<button class="lnk" data-vt="open">oder neuen Vertrag erstellen</button>`}</div></div>`}
 const VWHO={P:'Pascal Ziegs',D:'Dennis Vanselow'};
 const vSigners=c=>{if(!Array.isArray(c.signers))c.signers=c.signer==='Dennis Vanselow'?['D']:c.signer==='Pascal Ziegs'&&c.sig?['P']:['P','D'];return c.signers};
 const vSigOk=(c,k)=>{const g=c.sig&&c.sig[k];return !!(g&&g.img&&g.h===vHash(c))};
-function vtrCardStatus(c){const sg=vSigners(c),ok=sg.filter(k=>vSigOk(c,k)).length;return sg.length?`${ok} von ${sg.length} unterschrieben`:''}
+/* Extern unterschriebener Vertrag (z.B. Adobe Sign) zum App-Entwurf */
+function vExtDate(t){t=String(t||'').replace(/\s+/g,' ');const m=t.match(/(?:abgeschlossen|completed|signiert|signed)[^0-9]{0,60}(\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})/i);if(!m)return '';const v=m[1];if(/^\d{4}/.test(v))return v;const [d,mo,y]=v.split('.');return `${y}-${mo.padStart(2,'0')}-${d.padStart(2,'0')}`}
+async function vExtSigned(f){const x=wed(S.wedId);if(!x||!x.contract)return;busy(true);let t='';
+  try{if(/^image\//.test(f.type))f=await pkShrink(f);else if(/pdf/.test(f.type)){try{t=await pdfText(f)}catch(e){}}}catch(e){}busy(false);
+  const via=/adobe (acrobat )?sign/i.test(t)?'Adobe Sign':'extern',d0=vExtDate(t)||todayISO();
+  const inp=prompt(`Unterschriebener Vertrag${via==='Adobe Sign'?' (Adobe Sign erkannt)':''}.\nUnterschrieben am (TT.MM.JJJJ):`,deDate(d0));if(inp===null)return;
+  const mm=String(inp).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/),at=mm?`${mm[3]}-${mm[2].padStart(2,'0')}-${mm[1].padStart(2,'0')}`:d0;
+  const doc={id:uid(),kind:'vertrag',name:f.name||'Vertrag_unterschrieben.pdf',mime:f.type||'application/pdf',size:f.size,at:todayISO(),signed:true,blob:f};
+  x.docs=(x.docs||[]).concat(doc);x.contract.ext={at,via,doc:doc.id};if(!x.contract.signDate)x.contract.signDate=at;
+  if(!['vertrag','anzahlung','vorbereitung','bearbeitung','geliefert','abgeschlossen','abgesagt'].includes(x.status))x.status='vertrag';
+  await saveWed(x);renderWed(x.id);toast(`Unterschriebener Vertrag gespeichert (${deDate(at)})`)}
+function vtrCardStatus(c){if(c.ext)return `✓ unterschrieben${c.ext.via==='Adobe Sign'?' über Adobe Sign':''} am ${deDate(c.ext.at)}`;const sg=vSigners(c),ok=sg.filter(k=>vSigOk(c,k)).length;return sg.length?`${ok} von ${sg.length} unterschrieben`:''}
 /* Vertrag 2: Positionen mit Rabatt & optionalen Add-ons, Gesamtrabatte, Zahlungsmodelle */
 const r2=n=>Math.round(n*100)/100;
 const eur2=n=>(+n||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -4120,7 +4134,7 @@ function revBill(x,T,fb){const I=((x.pk&&x.pk.inv)||[]).filter(i=>!pkIsStorno(i)
   if(I.length||D.length){for(const i of I){const n=num(i.total);billed+=n;if(i.kind==='dep')bdep+=n;if(i.state==='paid'){paid+=n;if(i.kind==='dep')dep+=n}}for(const d of D){const n=num(d.total);billed+=n;if(d.ikind==='dep')bdep+=n;if(d.paid){paid+=n;if(d.ikind==='dep')dep+=n}}}
   else if(fb){const f=fb();billed=f.b;paid=f.p;dep=f.d;bdep=f.d}
   return {billed:Math.min(billed,T),paid:Math.min(paid,T),dep,bdep}}
-const vSignDay=c=>{const a=['P','D'].map(k=>c.sig&&c.sig[k]&&c.sig[k].at).filter(Boolean);return a.length?new Date(Math.min(...a)).toISOString().slice(0,10):''};
+const vSignDay=c=>{if(c.ext&&c.ext.at)return c.ext.at;const a=['P','D'].map(k=>c.sig&&c.sig[k]&&c.sig[k].at).filter(Boolean);return a.length?new Date(Math.min(...a)).toISOString().slice(0,10):''};
 const KLAB={dep:'Anzahlung',fin:'Schlussrechnung',all:'Rechnung'};
 function revInv(x,base,fall){const I=((x.pk&&x.pk.inv)||[]).filter(i=>!pkIsStorno(i)&&!['draft','canceled'].includes(i.state)).map(i=>({T:num(i.total),dep:i.kind==='dep',paid:i.state==='paid',d:i.date||i.paid||'',no:i.no||'',lab:KLAB[i.kind]||'Rechnung'})),
   D=(x.docs||[]).filter(d=>d.kind==='rechnung').map(d=>({T:num(d.total),dep:d.ikind==='dep',paid:!!d.paid,d:d.date||d.paid||'',no:d.no||'',lab:KLAB[d.ikind]||'Rechnung'}));
