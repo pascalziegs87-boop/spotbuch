@@ -11,7 +11,9 @@ open(sys.argv[1]+'/app.js','w',encoding='utf-8').write(max(m,key=len))
 v=re.search(r"VERSION='([\d.]+)'",s).group(1);c=re.search(r"zweistil-shell-([\d.]+)",open('sw.js').read()).group(1)
 assert v==c,f'VERSION {v} != sw.js Cache {c}'
 assert f"['{v}'" in s,f'CHANGELOG-Eintrag für {v} fehlt'
-print('Version',v,'– sw.js und CHANGELOG passen')
+h=open('hilfe.pdf','rb').read()
+assert f'App-Version {v}'.encode() in h,f'hilfe.pdf ist nicht auf Version {v} – python3 tools/make_help.py ausführen'
+print('Version',v,'– sw.js, CHANGELOG und Handbuch passen')
 PY
 node --check "$OUT/app.js"
 cp tests/eslint.config.mjs "$OUT/"

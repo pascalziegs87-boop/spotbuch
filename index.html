@@ -638,6 +638,47 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
  #sheet.page .hd .pback{display:none}
 }
 </style>
+<style>
+/* Hochzeit: Bereiche */
+.wstep{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.wstep div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.wstep i{height:5px;border-radius:3px;background:var(--line)}
+.wstep .ok i{background:#2f7d57}.wstep .cur i{background:#3f6fc4}
+.wstep span{font-size:10.5px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wstep .cur span{color:#3f6fc4;font-weight:700}
+.wtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px -4px 4px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--panel)}
+.wtab{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;font-weight:600;padding:7px 0 8px;border-bottom:2.5px solid transparent;margin-bottom:-1px;min-width:0}
+.wtab .ti{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--tc)}
+.wtab .ti svg.i{width:15px;height:15px}
+.wtab.on{color:var(--ink);font-weight:750;border-bottom-color:var(--tc)}
+.wtab.on .ti{background:var(--tc);color:#fff}
+.wtab .wdot{position:absolute;top:5px;left:calc(50% + 10px);width:8px;height:8px;border-radius:4px;background:#d64545;border:2px solid var(--panel)}
+.wtab .wcnt{position:absolute;top:3px;left:calc(50% + 9px);font-style:normal;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:8px;background:var(--soft);color:var(--mute);display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
+.wpane{padding-top:6px}
+.wnext{display:flex;flex-direction:column;gap:6px;background:var(--ink);color:var(--panel);border-radius:18px;padding:15px 16px;margin:10px 0}
+.wnext small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.wnext b{font-size:17px;line-height:1.3}
+.wnext span{font-size:13.5px;opacity:.85;line-height:1.45}
+.wnext div{margin-top:6px}
+.wnext .btn{background:var(--panel);color:var(--ink);border:0}
+.wwarn{display:flex;gap:10px;align-items:flex-start;background:rgba(214,69,69,.12);color:var(--ink);border-radius:14px;padding:11px 13px;margin:8px 0;font-size:13.5px;line-height:1.4}
+.wwarn svg.i{color:#d64545;flex:none;width:18px;height:18px;margin-top:1px}
+.wrows{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.wrow{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:0;background:var(--soft);color:var(--ink);border-radius:16px;padding:12px 12px 12px 14px;font:inherit}
+.wrow .ti{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--tc);background:color-mix(in srgb,var(--tc) 15%,transparent)}
+.wrow .ti svg.i{width:19px;height:19px}
+.wrow .wrt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wrow .wrt b{font-size:15px}
+.wrow .wrt small{font-size:12.5px;color:var(--mute);line-height:1.35}
+.wrow em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--line);color:var(--ink);flex:none}
+.wrow em.ok{background:rgba(47,125,87,.16);color:#2f7d57}.wrow em.warn{background:rgba(217,130,43,.18);color:#a8621c}.wrow em.bad{background:rgba(214,69,69,.15);color:#c43c3c}
+.wrow .chv{color:var(--mute);flex:none}.wrow .chv svg.i{width:16px;height:16px}
+.wbar{display:block;height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}.wbar i{display:block;height:100%;background:#2f7d57}
+.wbar.sm{height:5px;margin:3px 0 2px}
+.wmon .wmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wmon small{display:block;font-size:12px;color:var(--mute)}.wmon b{font-size:19px;font-weight:800}.wmon b.ok{color:#2f7d57}
+.wpre{font-size:13.5px;line-height:1.4;background:rgba(194,65,122,.1);border-radius:14px;padding:11px 13px;margin:10px 0}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="logo.png" alt=""><p class="spl-s">Zwei Fotografen. Zwei Blickwinkel.<br>Kein Kitsch.</p><span class="spl-v" id="splV"></span></div>
@@ -1233,6 +1274,7 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
    <h3>Visitenkarte</h3><div class="acts"><button class="btn" data-act="card">${ic('qr')} Digitale Visitenkarte zeigen</button></div>
    ${syncSection()}
    ${pkSection()}
+   <h3>Hilfe & Handbuch</h3><p class="note">Bedienung aller Bereiche, Ersteinrichtung, Backup, Einstellungen und was neu ist – als PDF zum Nachlesen, passend zu Version ${VERSION}.</p><div class="acts"><a class="btn pri" href="hilfe.pdf?v=${VERSION}" target="_blank" rel="noopener">${ic('doc')} Handbuch öffnen (PDF)</a></div>
    <details class="vinfo"><summary>Version ${VERSION} · Was ist neu</summary><ul>${CHANGELOG.map(c=>`<li><b>${c[0]}</b> – ${esc(c[1])}</li>`).join('')}</ul></details>
    <h3>Tipps</h3><p class="note">Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Als App gestartet bleiben die Daten dauerhaft und Standort/Kamera funktionieren.<br><br>KML lässt sich in Google My Maps oder Google Earth importieren, GPX in Navi- und Wander-Apps. Ein Backup kannst du auf einem zweiten Gerät einlesen; vorhandene Spots werden zusammengeführt.</p>`,true)}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
@@ -2186,8 +2228,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.46.0',APPV='v'+VERSION;
+const VERSION='2.47.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.47.0','Hochzeit neu geordnet: Fortschrittsleiste, „Als Nächstes“ mit passendem Knopf, Terminkonflikt-Hinweis und fünf Bereiche als Kopfzeile mit farbigen Symbolen – Übersicht, Geld (Angebot → Vertrag → Rechnungen), Planung, Bilder, Dateien. Alle bisherigen Funktionen sind in den Bereichen enthalten. Neu: Handbuch als PDF (Einstellungen → Hilfe & Handbuch) mit Inhaltsverzeichnis, Ersteinrichtung, Bedienung, Backup, Einstellungen und „Was ist neu“'],
  ['2.46.0','Unterschriebenen Vertrag hochladen (z.B. nach Adobe Sign): Knopf in der Vertragskarte der Hochzeit – Unterschriftsdatum wird aus dem Adobe-Protokoll gelesen, Status springt auf „Vertrag“, Umsatz rechnet die Anzahlung ab diesem Datum'],
  ['2.45.1','Digitaler Gutschein ist jetzt eine einzige Seite: Vorderseite mit Leiste für Nachricht, Gutschein-Nr., Gültigkeit und QR-Code – gilt auch für Versand per Mail/WhatsApp (Bild oder PDF); nur das Druck-PDF bleibt zweiseitig'],
  ['2.45.0','Globale Suche (Lupe auf der Startseite, ⌘K oder /): findet Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine und Spots – auch über Ort, E-Mail, Notizen, Rechnungs- und Angebotsnummer; Desktop-Ansicht ab 1100 px mit Seitenleiste und breiterem Inhalt; Scrappbook-Link ist jetzt in jeder Hochzeit von Anfang an da'],
@@ -2571,7 +2614,7 @@ function wList(x,key,rows,addLabel,tpl){return `${(x[key]||[]).length?`<div clas
 const telify=t=>esc(t).replace(/(\+?\d[\d \/-]{5,}\d)/g,m=>`<a href="tel:${m.replace(/[^\d+]/g,'')}">${m}</a>`).replace(/\n/g,'<br>');
 const tlPlace=(x,r)=>{if(r.pl&&r.pl!=='own'){const q=wedPlaces(x).find(p=>p.id===r.pl);if(q)return q}return r.addr?{name:'',addr:r.addr}:null};
 const placeTxt=q=>[q.name,q.addr].filter(Boolean).join(', ');
-function renderWed(id){const x=wed(id);if(!x)return renderOrga();S.view='wed';S.wedId=id;const t=todayISO();
+function renderWed(id,tb){const x=wed(id);if(!x)return renderOrga();if(tb)S.wedTab=tb;else if(S.wedId!==id)S.wedTab='ov';S.view='wed';S.wedId=id;const t=todayISO();
   const sp=(x.spots||[]).map(spot).filter(Boolean),s0=sp[0],linked=S.shoots.filter(s=>s.wedId===x.id);
   const places=wedPlaces(x).filter(q=>q.name||q.addr),tl=[...(x.timeline||[]).filter(r=>r.t||r.title||r.note),...linked.filter(s=>s.wedDay).map(s=>({sh:s,t:s.time!==''&&s.time!=null?hm(s.time):''}))].sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
   const todos=(x.todos||[]).filter(r=>r.t),groups=(x.groups||[]).filter(r=>r.t),contacts=(x.contacts||[]).filter(r=>r.name||r.tel||r.role);
@@ -2579,26 +2622,33 @@ function renderWed(id){const x=wed(id);if(!x)return renderOrga();S.view='wed';S.
   if(x.price)kv.push(['Honorar',`${eur(x.price)}${x.deposit?` · Anzahlung ${eur(x.deposit)} ${x.depPaid?'✓':'offen'}`:''} · Rest ${x.restPaid?'✓ bezahlt':eur((+x.price||0)-(+x.deposit||0))+' offen'}`]);
   if(s0&&x.date){const tt=Sun.times(new Date(x.date+'T12:00'),s0.lat,s0.lng);kv.push(['Licht',`Goldene Stunde ${fmtT(tt.goldA)}–${fmtT(tt.blueA)} · Sonnenuntergang ${fmtT(tt.set)}`])}
   const empty=!kv.length&&!places.length&&!tl.length&&!linked.length&&!todos.length&&!groups.length&&!contacts.length&&!x.notes&&!nachTasks(x).length&&!x.contract;
-  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.couple||'Hochzeit ohne Namen')}</h2><div class="meta"><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(x.status||'anfrage',WSTAT)}</div></div><button class="ib" data-og="back" aria-label="Zurück">${ic('back')}</button></div>
-   <div class="qa"><button class="q pri" data-og="wedit">${ic('edit')}<span>Bearbeiten</span></button><button class="q" data-og="wics" ${x.date?'':'disabled'}>${ic('cal')}<span>Kalender</span></button><button class="q" data-og="wshoot">${ic('plus')}<span>Shooting</span></button>${s0?`<button class="q" data-og="wsun">${ic('sun')}<span>Licht</span></button>`:''}</div>
-   ${empty?`<div class="empty static">${ic('edit')}<b>Noch nichts eingetragen</b><span>Tippe auf „Bearbeiten“ und trage Datum, Orte, Ablauf, Kontakte und Aufgaben ein. Hier siehst du danach alles übersichtlich.</span></div>`:''}
-   ${kv.length?`<div class="card kvs">${kv.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
-   ${vtrCard(x)}
-   ${galHTML(x)}${pkEstCard(x)}${pkCard(x)}
-   <h3>Bilder</h3>${bkHTML('w',x)}${csHTML('w',x)}
-   ${S.bz&&x.date?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Hochzeitstag')}${bzTripHTML('w',x)}`:''}
-   ${s0&&x.date&&x.date>=t?`<h3>Wetter am Hochzeitstag</h3><div class="card wx" id="wxWed"></div>`:''}
-   ${places.length?`<h3>Orte</h3><div class="card rl">${places.map(q=>`<div class="rp"><div><small>${esc(lab(WPL,q.type))}</small><b>${esc(q.name||q.addr)}</b>${q.name&&q.addr?`<span>${esc(q.addr)}</span>`:''}</div><button class="mini mapb" data-wmap="${q.id}">${ic('route')} Karten</button></div>`).join('')}</div>`:''}
-   ${tl.length?`<h3>Ablauf & Begleitung</h3><div class="tlv">${tl.map(r=>{if(r.sh){const s=r.sh,q=wedPlaces(x).find(p=>p.id===s.wpl),np=s.items.filter(i=>i.kind!=='block').length,nr=(s.refs||[]).length;
+  const kvO=kv.filter(r=>r[0]!=='Honorar'||!(+x.price)),tab=WTABS.some(r=>r[0]===S.wedTab)?S.wedTab:'ov',av=S.bz&&x.date?bzBusy(x.date,x.id).filter(q=>!q.soft):[];
+  const T={
+   ov:()=>`${wNextHTML(x)}${av.length?`<div class="wwarn">${ic('alert')}<div><b>Terminkonflikt:</b> ${av.map(q=>esc(q.t.replace(/^\S+\s/,''))).join(' · ')}</div></div>`:''}
+     <div class="qa"><button class="q" data-og="wics" ${x.date?'':'disabled'}>${ic('cal')}<span>Kalender</span></button><button class="q" data-og="wshoot">${ic('plus')}<span>Shooting</span></button>${s0?`<button class="q" data-og="wsun">${ic('sun')}<span>Licht</span></button>`:''}</div>
+     ${empty?`<div class="empty static">${ic('edit')}<b>Noch nichts eingetragen</b><span>Tippe auf „Bearbeiten“ und trage Datum, Orte, Ablauf, Kontakte und Aufgaben ein. Hier siehst du danach alles übersichtlich.</span></div>`:''}
+     ${wRowsHTML(x,{places,todos,av})}
+     ${kvO.length?`<div class="card kvs">${kvO.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+     ${x.notes?`<h3>Notizen</h3><div class="card prose">${telify(x.notes)}</div>`:''}`,
+   geld:()=>`${wMoneyHTML(x)}${pkEstCard(x)}${vtrCard(x)}${pkCard(x)}`,
+   plan:()=>`${S.bz&&x.date?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Hochzeitstag')}${bzTripHTML('w',x)}`:''}
+     ${s0&&x.date&&x.date>=t?`<h3>Wetter am Hochzeitstag</h3><div class="card wx" id="wxWed"></div>`:''}
+     ${places.length?`<h3>Orte</h3><div class="card rl">${places.map(q=>`<div class="rp"><div><small>${esc(lab(WPL,q.type))}</small><b>${esc(q.name||q.addr)}</b>${q.name&&q.addr?`<span>${esc(q.addr)}</span>`:''}</div><button class="mini mapb" data-wmap="${q.id}">${ic('route')} Karten</button></div>`).join('')}</div>`:''}
+     ${tl.length?`<h3>Ablauf & Begleitung</h3><div class="tlv">${tl.map(r=>{if(r.sh){const s=r.sh,q=wedPlaces(x).find(p=>p.id===s.wpl),np=s.items.filter(i=>i.kind!=='block').length,nr=(s.refs||[]).length;
      return `<div class="tlr"><div class="tlt cam">${esc(r.t||'–')}</div><button class="tlb tsh" data-og="shoot" data-id="${s.id}"><b>📷 ${esc(s.name)}</b>${q?`<div class="tlp">${ic('pin')}<span>${esc(placeTxt(q))}</span></div>`:''}<p>${[np?np+' Pose'+(np===1?'':'n'):'',nr?nr+' Ideen-Foto'+(nr===1?'':'s'):'',fmtDur(+s.duration||60)].filter(Boolean).join(' · ')} ›</p>${(s.refs||[]).length?`<span class="tref">${s.refs.slice(0,4).map(f=>`<img src="${url(f,'t')}" alt="">`).join('')}</span>`:''}</button></div>`}
      const q=tlPlace(x,r);return `<div class="tlr"><div class="tlt">${esc(r.t||'–')}</div><div class="tlb"><b>${esc(r.title||'')}</b>${q?`<div class="tlp">${ic('pin')}<span>${esc(placeTxt(q))}</span><button class="mini mapb" data-wmapq="${esc(JSON.stringify({name:q.name||'',addr:q.addr||''}))}">${ic('route')}</button></div>`:''}${r.note?`<p>${telify(r.note)}</p>`:''}</div></div>`}).join('')}</div>`:''}
-   ${contacts.length?`<h3>Kontakte</h3><div class="card rl">${contacts.map(c=>`<div class="rp"><div><small>${esc(c.role||'Kontakt')}</small><b>${esc(c.name||c.tel)}</b>${c.name&&c.tel?`<span>${esc(c.tel)}</span>`:''}</div>${c.tel?`<a class="mini mapb" href="tel:${esc(c.tel.replace(/[^\d+]/g,''))}">${ic('phone')} Anrufen</a>`:''}</div>`).join('')}</div>`:''}
-   ${todos.length?`<h3>Aufgaben <span class="sum">${todos.filter(r=>r.done).length} von ${todos.length} erledigt</span></h3><div class="card pack">${(x.todos||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-wl="todos.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}${r.due?`<small class="tdw">bis ${new Date(r.due+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</small>`:''}</span></label>`:'').join('')}</div>`:''}
-   ${nachHTML(x)}
-   ${groups.length?`<h3>Gruppenfotos <span class="sum">${groups.filter(r=>r.done).length} von ${groups.length}</span></h3><div class="card pack">${(x.groups||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-wl="groups.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}</span></label>`:'').join('')}</div>`:''}
-   ${linked.filter(s=>!s.wedDay).length?`<h3>Weitere Shootings</h3>${linked.filter(s=>!s.wedDay).map(s=>orgRow(orgItems().find(i=>i.k==='s'&&i.id===s.id))).join('')}`:''}
-   ${x.notes?`<h3>Notizen</h3><div class="card prose">${telify(x.notes)}</div>`:''}`,true);
-  if(s0&&x.date&&x.date>=t)fillWeather($('#wxWed'),s0.lat,s0.lng,x.date,x.time,(+x.hours||8)*60)}
+     ${contacts.length?`<h3>Kontakte</h3><div class="card rl">${contacts.map(c=>`<div class="rp"><div><small>${esc(c.role||'Kontakt')}</small><b>${esc(c.name||c.tel)}</b>${c.name&&c.tel?`<span>${esc(c.tel)}</span>`:''}</div>${c.tel?`<a class="mini mapb" href="tel:${esc(c.tel.replace(/[^\d+]/g,''))}">${ic('phone')} Anrufen</a>`:''}</div>`).join('')}</div>`:''}
+     ${todos.length?`<h3>Aufgaben <span class="sum">${todos.filter(r=>r.done).length} von ${todos.length} erledigt</span></h3><div class="card pack">${(x.todos||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-wl="todos.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}${r.due?`<small class="tdw">bis ${new Date(r.due+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</small>`:''}</span></label>`:'').join('')}</div>`:''}
+     ${groups.length?`<h3>Gruppenfotos <span class="sum">${groups.filter(r=>r.done).length} von ${groups.length}</span></h3><div class="card pack">${(x.groups||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-wl="groups.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}</span></label>`:'').join('')}</div>`:''}
+     ${linked.filter(s=>!s.wedDay).length?`<h3>Weitere Shootings</h3>${linked.filter(s=>!s.wedDay).map(s=>orgRow(orgItems().find(i=>i.k==='s'&&i.id===s.id))).join('')}`:''}
+     ${[places,todos,contacts,groups,tl].every(a=>!a.length)&&!(S.bz&&x.date)?`<div class="empty static">${ic('cal')}<b>Noch nichts geplant</b><span>Orte, Ablauf, Kontakte, Aufgaben und Gruppenfotos trägst du unter „Bearbeiten“ ein.</span></div>`:''}`,
+   pics:()=>`${x.date&&x.date>t?`<p class="wpre">Dieser Bereich wird ab dem Hochzeitstag wichtig. Galerie-Link und Freigaben kannst du schon vorher eintragen.</p>`:''}${bkHTML('w',x)}${galHTML(x)}${csHTML('w',x)}${nachHTML(x)}`,
+   docs:()=>`<h3>Dateien</h3>${(x.docs||[]).length?`<div class="card rl">${wDocsHTML(x)}</div>`:'<p class="ex">Noch keine Dateien. Angebote, Verträge und Rechnungen erscheinen hier automatisch.</p>'}<div class="vupb"><label class="btn sm">${ic('share')} Datei hochladen<input type="file" class="vdocin" data-kind="dok" accept="application/pdf,image/*,.doc,.docx" hidden></label></div>`};
+  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.couple||'Hochzeit ohne Namen')}</h2><div class="meta"><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(x.status||'anfrage',WSTAT)}</div></div><button class="ib" data-og="wedit" aria-label="Bearbeiten">${ic('edit')}</button><button class="ib" data-og="back" aria-label="Zurück">${ic('back')}</button></div>
+   ${wStepHTML(x)}
+   <nav class="wtabs" aria-label="Bereiche der Hochzeit">${WTABS.map(([k,l,icn,col])=>`<button class="wtab${k===tab?' on':''}" data-wtab="${k}" style="--tc:${col}" ${k===tab?'aria-current="page"':''}><span class="ti">${ic(icn)}</span><span>${l}</span>${wTabBadge(x,k)}</button>`).join('')}</nav>
+   <div class="wpane">${T[tab]()}</div>`,true);
+  if(s0&&x.date&&x.date>=t&&$('#wxWed'))fillWeather($('#wxWed'),s0.lat,s0.lng,x.date,x.time,(+x.hours||8)*60)}
 const WSH=[['bp','Brautpaarshooting','16:00','location',/paar/i],['fl','First Look','12:30','location',/first/i],['gr','Getting Ready','10:00','ready',/ready/i],['gp','Gruppenfotos','15:30','location',/gruppe/i]];
 function renderWedShootChoice(){const x=wed(S.wedId);if(!x)return;S.view='wedShoot';
   showSheet(`<div class="hd"><div style="flex:1"><h2>Shooting planen</h2><div class="meta"><span>${esc(x.couple||'Hochzeit')}</span></div></div><button class="ib" data-og="wed" data-id="${x.id}" aria-label="Zurück">${ic('back')}</button></div>
@@ -4767,6 +4817,57 @@ function dnRender(){const n=$('#dnav');if(!n||innerWidth<1100)return;const cur=s
 $('#dnav').addEventListener('click',e=>{const b=e.target.closest('[data-dn]');if(b)dnGo(b.dataset.dn)});
 addEventListener('resize',()=>{dnLast='';dnRender()});
 
+/* ===== Hochzeit: Bereiche (Tabs), Fortschritt, nächster Schritt ===== */
+Object.assign(IC,{alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10"/><path d="M4 10h9M4 14h9"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/>',chev:'<path d="m9 6 6 6-6 6"/>'});
+const WTABS=[['ov','Übersicht','home','#6b6b70'],['geld','Geld','euro','#2f7d57'],['plan','Planung','cal','#3f6fc4'],['pics','Bilder','img','#c2417a'],['docs','Dateien','doc','#b8862e']];
+const WPH=['Anfrage','Angebot','Vertrag','Planung','Bilder','Fertig'];
+function wPhase(x){const st=x.status||'anfrage';if(st==='abgesagt')return -1;return {anfrage:0,angebot:1,zugesagt:2,vertrag:3,anzahlung:3,vorbereitung:3,bearbeitung:4,geliefert:5,abgeschlossen:6}[st]??0}
+function wPhaseX(x){const p=wPhase(x);return p===3&&(x.status||'')==='vertrag'&&x.contract&&!wSigned(x.contract)&&!(x.docs||[]).some(d=>d.signed)?2:p}
+function wStepHTML(x){const p=wPhaseX(x);if(p<0)return '';return `<div class="wstep" aria-label="Fortschritt: ${WPH[Math.min(p,5)]}">${WPH.map((l,i)=>`<div class="${i<p?'ok':i===p?'cur':''}"><i></i><span>${l}</span></div>`).join('')}</div>`}
+function wMoney(x){const price=+x.price||0,I=((x.pk&&x.pk.inv)||[]).filter(i=>!pkIsStorno(i)&&!['draft','canceled'].includes(i.state));
+  let paid=I.filter(i=>i.state==='paid').reduce((a,i)=>a+num(i.total),0);if(!I.length){if(x.depPaid)paid+=+x.deposit||0;if(x.restPaid)paid=price}
+  const c=x.contract,T=c?vSplit(c).T:0,E=x.pk&&x.pk.est,tot=price||T||num(E&&E.total)||0;return {tot,paid:Math.min(paid,tot||paid),open:Math.max(0,(tot||0)-paid),n:I.length}}
+function wMoneyHTML(x){const m=wMoney(x);if(!m.tot&&!m.paid)return '<p class="ex">Noch kein Honorar eingetragen – kommt aus Angebot, Vertrag oder „Bearbeiten“.</p>';const pc=m.tot?Math.round(m.paid/m.tot*100):0;
+  return `<div class="card wmon"><div class="wmg"><div><small>Honorar</small><b>${eur(m.tot)}</b></div><div><small>Bezahlt</small><b class="ok">${eur(m.paid)}</b></div><div><small>Offen</small><b>${eur(m.open)}</b></div></div><div class="wbar"><i style="width:${pc}%"></i></div></div>`}
+function wSigned(c){return !!(c&&(c.ext||vSigners(c).every(k=>vSigOk(c,k))))}
+function wNext(x){const t=todayISO(),st=x.status||'anfrage',c=x.contract,E=x.pk&&x.pk.est,past=x.date&&x.date<=t;
+  if(st==='abgesagt'||st==='abgeschlossen')return null;
+  const todo=(x.todos||[]).filter(r=>r.t&&!r.done&&r.due).sort((a,b)=>a.due.localeCompare(b.due))[0];
+  if(todo&&todo.due<=t)return {t:'Aufgabe fällig: '+todo.t,s:'Fällig '+(todo.due<t?'seit':'am')+' '+deDate(todo.due),tab:'plan',b:'Zur Planung'};
+  if(!past){
+    if(st==='anfrage'&&!E&&!(x.docs||[]).some(d=>d.kind==='angebot'))return {t:'Angebot erstellen',s:'Aus Papierkram übernehmen oder als PDF hochladen.',tab:'geld',b:'Zum Angebot'};
+    if(st==='anfrage'||st==='angebot')return {t:'Auf Rückmeldung zum Angebot warten',s:'Sagt das Paar zu, Status auf „Zusage“ oder direkt den Vertrag erstellen.',tab:'geld',b:'Vertrag erstellen',act:'vt'};
+    if(!c&&!(x.docs||[]).some(d=>d.signed))return {t:'Vertrag erstellen',s:'Direkt aus dem Angebot – die gebuchten Positionen werden übernommen.',act:'vt',b:'Vertrag erstellen'};
+    if(c&&!wSigned(c)&&!(x.docs||[]).some(d=>d.signed))return {t:'Vertrag unterschreiben lassen',s:'Per Adobe Sign verschickt? Das signierte PDF hier ablegen – das Datum wird übernommen.',up:1,b:'Signiertes PDF hochladen'};
+    const m=wMoney(x);if(m.tot&&!m.paid&&!m.n)return {t:'Anzahlung abrechnen',s:'Rechnung über Papierkram stellen oder hochladen.',tab:'geld',b:'Zu den Rechnungen'};
+    if(todo)return {t:todo.t,s:'bis '+deDate(todo.due),tab:'plan',b:'Zur Planung'};
+    return null}
+  if(!bkDone(x))return {t:'Bilder sichern',s:'Karten auslesen, zweite Kopie, aufs NAS – erst dann formatieren.',tab:'pics',b:'Zur Datensicherung'};
+  const g=x.gallery||{};if(!g.sentAt)return {t:'Galerie verschicken',s:'Scrappbook-Link eintragen und ans Paar senden.',tab:'pics',b:'Zur Galerie'};
+  const m=wMoney(x);if(m.open>0)return {t:'Schlussrechnung',s:eur(m.open)+' noch offen.',tab:'geld',b:'Zu den Rechnungen'};
+  return null}
+function wNextHTML(x){const n=wNext(x);if(!n)return '';
+  const btn=n.up?`<label class="btn">${n.b}<input type="file" class="vdocin" data-kind="signed" accept="application/pdf,image/*" hidden></label>`:n.act==='vt'?`<button class="btn" data-vt="open">${n.b}</button>`:`<button class="btn" data-wtab="${n.tab}">${n.b}</button>`;
+  return `<div class="wnext"><small>Als Nächstes</small><b>${esc(n.t)}</b><span>${esc(n.s)}</span><div>${btn}</div></div>`}
+function wRow(tab,icn,col,title,sub,pill,pc,extra){return `<button class="wrow" data-wtab="${tab}" style="--tc:${col}"><span class="ti">${ic(icn)}</span><span class="wrt"><b>${title}</b>${extra||''}<small>${sub}</small></span>${pill?`<em class="${pc||''}">${pill}</em>`:''}<span class="chv">${ic('chev')}</span></button>`}
+function wRowsHTML(x,{places,todos,av}){const t=todayISO(),m=wMoney(x),c=x.contract,E=x.pk&&x.pk.est,R=[];
+  if(m.tot||m.paid)R.push(wRow('geld','euro','#2f7d57','Geld',`${eur(m.paid)} von ${eur(m.tot)} bezahlt${m.open?' · '+eur(m.open)+' offen':''}`,'','',`<span class="wbar sm"><i style="width:${m.tot?Math.round(m.paid/m.tot*100):0}%"></i></span>`));
+  const EI=(x.pk&&x.pk.estInfo)||{},eno=EI.no||(x.pk&&x.pk.estNo)||'',est=E?`Angebot${eno?' '+esc(eno):''}`:(x.docs||[]).some(d=>d.kind==='angebot')?'Angebot hochgeladen':'Noch kein Angebot',vt=c?(c.ext?'Vertrag unterschrieben':vtrCardStatus(c)?'Vertrag '+vtrCardStatus(c):'Vertrag erstellt'):(x.docs||[]).some(d=>d.signed)?'Vertrag hochgeladen':'Noch kein Vertrag',done=wSigned(c)||(x.docs||[]).some(d=>d.signed);
+  if(x.status!=='abgesagt')R.push(wRow('geld','doc','#3f6fc4','Angebot &amp; Vertrag',`${est} · ${esc(vt)}`,done?'✓':'offen',done?'ok':'warn'));
+  if(S.bz&&x.date)R.push(wRow('plan','cal',av.length?'#b3402c':'#3f6fc4','Termin &amp; Team',av.length?esc(av.map(q=>q.t.replace(/^\S+\s/,'')).join(' · ')):'Ihr seid beide frei',av.length?'Konflikt':'',av.length?'bad':''));
+  if(places.length||(S.bz&&x.date))R.push(wRow('plan','pin','#7a6440','Orte &amp; Fahrt',places.length?esc(places.map(q=>q.name||q.addr).slice(0,2).join(' · ')):'Noch keine Orte'));
+  if(todos.length){const o=todos.filter(r=>!r.done),nx=o.filter(r=>r.due).sort((a,b)=>a.due.localeCompare(b.due))[0];R.push(wRow('plan','check','#3a7bd5','Aufgaben',`${todos.length-o.length} von ${todos.length} erledigt${nx?' · nächste bis '+deDate(nx.due):''}`,nx&&nx.due<t?'fällig':'',nx&&nx.due<t?'bad':''))}
+  if(x.status!=='abgesagt'){const pre=!x.date||x.date>t,g=x.gallery||{};R.push(wRow('pics','img','#c2417a','Bilder &amp; Galerie',pre?'Ab dem Hochzeitstag: Sicherung, Galerie, Freigaben':[bkDone(x)?'gesichert':'noch nicht gesichert',g.sentAt?'Galerie verschickt':g.url?'Galerie-Link da':'keine Galerie'].join(' · '),pre?'':(!bkDone(x)?'offen':''),'warn'))}
+  const n=(x.docs||[]).length;if(n)R.push(wRow('docs','doc','#b8862e','Dateien',n+' Datei'+(n===1?'':'en')));
+  return R.length?`<div class="wrows">${R.join('')}</div>`:''}
+const WDK={angebot:'Angebot',rechnung:'Rechnung',vertrag:'Vertrag',dok:'Dokument'};
+function wDocsHTML(x){return (x.docs||[]).map((d,i)=>`<div class="rp vdoc"><div><small>${WDK[d.kind]||(d.signed?'Vertrag':'Dokument')}${d.signed?' · unterschrieben':''}</small><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-vd="open" data-i="${i}">Öffnen</button><button class="mini" data-vd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-vd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('')}
+function wTabBadge(x,k){const t=todayISO();let n=0;
+  if(k==='plan'){n=(x.todos||[]).filter(r=>r.t&&!r.done&&r.due&&r.due<=t).length;if(S.bz&&x.date&&bzBusy(x.date,x.id).some(q=>!q.soft))n++}
+  else if(k==='pics')n=x.date&&x.date<=t&&x.status!=='abgesagt'&&!bkDone(x)?1:0;
+  else if(k==='docs')return (x.docs||[]).length?`<i class="wcnt">${x.docs.length}</i>`:'';
+  return n?`<i class="wdot" aria-label="${n} offen"></i>`:''}
+body.addEventListener('click',e=>{const b=e.target.closest('[data-wtab]');if(!b||S.view!=='wed')return;S.wedTab=b.dataset.wtab;const sc=$('#sheetBody');renderWed(S.wedId);if(sc&&b.closest('.wpane'))sc.scrollTop=0});
 }
 </script>
 </body>

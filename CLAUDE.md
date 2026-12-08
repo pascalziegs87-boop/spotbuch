@@ -12,6 +12,11 @@ Single-File-PWA (`index.html` + `sw.js`), gehostet über GitHub Pages. Bei jeder
 - Neue Bildschirme/Funktionen in `tests/smoke.py` (Liste `SCREENS`, Testdaten im Seed) mit aufnehmen.
 - Zusätzlich prüft die GitHub-Action „App-Prüfung“ jeden Push automatisch (Lint immer, Smoke-Test bei Minor/Major-Sprüngen oder per Hand gestartet).
 
+## Handbuch (hilfe.pdf)
+- Bei jeder Version `python3 tools/make_help.py` ausführen – Version und „Was ist neu“ kommen automatisch aus `VERSION`/`CHANGELOG`; `tests/lint.sh` bricht ab, wenn das PDF nicht zur Version passt.
+- Neue Funktionen oder geänderte Bedienung zusätzlich im passenden Kapitel in `tools/make_help.py` beschreiben (Bereiche, Ersteinrichtung, Backup, Individuell einstellbar).
+- In der App erreichbar über Einstellungen → „Hilfe & Handbuch“; `hilfe.pdf` ist im Service Worker vorgeladen.
+
 ## Kompatibilität
 - Keine Regex-Lookbehinds `(?<=…)`/`(?<!…)` – iOS < 16.4 kann die App sonst gar nicht starten.
 - Geheimnisse (Sync-Token, Papierkram-Token) nie ins Repo – das Repo ist öffentlich.
