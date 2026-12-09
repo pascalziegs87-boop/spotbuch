@@ -685,6 +685,16 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 .wmon b.neg{color:#c43c3c}
 .fkz{display:flex;flex-direction:column;padding:4px 14px}.fkz div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.fkz div:last-child{border-bottom:0}.fkz span{color:var(--mute)}
 </style>
+<style>
+#updM{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;animation:pgFade .2s ease-out}
+#updM .updb{width:100%;max-width:340px;background:var(--panel);color:var(--ink);border-radius:22px;padding:24px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 30px 70px -15px rgba(0,0,0,.5)}
+#updM img{border-radius:14px}
+#updM b{font-size:19px;margin-top:4px}
+#updM span{font-size:14px;color:var(--mute);line-height:1.45}
+#updM p{font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:12px;padding:9px 11px;margin:4px 0 2px;line-height:1.4;text-align:left}
+#updM .btn{width:100%;margin-top:8px;min-height:48px;font-size:16px}
+#updM .lnk{margin-top:2px;padding:8px}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="logo.png" alt=""><p class="spl-s">Zwei Fotografen. Zwei Blickwinkel.<br>Kein Kitsch.</p><span class="spl-v" id="splV"></span></div>
@@ -1280,6 +1290,7 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
    <h3>Visitenkarte</h3><div class="acts"><button class="btn" data-act="card">${ic('qr')} Digitale Visitenkarte zeigen</button></div>
    ${syncSection()}
    ${pkSection()}
+   <h3>Kalender-Abgleich</h3>${calStatusHTML()}
    <h3>Hilfe & Handbuch</h3><p class="note">Bedienung aller Bereiche, Ersteinrichtung, Backup, Einstellungen und was neu ist – als PDF zum Nachlesen, passend zu Version ${VERSION}.</p><div class="acts"><a class="btn pri" href="hilfe.pdf?v=${VERSION}" target="_blank" rel="noopener">${ic('doc')} Handbuch öffnen (PDF)</a></div>
    <details class="vinfo"><summary>Version ${VERSION} · Was ist neu</summary><ul>${CHANGELOG.map(c=>`<li><b>${c[0]}</b> – ${esc(c[1])}</li>`).join('')}</ul></details>
    <h3>Tipps</h3><p class="note">Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Als App gestartet bleiben die Daten dauerhaft und Standort/Kamera funktionieren.<br><br>KML lässt sich in Google My Maps oder Google Earth importieren, GPX in Navi- und Wander-Apps. Ein Backup kannst du auf einem zweiten Gerät einlesen; vorhandene Spots werden zusammengeführt.</p>`,true)}
@@ -1766,7 +1777,7 @@ function renderShoot(id,tb){const x=shoot(id);if(!x)return renderShoots();if(tb)
     const p=S.poses.get(t.pose);if(!p)return '';
     return `<div class="shot ${t.done?'done':''}">${tm}<div class="stx2"><button class="sth" data-sh="runat" data-i="${i}">${poseImg(p)}</button><div class="stx"><b>${esc(p.title)}</b><span>${esc(p.guide||'')}</span>
       <button class="okt ${t.done?'on':''}" data-sh="toggle" data-i="${i}">${ic('check')} ${t.done?'Erledigt':'Abhaken'}</button></div></div>${ctl}</div>`};
-  const tab=shTabs(x).some(r=>r[0]===S.shootTab)?S.shootTab:'ov',av=S.bz&&x.date&&!x.wedDay?bzBusy(x.date,x.id).filter(q=>!q.soft):[];
+  const tab=shTabs(x).some(r=>r[0]===S.shootTab)?S.shootTab:'ov',av=S.bz&&x.date&&!x.wedDay?bzBusy(x.date,x.id,shRng(x)).filter(q=>!q.soft):[];
   const T={
    ov:()=>`${shNextHTML(x,{n,d,sp,hasT})}${av.length?`<div class="wwarn">${ic('alert')}<div><b>Terminkonflikt:</b> ${av.map(q=>esc(q.t.replace(/^\S+\s/,''))).join(' · ')}</div></div>`:''}
      <div class="qa"><button class="q pri" data-sh="run" ${n?'':'disabled'}>${ic('play')}<span>${d&&d<n?'Fortsetzen':'Starten'}</span></button>
@@ -1789,7 +1800,7 @@ function renderShoot(id,tb){const x=shoot(id);if(!x)return renderShoots();if(tb)
    ort:()=>`${(()=>{const w=x.wedId&&wed(x.wedId),q=w&&wedPlaces(w).find(p=>p.id===x.wpl);return q?`<div class="card rl" style="margin-top:10px"><div class="rp"><div><small>Ort · ${esc(lab(WPL,q.type))}</small><b>${esc(q.name||q.addr)}</b>${q.name&&q.addr?`<span>${esc(q.addr)}</span>`:''}</div><button class="mini mapb" data-mapq="${esc(JSON.stringify({name:q.name||'',addr:q.addr||''}))}">${ic('route')} Karten</button></div></div>`:''})()}
      ${sp.length?`<h3>Spot</h3>${sp.map(s=>{const p=cover(s);return `<button class="li" data-open="${s.id}"><span class="th" style="${p?`background-image:url(${url(p,'t')})`:''};--c:${envOf(s).color}">${p?'':ic('pin')}</span><span class="tx"><b>${esc(s.name)}</b><small>${esc(envNames(s).join(', '))}${s.parking?' · Parkplatz hinterlegt':''}</small></span><span class="d">${fmtDist(meDist(s))}</span></button>`}).join('')}`:`<p class="ex">Kein Spot zugeordnet – unter „Bearbeiten“ auswählen.</p>`}
      ${s0&&x.date?`<h3>Wetter am Shooting-Tag</h3><div class="card wx" id="wxShoot"></div>`:''}
-     ${S.bz&&x.date&&!x.wedDay?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Shooting-Tag')}${bzTripHTML('s',x)}`:''}`,
+     ${S.bz&&x.date&&!x.wedDay?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Shooting-Tag',shRng(x))}${bzTripHTML('s',x)}`:''}`,
    geld:()=>`${shMoneyHTML(x)}`,
    pics:()=>`${x.date&&x.date>todayISO()?`<p class="wpre">Dieser Bereich wird ab dem Shooting-Tag wichtig. Galerie-Link und Freigaben kannst du schon vorher eintragen.</p>`:''}${bkHTML('s',x)}${shGalHTML(x)}${csHTML('s',x)}`};
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.name)}</h2><div class="meta"><span class="tag">${esc(lab(STYPES,x.type))}</span><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(shootStatus(x),SSTAT)}</div></div><button class="ib" data-sh="edit" aria-label="Bearbeiten">${ic('edit')}</button>
@@ -2241,8 +2252,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.48.0',APPV='v'+VERSION;
+const VERSION='2.49.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.49.0','Kalender-Abgleich: Zweistil- und Radotage-Kalender sowie belegte Zeiten aus dem privaten iCloud-Kalender (ohne Titel) fließen in die Verfügbarkeit ein – geliefert vom Mac mini über den NAS-Sync. Überschneidet sich ein Termin nicht mit der Shooting-Zeit, ist er nur ein Hinweis. Status unter Einstellungen → Kalender-Abgleich. Neu: Hinweis auf eine neue Version erscheint in der Mitte – „OK, neu starten“ lädt die App direkt neu'],
  ['2.48.0','Shootings und Messen im neuen Aufbau wie die Hochzeiten: Fortschrittsleiste, „Als Nächstes“ und Bereiche in der Kopfzeile. Shooting: Übersicht, Ablauf (Posen, Ideen, Packliste), Ort (Licht, Wetter, Fahrt), Geld (mit Dateien), Bilder – neu mit Scrappbook-Galerie. Messe: Übersicht, Kontakte (neu: als nachgefasst markieren, Status der gebuchten Hochzeit), Vorbereitung, Auswertung – neu mit Kostenliste, Umsatz aus Messe-Kontakten, Ergebnis, Kosten pro Kontakt und Buchung'],
  ['2.47.0','Hochzeit neu geordnet: Fortschrittsleiste, „Als Nächstes“ mit passendem Knopf, Terminkonflikt-Hinweis und fünf Bereiche als Kopfzeile mit farbigen Symbolen – Übersicht, Geld (Angebot → Vertrag → Rechnungen), Planung, Bilder, Dateien. Alle bisherigen Funktionen sind in den Bereichen enthalten. Neu: Handbuch als PDF (Einstellungen → Hilfe & Handbuch) mit Inhaltsverzeichnis, Ersteinrichtung, Bedienung, Backup, Einstellungen und „Was ist neu“'],
  ['2.46.0','Unterschriebenen Vertrag hochladen (z.B. nach Adobe Sign): Knopf in der Vertragskarte der Hochzeit – Unterschriftsdatum wird aus dem Adobe-Protokoll gelesen, Status springt auf „Vertrag“, Umsatz rechnet die Anzahlung ab diesem Datum'],
@@ -2529,9 +2541,9 @@ function scheduleSync(ms=15000){if(!SY.on)return;clearTimeout(SY.t);SY.t=setTime
 async function syncNow(manual){if(!SY.on)return;if(SY.busy){SY.again=true;return}SY.busy=true;clearTimeout(SY.t);SY.t=null;syShow('Synchronisiere …');let up=0,down=0;
   try{const m=await (await syApi('/manifest')).json(),have=new Set(m.blobs||[]),recs=m.recs||{};
     const local=new Map();
-    for(const st of SYNC_STORES)for(const r of await DB.all(st)){if(st==='kv'&&r.k!=='gear'&&r.k!=='biz')continue;local.set(st+'/'+(st==='kv'?r.k:r.id),{st,id:st==='kv'?r.k:r.id,u:r.updated||r.created||1,r})}
+    for(const st of SYNC_STORES)for(const r of await DB.all(st)){if(st==='kv'&&!['gear','biz','cal'].includes(r.k))continue;local.set(st+'/'+(st==='kv'?r.k:r.id),{st,id:st==='kv'?r.k:r.id,u:r.updated||r.created||1,r,ro:st==='kv'&&r.k==='cal'})}
     const tomb=ls.get('tomb',{});for(const [k,u] of Object.entries(tomb))if(!local.has(k)){const [st,id]=k.split('/');local.set(k,{st,id,u,del:true})}
-    for(const [k,L] of local){const R=recs[k];if(R&&R.u>=L.u)continue;
+    for(const [k,L] of local){const R=recs[k];if(R&&R.u>=L.u)continue;if(L.ro)continue;
       if(L.del){await syApi(`/rec/${L.st}/${L.id}`,{method:'PUT',body:JSON.stringify({u:L.u,del:true})});up++;continue}
       const blobs=new Map(),data=sySer(L.r,L.id,'',blobs);
       for(const [bk,b] of blobs)if(!have.has(bk)){await syApi('/blob/'+bk,{method:'PUT',body:b});have.add(bk)}
@@ -2729,7 +2741,7 @@ body.addEventListener('click',async e=>{
       else x[l].push(l==='timeline'?{t:'',title:'',pl:'',addr:'',note:''}:l==='contacts'?{role:'',name:'',tel:''}:l==='places'?{id:uid(),type:'location',name:'',addr:''}:{t:'',done:false});
       await saveWed(x);wRe();if(wa.dataset.wa==='add'){const ins=body.querySelectorAll(`[data-wl^="${l}.${x[l].length-1}."]`);const f=[...ins].find(i=>i.type==='text')||ins[0];if(f)f.focus()}return}}
   const b=e.target.closest('[data-og]');if(!b)return;const a=b.dataset.og;
-  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='bkenc')return backup(true);if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
+  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='bkenc')return backup(true);if(a==='calset')return renderSettings();if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
   if(a==='wed')return renderWed(b.dataset.id);if(a==='wnach')return renderWedNach(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
   if(a==='newshoot')return renderShootEdit(null);
   if(a==='newwed'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
@@ -3087,20 +3099,21 @@ function csOverviewHTML(){const L=[...S.weds.filter(w=>!['anfrage','angebot','ab
 Object.assign(IC,{brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'});
 const BZ_DEF={home:{addr:'',lat:null,lng:null},hours:{P:8,D:8},evH:{wed:12,shoot:4,fair:10},taxPct:{P:35,D:35},share:{P:50,D:50},kmRate:0.30,costs:{},absent:[],trips:[]};
 S.bz=null;
-async function loadBz(){try{const r=await rq(DB.st('kv').get('biz'));S.bz=Object.assign(structuredClone(BZ_DEF),r?r.v:{})}catch(e){S.bz=structuredClone(BZ_DEF)}}
+async function loadBz(){try{const r=await rq(DB.st('kv').get('biz'));S.bz=Object.assign(structuredClone(BZ_DEF),r?r.v:{})}catch(e){S.bz=structuredClone(BZ_DEF)}
+  try{const c=await rq(DB.st('kv').get('cal'));S.cal=c&&c.v&&Array.isArray(c.v.ev)?c.v:null}catch(e){S.cal=null}}
 async function saveBz(){await DB.put('kv',{k:'biz',v:S.bz})}
-const bzWho=p=>p==='P'?'Pascal':'Dennis';
+const bzWho=p=>p==='P'?'Pascal':p==='D'?'Dennis':'Pascal & Dennis';
 const isoWeekStart=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const kwOf=d=>{const t=new Date(d);t.setHours(12,0,0,0);t.setDate(t.getDate()+3-((t.getDay()+6)%7));const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+((w1.getDay()+6)%7))/7)};
 
 /* Verfügbarkeit */
-function bzBusy(date,exclId){if(!date)return [];const out=[];
+function bzBusy(date,exclId,rng){if(!date)return [];const out=[];
   for(const w of S.weds)if(w.date===date&&w.id!==exclId&&w.status!=='abgesagt')out.push({k:'w',id:w.id,t:'💍 '+(w.couple||'Hochzeit'),who:'B',soft:['anfrage','angebot'].includes(w.status||'anfrage'),st:lab(WSTAT,w.status||'anfrage')});
   for(const s of S.shoots)if(s.date===date&&s.id!==exclId&&!s.wedDay&&shootStatus(s)!=='abgesagt')out.push({k:'s',id:s.id,t:'📷 '+(s.name||'Shooting'),who:s.who||'B',soft:shootStatus(s)==='anfrage',st:lab(SSTAT,shootStatus(s))});
   for(const f of S.fairs)if(f.date===date&&f.id!==exclId)out.push({k:'f',id:f.id,t:'🎪 '+(f.name||'Messe'),who:'B',soft:false,st:'Messe'});
   for(const a of (S.bz&&S.bz.absent)||[])if(a.from&&date>=a.from&&date<=(a.to||a.from))out.push({k:'a',t:'🚫 '+bzWho(a.who)+(a.note?': '+a.note:' abwesend'),who:a.who,soft:false,st:'abwesend'});
-  return out}
-function bzAvailHTML(date,exclId,title='Verfügbarkeit'){if(!date)return '';const L=bzBusy(date,exclId),hard=L.filter(x=>!x.soft),free=p=>!hard.some(x=>x.who===p||x.who==='B');
+  out.push(...calBusy(date,exclId,rng,out));return out}
+function bzAvailHTML(date,exclId,title='Verfügbarkeit',rng){if(!date)return '';const L=bzBusy(date,exclId,rng),hard=L.filter(x=>!x.soft),free=p=>!hard.some(x=>x.who===p||x.who==='B');
   
   return `<div class="card bzav ${hard.length?'bzhot':''}"><div class="bzavh"><b>${title}: ${fmtD(date)}</b><span>${hard.length?'⚠️ Konflikt':L.length?'frei · weitere Anfrage':'✓ frei'}</span></div>
    <div class="bzppl">${['P','D'].map(p=>`<span class="${free(p)?'ok':'no'}">${free(p)?'✓':'✕'} ${bzWho(p)}</span>`).join('')}</div>
@@ -4600,6 +4613,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
       if(w.price&&!w.restPaid&&n<-14&&w.status==='geliefert')out.push({hi:false,n,txt:`Restzahlung offen: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id})}}
   for(const x of S.tasks)due([x],tcat(x.cat)[1],'task',x.id);
   {const lb=ls.get('lastEncBk',0),dd2=lb?Math.floor((Date.now()-lb)/864e5):null;if((S.weds.length||S.tasks.length)&&(dd2==null||dd2>=7))out.push({hi:dd2!=null&&dd2>=14,n:-2,txt:dd2==null?'🔒 Noch kein verschlüsseltes Backup in der Cloud – jetzt sichern':`🔒 Letztes verschlüsseltes Backup vor ${dd2} Tagen – jetzt sichern`,og:'bkenc',id:''})}
+  if(S.cal&&S.cal.gen&&Date.now()-S.cal.gen>2*864e5)out.push({hi:false,n:-1,txt:`🗓 Kalender-Abgleich vom Mac mini seit ${Math.floor((Date.now()-S.cal.gen)/864e5)} Tagen nicht gelaufen`,og:'calset',id:''});
   for(const w of S.weds)if(bkNeed(w))out.push({hi:true,n:-1,txt:`💾 Bilder von ${w.couple||'der Hochzeit'} noch nicht doppelt gesichert`,og:'wed',id:w.id});
   for(const s of S.shoots)if(!s.wedDay&&bkNeed(s))out.push({hi:true,n:-1,txt:`💾 Bilder vom Shooting ${s.name||''} noch nicht doppelt gesichert`,og:'shoot',id:s.id});
   for(const v of S.gs){const st=gsState(v);if(v.exp&&(st==='offen'||st==='teil')){const n=dd(v.exp);if(n>=0&&n<=30)out.push({hi:n<=7,n,txt:`Gutschein ${v.no||''} läuft ${n===0?'heute':'in '+n+' Tagen'} ab (${eurV(gsRest(v))} offen)`,og:'gsv',id:v.id})}}
@@ -4984,6 +4998,41 @@ body.addEventListener('change',async e=>{const el=e.target.closest('[data-fc]');
   c[k]=k==='a'?(num(el.value)||''):el.value.trim();await saveFair(x);fCostSoon()});
 let fCostT=0;function fCostSoon(){clearTimeout(fCostT);fCostT=setTimeout(()=>{const a=document.activeElement;if(S.view==='fair'&&!(a&&a.closest&&a.closest('[data-fc]')))fRe()},60)}
 body.addEventListener('focusout',e=>{if(S.view==='fair'&&e.target.closest&&e.target.closest('[data-fc]'))fCostSoon()});
+
+/* ===== Kalender-Abgleich (vom Mac mini über den NAS-Sync, Datensatz kv/cal) =====
+   ev: {s,e,ad,who:'P'|'D'|'B',src,t?} – s/e lokale Zeit 'JJJJ-MM-TTTHH:MM' bzw. bei ganztägig 'JJJJ-MM-TT' (e exklusiv). Private Termine kommen ohne Titel. */
+const CAL_SRC={zweistil:'Zweistil',radotage:'Radotage',privat:'privat'};
+function shRng(x){if(x.time===''||x.time==null)return null;const t=+x.time,d=+x.duration||60;return [t-60,t+d+60]}
+const calNorm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function calNames(n){return calNorm(n).split(/\s*(?:&|\+|\bund\b|,|\/)\s*/).map(z=>z.trim()).filter(z=>z.length>=3)}
+function calBusy(date,exclId,rng,have){const C=S.cal;if(!C||!C.ev)return [];const out=[],self=exclId&&(wed(exclId)||shoot(exclId)||fair(exclId));
+  const own=[self&&(self.couple||self.name),...have.map(h=>h.t.replace(/^\S+\s/,''))].filter(Boolean).map(calNames).filter(a=>a.length);
+  for(const e of C.ev){const sd=e.s.slice(0,10);let ed=e.e?e.e.slice(0,10):sd;
+    if(e.ad){if(!(date>=sd&&date<ed))continue}else{if(e.e&&e.e.slice(11)==='00:00'&&ed>sd)ed=new Date(new Date(ed+'T12:00')-864e5).toISOString().slice(0,10);if(!(date>=sd&&date<=ed))continue}
+    if(e.src==='zweistil'&&e.t){const tt=calNorm(e.t);if(own.some(a=>a.every(z=>tt.includes(z))))continue}
+    let tm='',soft=false;if(!e.ad){const a=sd===date?(+e.s.slice(11,13))*60+(+e.s.slice(14,16)):0,b=e.e&&e.e.slice(0,10)===date?(+e.e.slice(11,13))*60+(+e.e.slice(14,16)):1440;
+      tm=` ${sd===date?e.s.slice(11,16):'00:00'}–${e.e&&e.e.slice(0,10)===date?e.e.slice(11,16):'24:00'}`;if(rng&&(b<=rng[0]||a>=rng[1]))soft=true}
+    const lab=CAL_SRC[e.src]||e.src;out.push({k:'c',t:'🗓 '+(e.t?lab+': '+e.t:(e.who==='D'?'Dennis':'Pascal')+' '+lab+' belegt')+tm,who:e.who||'B',soft,st:soft?'anderer Zeitraum':'Kalender'})}
+  return out}
+function calStatusHTML(){const C=S.cal;if(!C)return `<p class="note">Noch nicht eingerichtet. Der Mac mini liest eure Kalender (Zweistil, Radotage, privat) und schickt nur die Termine bzw. belegten Zeiten über das NAS hierher. Private Termine kommen ohne Titel. Einrichtung: Handbuch, Kapitel „Kalender-Abgleich“.</p>`;
+  const age=Math.floor((Date.now()-(C.gen||0))/36e5),S0=C.src||{};
+  return `<div class="card fkz">${Object.entries(S0).map(([k,v])=>`<div><span>${esc(v.label||CAL_SRC[k]||k)}</span><b>${v.ok===false?'⚠️ Fehler':(v.n||0)+(k==='privat'?' belegte Zeiten':' Termine')}</b></div>`).join('')}<div><span>Letzter Abgleich</span><b class="${age>=48?'ovd':''}">${C.gen?new Date(C.gen).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–'}</b></div></div>
+   <p class="note">Die Termine fließen in die Verfügbarkeit bei Hochzeiten, Shootings und Messen ein. Überschneidet sich ein Termin nicht mit der Shooting-Zeit (±1 Std. für die Anfahrt), erscheint er nur als Hinweis.</p>`}
+
+/* ===== Neue Version: Hinweis in der Mitte, OK startet neu ===== */
+const verNum=v=>String(v||'').split('.').map(n=>+n||0).reduce((a,n)=>a*1000+n,0);
+let updShown='';
+async function checkUpdate(){try{if(!navigator.onLine)return;const t=await (await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text();
+  const v=(t.match(/VERSION='([\d.]+)'/)||[])[1];if(!v||verNum(v)<=verNum(VERSION)||updShown===v)return;
+  const m=t.match(/CHANGELOG=\[\s*\['[\d.]+',\s*'((?:[^'\\]|\\.)*)'/),txt=m?m[1].replace(/\\'/g,"'"):'';showUpdate(v,txt)}catch(e){}}
+function showUpdate(v,txt){if($('#updM'))return;updShown=v;const d=document.createElement('div');d.id='updM';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','updT');
+  d.innerHTML=`<div class="updb"><img src="icon-180.png" alt="" width="56" height="56"><b id="updT">Neue Version ${esc(v)}</b><span>Die App wurde aktualisiert. Mit OK startet sie neu – deine Daten bleiben erhalten.</span>${txt?`<p>${esc(txt.length>220?txt.slice(0,217)+'…':txt)}</p>`:''}<button class="btn acc" id="updOk">OK, neu starten</button><button class="lnk" id="updLater">Später</button></div>`;
+  document.body.appendChild(d);setTimeout(()=>{const b=$('#updOk');if(b)b.focus()},50);
+  $('#updOk').onclick=async()=>{$('#updOk').disabled=true;$('#updOk').textContent='Startet neu …';try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.update();const w=r.installing||r.waiting;if(w)await new Promise(res=>{const t=setTimeout(res,4000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);res()}})})}}catch(e){}location.reload()};
+  $('#updLater').onclick=()=>d.remove()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setInterval(checkUpdate,30*60*1000);setTimeout(checkUpdate,8000);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(checkUpdate,500));
 
 }
 </script>

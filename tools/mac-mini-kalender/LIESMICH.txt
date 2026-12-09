@@ -1,0 +1,18 @@
+Zweistil Kalender-Abgleich
+==========================
+Liest den Zweistil- und den Radotage-Kalender (Google) und die belegten Zeiten aus deinem
+privaten iCloud-Kalender und schickt sie über den NAS-Sync in die Zweistil-App.
+Private Termine verlassen den Mac mini ohne Titel, Ort und Notizen – nur „belegt von–bis“.
+
+Einrichten (einmalig, im Terminal):
+  bash ~/Library/Mobile\ Documents/com~apple~CloudDocs/Zweistil-Kalender/installieren.command
+
+Du brauchst dafür:
+  1. Sync-Adresse und Sync-Schlüssel der App (Einstellungen → Sync mit dem NAS)
+  2. Google Kalender → Einstellungen → Kalender „Zweistil“ → Kalender integrieren →
+     „Geheime Adresse im iCal-Format“ (dasselbe für „Radotage“)
+  3. Deine Apple-ID und ein App-spezifisches Passwort:
+     appleid.apple.com → Anmeldung und Sicherheit → App-spezifische Passwörter → „Zweistil Kalender“
+
+Alle Zugangsdaten landen nur im Schlüsselbund dieses Macs.
+Status: status.txt in diesem Ordner. Entfernen: entfernen.command.

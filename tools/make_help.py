@@ -180,6 +180,12 @@ story += [H2('Wiederherstellen')]
 story += N('Einstellungen → <b>„Backup einlesen (.json / .zwbk)“</b>.', 'Datei wählen – bei .zwbk wird das gespeicherte Passwort versucht, sonst fragt die App danach.', 'Vorhandene Einträge werden zusammengeführt.')
 story += [TIP('Einmal im Quartal testweise wiederherstellen: Datei öffnen, Passwort eingeben, abbrechen. Kommt keine Fehlermeldung, ist das Backup lesbar.')]
 
+story += [CondPageBreak(70 * mm), H2('Kalender-Abgleich')]
+story += [P('Damit die Verfügbarkeit stimmt, liest der Mac mini alle 30 Minuten eure Kalender und schickt die Termine über den NAS-Sync in die App: den Zweistil- und den Radotage-Kalender (Google) mit Titel, aus dem privaten iCloud-Kalender nur die belegten Zeiten – ohne Titel, Ort und Notizen. Die Zugangsdaten liegen nur im Schlüsselbund des Mac mini.')]
+story += N('Auf dem Mac mini im Terminal: <b>bash ~/Library/Mobile\\ Documents/com~apple~CloudDocs/Zweistil-Kalender/installieren.command</b>.',
+           'Abgefragt werden: Sync-Adresse und Sync-Schlüssel (aus der App), die „Geheime Adresse im iCal-Format“ der Google-Kalender Zweistil und Radotage sowie Apple-ID und ein App-spezifisches Passwort (appleid.apple.com).',
+           'Die Einrichtung macht einen Testlauf und startet den Abgleich. Status: Einstellungen → Kalender-Abgleich in der App.')
+story += [TIP('Termine, die sich nicht mit der Shooting-Zeit überschneiden (±1 Stunde Anfahrt), erscheinen nur als Hinweis. Läuft der Abgleich zwei Tage nicht, meldet sich die App unter „Zu beachten“.')]
 story += [PageBreak(), H1('5 · Datenschutz')]
 story += L('Kundendaten liegen auf euren Geräten und eurem NAS – nicht bei fremden Cloud-Diensten.', 'Zugriff von unterwegs nur über das eigene VPN; Dennis erreicht über das VPN nur den Sync.', 'Papierkram-Zugang nur auf dem NAS; die App legt dort ausschließlich Entwürfe an.', 'Freigaben fürs Portfolio werden je Hochzeit dokumentiert und können widerrufen werden.')
 
@@ -203,7 +209,7 @@ for v, t in CHANGELOG[:18]:
 
 story += [H1('8 · Hilfe bei Problemen')]
 story += TABLE([['Problem', 'Lösung'],
-                ['Neue Version wird nicht angezeigt', 'App ganz schließen und neu öffnen; ggf. zweimal.'],
+                ['Neue Version', 'Die App meldet sich in der Mitte mit „Neue Version“ – „OK, neu starten“ lädt sie sofort neu. Daten bleiben erhalten.'],
                 ['Sync läuft nicht', 'VPN verbunden? Unterwegs ohne VPN ist das NAS nicht erreichbar.'],
                 ['Datei „noch nicht da“', 'Kurz synchronisieren – große Dateien kommen etwas später an.'],
                 ['Daten weg nach iPhone-Aufräumen', 'App immer vom Home-Bildschirm starten und „Speicher dauerhaft machen“; Backup einlesen.'],
