@@ -2256,8 +2256,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.50.0',APPV='v'+VERSION;
+const VERSION='2.50.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.50.1','NAS-Sync beim ersten Verbinden robuster: lädt vier Einträge gleichzeitig, zeigt den Fortschritt („x von y“), versucht Fehlgeschlagenes dreimal und macht beim nächsten Sync dort weiter, statt bei einem einzelnen Fehler ganz abzubrechen'],
  ['2.50.0','Nachbetreuung und Netzwerk: Pro Hochzeit unter „Bilder → Nachbetreuung“ – Bewertung nach zwei Wochen freundlich nachfassen, Gruß zum Hochzeitstag mit Hinweis eine Woche vorher, beim ersten Jahrestag auf Wunsch mit Angebot für ein Folge-Shooting; per WhatsApp oder Mail, Texte als Vorlage. Neuer Orga-Bereich „Netzwerk“: Locations mit Licht, Spots, Regenplan, Regeln und Parken sowie Dienstleister mit Kontakt, Notizen und Empfehlung; in der Hochzeit unter „Planung“ zuordnen, Locations werden am Ortsnamen erkannt, „Zusammen bei“ zeigt gemeinsame Hochzeiten; mit Dennis geteilt und in der Suche. Büro: Steuer-Rücklage und Kleinunternehmer-Grenze rechnen jetzt vollständig mit Papierkram wie eure EÜR – Einnahmen aus allen bezahlten Rechnungen nach Zahlungseingang (auch Gutscheine und Rechnungen ohne Hochzeit in der App), Ausgaben aus allen Belegen, automatisch geladen; Abschreibung und Fahrten aus der App nur noch auf Wunsch zusätzlich'],
  ['2.49.0','Kalender-Abgleich: Zweistil- und Radotage-Kalender sowie belegte Zeiten aus dem privaten iCloud-Kalender (ohne Titel) fließen in die Verfügbarkeit ein – geliefert vom Mac mini über den NAS-Sync. Überschneidet sich ein Termin nicht mit der Shooting-Zeit, ist er nur ein Hinweis. Status unter Einstellungen → Kalender-Abgleich. Neu: Hinweis auf eine neue Version erscheint in der Mitte – „OK, neu starten“ lädt die App direkt neu'],
  ['2.48.0','Shootings und Messen im neuen Aufbau wie die Hochzeiten: Fortschrittsleiste, „Als Nächstes“ und Bereiche in der Kopfzeile. Shooting: Übersicht, Ablauf (Posen, Ideen, Packliste), Ort (Licht, Wetter, Fahrt), Geld (mit Dateien), Bilder – neu mit Scrappbook-Galerie. Messe: Übersicht, Kontakte (neu: als nachgefasst markieren, Status der gebuchten Hochzeit), Vorbereitung, Auswertung – neu mit Kostenliste, Umsatz aus Messe-Kontakten, Ergebnis, Kosten pro Kontakt und Buchung'],
@@ -2553,9 +2554,12 @@ async function syncNow(manual){if(!SY.on)return;if(SY.busy){SY.again=true;return
       const blobs=new Map(),data=sySer(L.r,L.id,'',blobs);
       for(const [bk,b] of blobs)if(!have.has(bk)){await syApi('/blob/'+bk,{method:'PUT',body:b});have.add(bk)}
       await syApi(`/rec/${L.st}/${L.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:L.u,data})});up++}
-    for(const [k,R] of Object.entries(recs)){const L=local.get(k);if(L&&L.u>=R.u)continue;const i=k.indexOf('/'),st=k.slice(0,i),id=k.slice(i+1);if(!SYNC_STORES.includes(st))continue;
-      if(R.del){if(L&&!L.del){await DB.del(st,id,true);down++}continue}
-      const rec=await syDeser(await (await syApi(`/rec/${st}/${id}`)).json());rec.updated=R.u;await DB.put(st,rec,true);tombSet(k,0);down++}
+    const todo=[];for(const [k,R] of Object.entries(recs)){const L=local.get(k);if(L&&L.u>=R.u)continue;const i=k.indexOf('/'),st=k.slice(0,i),id=k.slice(i+1);if(!SYNC_STORES.includes(st))continue;
+      if(R.del){if(L&&!L.del){await DB.del(st,id,true);down++}continue}todo.push({k,R,st,id})}
+    let fail=0,done=0,lastErr='';const big=todo.length>15;
+    const one=async t=>{for(let a=0;a<3;a++){try{const rec=await syDeser(await (await syApi(`/rec/${t.st}/${t.id}`)).json());rec.updated=t.R.u;await DB.put(t.st,rec,true);tombSet(t.k,0);down++;return}catch(e){lastErr=e.message;await new Promise(r=>setTimeout(r,800*(a+1)))}}fail++};
+    for(let i=0;i<todo.length;i+=4){await Promise.all(todo.slice(i,i+4).map(one));done=Math.min(todo.length,i+4);if(big)syShow(`Lade vom NAS … ${done} von ${todo.length}${fail?` (${fail} fehlgeschlagen)`:''}`)}
+    if(fail){if(down)await reloadAll();throw new Error(`${fail} von ${todo.length} Einträgen konnten nicht geladen werden (${lastErr}) – der nächste Sync macht dort weiter`)}
     ls.set('syncLast',Date.now());ls.set('lastBackup',Date.now());ls.set('chg',0);
     if(down)await reloadAll();
     syShow(up||down?`Fertig: ${up} hochgeladen, ${down} vom NAS übernommen.`:'Alles aktuell.');
