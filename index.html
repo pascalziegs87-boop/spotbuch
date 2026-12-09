@@ -614,6 +614,10 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 .bzk .kv span small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .bzchk{display:flex;gap:8px;align-items:center;cursor:pointer}
 .bzchk input{width:18px;height:18px;margin:0}
+.belck{display:block;font-size:12px;color:#2f8f6a;margin-top:2px}.belck.dev{color:#c0392b;font-weight:600}
+.belckc{margin:10px 0}.belckc.dev{box-shadow:inset 0 0 0 2px #e8a29a}.belckh{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:13px}
+.beljr{padding:4px 6px}.beljl{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.beljl:last-child{border-bottom:0}.beljl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.beljl i{grid-column:2;font-style:normal;font-size:11.5px;color:var(--c)}.beljl span:last-child{grid-column:3;font-size:12px;color:var(--mute);text-align:right}
 @media (min-width:1100px){
  #dnav{display:flex;flex-direction:column;gap:1px;position:fixed;left:0;top:0;bottom:0;width:232px;z-index:730;background:var(--panel);border-right:1px solid var(--line);padding:calc(var(--st) + 18px) 12px 14px;overflow-y:auto;box-sizing:border-box}
  .dnt{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;font-weight:750;font-size:18px;letter-spacing:-.3px}
@@ -2300,8 +2304,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.51.0',APPV='v'+VERSION;
+const VERSION='2.52.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.52.0','Belege: Buchungsprüfung und Journal – jeder Beleg wird mit den Belegen desselben Lieferanten der letzten zwei Jahre in Papierkram verglichen (bisherige Kategorie als Vorschlag, mit einem Tipp übernehmen); Hinweise bei mehr als 800 € (Abschreibung) und Bewirtung; neuer Reiter „Abweichungen“ mit Hinweis auf der Startseite; „Journal“ zeigt pro Monat, was eingegangen, angelegt, doppelt oder abweichend ist'],
  ['2.51.0','Desktop im Werkbank-Stil (ab 1100 px): dunkle Leiste links mit großen Symbolen; ab 1200 px Liste und Detail nebeneinander für Hochzeiten, Shootings, Messen und Netzwerk – mit Suche, „Neu“ und Filter Anstehend/Erledigt/Alle; größere Bereichs-Reiter in Hochzeiten, Shootings und Messen. Die Handy-Ansicht bleibt unverändert'],
  ['2.50.1','NAS-Sync beim ersten Verbinden robuster: lädt vier Einträge gleichzeitig, zeigt den Fortschritt („x von y“), versucht Fehlgeschlagenes dreimal und macht beim nächsten Sync dort weiter, statt bei einem einzelnen Fehler ganz abzubrechen'],
  ['2.50.0','Nachbetreuung und Netzwerk: Pro Hochzeit unter „Bilder → Nachbetreuung“ – Bewertung nach zwei Wochen freundlich nachfassen, Gruß zum Hochzeitstag mit Hinweis eine Woche vorher, beim ersten Jahrestag auf Wunsch mit Angebot für ein Folge-Shooting; per WhatsApp oder Mail, Texte als Vorlage. Neuer Orga-Bereich „Netzwerk“: Locations mit Licht, Spots, Regenplan, Regeln und Parken sowie Dienstleister mit Kontakt, Notizen und Empfehlung; in der Hochzeit unter „Planung“ zuordnen, Locations werden am Ortsnamen erkannt, „Zusammen bei“ zeigt gemeinsame Hochzeiten; mit Dennis geteilt und in der Suche. Büro: Steuer-Rücklage und Kleinunternehmer-Grenze rechnen jetzt vollständig mit Papierkram wie eure EÜR – Einnahmen aus allen bezahlten Rechnungen nach Zahlungseingang (auch Gutscheine und Rechnungen ohne Hochzeit in der App), Ausgaben aus allen Belegen, automatisch geladen; Abschreibung und Fahrten aus der App nur noch auf Wunsch zusätzlich'],
@@ -2796,7 +2801,7 @@ body.addEventListener('click',async e=>{
       else x[l].push(l==='timeline'?{t:'',title:'',pl:'',addr:'',note:''}:l==='contacts'?{role:'',name:'',tel:''}:l==='places'?{id:uid(),type:'location',name:'',addr:''}:{t:'',done:false});
       await saveWed(x);wRe();if(wa.dataset.wa==='add'){const ins=body.querySelectorAll(`[data-wl^="${l}.${x[l].length-1}."]`);const f=[...ins].find(i=>i.type==='text')||ins[0];if(f)f.focus()}return}}
   const b=e.target.closest('[data-og]');if(!b)return;const a=b.dataset.og;
-  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='segnw'){S.nwQ='';return renderNet()}if(a==='care')return renderCare(b.dataset.id);if(a==='bkenc')return backup(true);if(a==='calset')return renderSettings();if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
+  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='segnw'){S.nwQ='';return renderNet()}if(a==='belabw'){BEL.f='abw';return renderBelege()}if(a==='care')return renderCare(b.dataset.id);if(a==='bkenc')return backup(true);if(a==='calset')return renderSettings();if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
   if(a==='wed')return renderWed(b.dataset.id);if(a==='wnach')return renderWedNach(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
   if(a==='newshoot')return renderShootEdit(null);
   if(a==='newwed'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
@@ -4427,16 +4432,17 @@ async function belApi(path,{method='GET',json}={}){if(!SY.on)throw new Error('Er
 async function belLoad(force){if(!SY.on)return null;if(!force&&BEL.d&&Date.now()-BEL.at<60e3)return BEL.d;try{const d=await belApi('list');if(!d||!Array.isArray(d.items))throw new Error('Beleg-Dienst auf dem NAS fehlt noch');d.rules=d.rules||[];BEL.d=d;BEL.at=Date.now()}catch(e){BEL.at=Date.now();if(force)throw e}return BEL.d}
 const belOpen=()=>BEL.d?BEL.d.items.filter(i=>i.state==='pruefen').length:0;
 const belAmt=i=>i.f&&i.f.total!=null?eurV(+i.f.total):'–';
-function belRow(i){const s=BST[i.state]||[i.state,'#888'],f=i.f||{};return `<button class="belr" data-bl="item" data-id="${i.id}"><span class="belm"><b>${esc(i.label_full||i.label||f.supplier||(i.mail&&i.mail.from)||(i.doc&&i.doc.name)||'Beleg')}</b><small>${esc([f.date?deDate(f.date):'',i.mail?String(i.mail.to||i.mail.from||'').split('@')[0]+' · '+(i.mail.subject||''):'aus der App'].filter(Boolean).join(' · '))}</small>${i.why?`<small class="belw">${esc(i.why)}</small>`:''}</span><span class="belv"><b>${belAmt(i)}</b><i style="--c:${s[1]}">${s[0]}</i></span></button>`}
+function belRow(i){const s=BST[i.state]||[i.state,'#888'],f=i.f||{};return `<button class="belr" data-bl="item" data-id="${i.id}"><span class="belm"><b>${esc(i.label_full||i.label||f.supplier||(i.mail&&i.mail.from)||(i.doc&&i.doc.name)||'Beleg')}</b><small>${esc([f.date?deDate(f.date):'',i.mail?String(i.mail.to||i.mail.from||'').split('@')[0]+' · '+(i.mail.subject||''):'aus der App'].filter(Boolean).join(' · '))}</small>${i.why?`<small class="belw">${esc(i.why)}</small>`:''}${belChkLine(i)}</span><span class="belv"><b>${belAmt(i)}</b><i style="--c:${s[1]}">${s[0]}</i></span></button>`}
 async function renderBelege(force){S.view='belege';const d=BEL.d;
   if(!d||force){if(!d)showSheet(`<div class="hd"><button class="ib" data-act="close" aria-label="Zurück">${ic('back')}</button><div style="flex:1"><h2>Belege</h2></div></div><p class="ex">Wird geladen …</p>`,true);
     try{await belLoad(true)}catch(e){return showSheet(`<div class="hd"><button class="ib" data-act="close" aria-label="Zurück">${ic('back')}</button><div style="flex:1"><h2>Belege</h2></div></div><div class="card"><b>Nicht erreichbar</b><p class="ex">${esc(e.message)}</p><button class="btn" data-bl="reload">Nochmal</button></div>`,true)}if(S.view!=='belege')return}
-  const L=BEL.d.items,cnt=k=>L.filter(i=>k==='alle'||i.state===k||(k==='neu'&&i.state==='arbeit')).length,F=BEL.f,show=L.filter(i=>F==='alle'||i.state===F||(F==='neu'&&i.state==='arbeit'));
-  const tabs=[['pruefen','Zu prüfen'],['neu','In Arbeit'],['angelegt','Angelegt'],['doppelt','Doppelt'],['ignoriert','Ignoriert'],['alle','Alle']];
+  const L=BEL.d.items,cnt=k=>k==='abw'?belDev():k==='journal'?0:L.filter(i=>k==='alle'||i.state===k||(k==='neu'&&i.state==='arbeit')).length,F=BEL.f,show=F==='abw'?L.filter(i=>S.belChk&&S.belChk[i.id]&&S.belChk[i.id].dev&&i.state!=='ignoriert'):L.filter(i=>F==='alle'||i.state===F||(F==='neu'&&i.state==='arbeit'));
+  const tabs=[['pruefen','Zu prüfen'],['abw','Abweichungen'],['neu','In Arbeit'],['angelegt','Angelegt'],['doppelt','Doppelt'],['ignoriert','Ignoriert'],['alle','Alle'],['journal','Journal']];
   showSheet(`<div class="hd"><button class="ib" data-act="close" aria-label="Zurück">${ic('back')}</button><div style="flex:1"><h2>Belege</h2><div class="meta"><span>Aus Mail &amp; App, vorkontiert für Papierkram</span></div></div><button class="ib" data-bl="reload" aria-label="Aktualisieren">${ic('refresh')}</button></div>
    <div class="belact"><label class="btn acc">${ic('cam')} Beleg hinzufügen<input type="file" id="belFile" accept="image/*,application/pdf,.xml" multiple hidden></label><button class="btn" data-bl="rules">${ic('list')} Regeln (${BEL.d.rules.length})</button></div>
    <div class="belt">${tabs.map(([k,l])=>{const n=cnt(k);return `<button class="chip ${F===k?'on':''}" data-bl="tab" data-k="${k}">${l}${n&&k!=='alle'?` <b>${n}</b>`:''}</button>`}).join('')}</div>
-   <div class="bell">${show.length?show.map(belRow).join(''):`<p class="ex" style="text-align:center;padding:24px 0">${F==='pruefen'?'Nichts zu prüfen 👍':'Keine Belege'}</p>`}</div>`,true)}
+   ${F==='journal'?`<div class="belj">${belJournalHTML()}</div>`:`<div class="bell">${show.length?show.map(belRow).join(''):`<p class="ex" style="text-align:center;padding:24px 0">${F==='pruefen'?'Nichts zu prüfen 👍':F==='abw'?(S.belChkRun?'Wird geprüft …':'Keine Abweichungen 👍'):'Keine Belege'}</p>`}</div>`}${pkOn()?`<p class="ex">Buchungsprüfung: Vergleich mit euren Belegen der letzten zwei Jahre in Papierkram. ${S.belChkRun?'Läuft …':'<button class="lnk" data-bl="chk">Neu prüfen</button>'}</p>`:''}`,true);
+  if(pkOn()&&!S.belChkRun&&(!S.belChkAt||Date.now()-S.belChkAt>10*60e3)){S.belChkAt=Date.now();belCheckAll()}}
 function belItem(id){return BEL.d&&BEL.d.items.find(i=>i.id===id)}
 
 const BELPV={};
@@ -4445,7 +4451,7 @@ async function belPages(d){if(BELPV[d.fn])return BELPV[d.fn];const bl=await belA
   else if(/pdf/.test(d.mime)){const P=await import('./vendor/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',location.href).href;const doc=await P.getDocument({data:new Uint8Array(await bl.arrayBuffer())}).promise;
     for(let n=1;n<=Math.min(doc.numPages,8);n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pages.push(c.toDataURL('image/jpeg',.85))}}
   return BELPV[d.fn]=pages}
-async function belPreview(i){const el=$('#belPvI');if(!el)return;try{const pg=await belPages(i.doc);if(S.view!=='belItem'||S.belId!==i.id)return;const e2=$('#belPvI');if(!e2)return;
+async function belPreview(i){const el=$('#belPvI');if(!el)return;if(!i.doc||!i.doc.fn){el.innerHTML='<p class="ex">Keine Datei zum Anzeigen.</p>';return}try{const pg=await belPages(i.doc);if(S.view!=='belItem'||S.belId!==i.id)return;const e2=$('#belPvI');if(!e2)return;
   e2.innerHTML=pg.length?pg.map(u=>`<img src="${u}" alt="Beleg" data-bl="zoom">`).join(''):'<p class="ex">Keine Vorschau – Datei über den Knopf unten öffnen.</p>'}catch(e){const e2=$('#belPvI');if(e2)e2.innerHTML=`<p class="ex">Vorschau nicht möglich: ${esc(e.message)}</p>`}}
 function belFull(){const i=belItem(S.belId),pg=i&&i.doc&&BELPV[i.doc.fn];if(!pg||!pg.length)return toast('Vorschau lädt noch');viewPages(pg)}
 async function pdfPages(blob,max=12){const P=await import('./vendor/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',location.href).href;const doc=await P.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise,out=[];for(let n=1;n<=Math.min(doc.numPages,max);n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(c.toDataURL('image/jpeg',.85))}return out}
@@ -4460,6 +4466,7 @@ function renderBelItem(id){const i=belItem(id);if(!i)return renderBelege();S.vie
    <div class="belsplit"><div class="belpv"><div class="belpvi" id="belPvI"><p class="ex">Vorschau lädt …</p></div><button type="button" class="belzoom" data-bl="zoom">${ic('plus')} Groß ansehen</button></div><div class="belform">
    ${i.mail?`<div class="card belmail"><small>Mail an ${esc(i.mail.to)}</small><b>${esc(i.mail.subject||'(ohne Betreff)')}</b><small>von ${esc(i.mail.from)}</small></div>`:''}
    <div class="belfiles">${i.files.map(x=>`<button class="btn sm" data-bl="file" data-fn="${esc(x.fn)}">${ic('list')} ${esc(x.name)}</button>`).join('')}</div>
+   ${belChkCard(i)}
    ${dup?`<div class="card"><b>Doppelt zu:</b> ${esc(dup.label_full||dup.doc.name)} (${BST[dup.state]?BST[dup.state][0]:dup.state})</div>`:''}${i.dup_pk?`<div class="card"><b>Steht schon in Papierkram.</b> <button class="lnk" data-bl="pk" data-pk="${i.dup_pk}">Dort öffnen</button></div>`:''}
    <div class="tkg">
     <label class="tkr"><span class="tkl1">Lieferant</span><input class="pkin" data-bf="supplier" value="${esc(f.supplier||'')}" ${done?'disabled':''}></label>
@@ -4496,7 +4503,9 @@ body.addEventListener('change',async e=>{const t=e.target;
   try{const files=[];for(const f0 of fs){const f=await pkShrink(f0);const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(f)});files.push({name:f.name||'beleg.jpg',mime:f.type,b64})}
     const r=await belApi('inbox',{method:'POST',json:{src:'app',files}});toast(`${r.items.length} Beleg${r.items.length===1?'':'e'} im Eingang – wird automatisch ausgelesen`);BEL.f='neu';await belLoad(true);renderBelege()}catch(err){toast(err.message)}finally{busy(false)}});
 body.addEventListener('click',async e=>{const b=e.target.closest('[data-bl]');if(!b)return;const a=b.dataset.bl;
-  if(a==='zoom')return belFull();if(a==='reload')return renderBelege(true);if(a==='tab'){BEL.f=b.dataset.k;return renderBelege()}if(a==='item')return renderBelItem(b.dataset.id);
+  if(a==='zoom')return belFull();if(a==='reload')return renderBelege(true);
+  if(a==='chk'){S.belChkAt=Date.now();belCheckAll(true);toast('Prüfung läuft – Ergebnis erscheint gleich');if(S.view==='belege'){const sc=body.scrollTop;renderBelege();body.scrollTop=sc}return}
+  if(a==='sug'){const el=body.querySelector('[data-bf=cat]');if(el){el.value=b.dataset.c;toast('Kategorie übernommen – mit „Als Entwurf anlegen“ speichern')}return}if(a==='tab'){BEL.f=b.dataset.k;return renderBelege()}if(a==='item')return renderBelItem(b.dataset.id);
   if(a==='back'){S.belR=null;return renderBelege()}if(a==='rules'){S.belR=null;return renderBelRules()}
   if(a==='pk')return window.open(pkLink('exp',b.dataset.pk),'_blank');
   if(a==='file'){busy(true);try{const bl=await belApi('file/'+b.dataset.fn);window.open(URL.createObjectURL(bl),'_blank')}catch(err){toast(err.message)}finally{busy(false)}return}
@@ -4679,6 +4688,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
       if(n<-28&&!DONE.has(w.status))out.push({hi:n<-56,n,txt:`Noch nicht geliefert: ${w.couple||'Hochzeit'} – Hochzeit war vor ${-n} Tagen`,og:'wed',id:w.id});
       if(w.price&&!w.restPaid&&n<-14&&w.status==='geliefert')out.push({hi:false,n,txt:`Restzahlung offen: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id})}}
   for(const w of S.weds)for(const c of careAlerts(w))out.push({...c,og:'care',id:w.id});
+  {const n=typeof belDev==='function'?belDev():0;if(n)out.push({hi:false,n:0,txt:`🧾 ${n} Beleg${n===1?'':'e'} weich${n===1?'t':'en'} von früheren Buchungen ab – prüfen`,og:'belabw',id:''})}
   for(const x of S.tasks)due([x],tcat(x.cat)[1],'task',x.id);
   {const lb=ls.get('lastEncBk',0),dd2=lb?Math.floor((Date.now()-lb)/864e5):null;if((S.weds.length||S.tasks.length)&&(dd2==null||dd2>=7))out.push({hi:dd2!=null&&dd2>=14,n:-2,txt:dd2==null?'🔒 Noch kein verschlüsseltes Backup in der Cloud – jetzt sichern':`🔒 Letztes verschlüsseltes Backup vor ${dd2} Tagen – jetzt sichern`,og:'bkenc',id:''})}
   if(S.cal&&S.cal.gen&&Date.now()-S.cal.gen>2*864e5)out.push({hi:false,n:-1,txt:`🗓 Kalender-Abgleich vom Mac mini seit ${Math.floor((Date.now()-S.cal.gen)/864e5)} Tagen nicht gelaufen`,og:'calset',id:''});
@@ -4861,6 +4871,52 @@ $('#dlist').addEventListener('click',async e=>{const b=e.target.closest('[data-d
     if(k==='n'){const v={id:uid(),type:'location',name:'',created:Date.now()};S.vndBack='';await saveVnd(v);return renderVndEdit(v.id)}}});
 $('#dlist').addEventListener('input',e=>{if(e.target.dataset.dl!=='q')return;S.dlQ=e.target.value;clearTimeout(S.dlT);S.dlT=setTimeout(dlRender,180)});
 addEventListener('resize',()=>{dlLast='';dlRender()});
+
+/* ---------- Buchungs-Prüfung & Journal: Vorschlag aus früheren Papierkram-Belegen ---------- */
+const belNorm=s=>String(s||'').toLowerCase().replace(/\b(gmbh|ag|se|kg|co|ug|ltd|inc|llc|bv|sarl|s\.a\.|e\.k\.|ohg|europe|deutschland|germany|ireland|eu)\b/g,' ').replace(/[^a-z0-9äöüß]+/g,' ').trim().split(' ').filter(w=>w.length>1).slice(0,2).join(' ');
+async function belHist(force){if(!pkOn())return null;const H=S.belH;if(!force&&H&&Date.now()-H.at<20*60e3)return H;
+  const y=new Date().getFullYear(),L=[];
+  for(let p=1;p<=10;p++){const r=await pkApi(`expense/vouchers?page=${p}&page_size=100&document_date_range_start=${y-2}-01-01&document_date_range_end=${y}-12-31&order_by=document_date&order_direction=desc`);const E=r.entries||[];
+    for(const v of E)if(!['canceled','draft'].includes(v.state))L.push({id:String(v.id),name:v.name||(v.supplier&&v.supplier.name)||'',date:v.document_date||'',amt:num(v.total_gross??v.amount),cat:v.category||(v.line_items&&v.line_items[0]&&v.line_items[0].category)||''});
+    if(!r.has_more&&(E.length<100||!r.page_count||p>=r.page_count))break}
+  return S.belH={at:Date.now(),list:L}}
+async function belCatOf(id){id=String(id);const C=ls.get('belCat',{});if(C[id])return C[id];
+  try{const r=await pkApi('expense/vouchers/'+id),li=r.line_items||[],cnt={};for(const l of li){const c=l.category||'';if(c)cnt[c]=(cnt[c]||0)+num(l.amount||1)}
+    const c=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||r.category||'';if(c){C[id]=c;ls.set('belCat',C)}return c}catch(e){return ''}}
+const BEL_GWG=['Anlagevermögen','Geringwertige Wirtschaftsgüter','Sofortabschreibung GWG','Abschreibungen'];
+async function belCheck(i,H){const f=i.f||{},sup=f.supplier||i.label||(i.mail&&i.mail.from)||'',key=belNorm(sup),out={hist:[],sug:'',cur:'',hints:[],dev:false,at:Date.now()};
+  if(key){const w=key.split(' '),k1=w[0].length>=4?w[0]:key,M=H.list.filter(v=>String(v.id)!==String(i.pk||'')&&(' '+belNorm(v.name)+' ').includes(' '+k1)).slice(0,4);
+    for(const v of M)out.hist.push({id:v.id,date:v.date,amt:v.amt,cat:v.cat||await belCatOf(v.id)});
+    const cnt={};out.hist.forEach(h=>{if(h.cat)cnt[h.cat]=(cnt[h.cat]||0)+1});out.sug=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||''}
+  const rule=(BEL.d.rules||[]).find(r=>r.match&&sup.toLowerCase().includes(r.match));
+  out.cur=i.state==='angelegt'&&i.pk?(await belCatOf(i.pk))||i.cat||'':i.cat||(rule&&rule.cat)||'';
+  const t=num(f.total),txt=(sup+' '+(i.label||'')+' '+((i.mail&&i.mail.subject)||'')).toLowerCase();
+  if(t>800&&!BEL_GWG.some(c=>(out.cur||'').includes(c)))out.hints.push('Über 800 € brutto: Bei Ausrüstung ist das kein Sofort-Aufwand mehr, sondern wird abgeschrieben – mit Monique klären.');
+  if(/restaurant|gastst|gasthof|café|cafe|pizzeria|bistro|bewirtung|trattoria|brauhaus/.test(txt)&&out.cur!=='Bewirtungskosten')out.hints.push('Sieht nach Bewirtung aus: Konto „Bewirtungskosten“, nur 70 % absetzbar, Anlass und Teilnehmer auf dem Beleg notieren.');
+  if(out.sug&&out.cur&&out.sug!==out.cur)out.hints.unshift(`Bisher meist als „${out.sug}“ gebucht, hier „${out.cur}“.`);
+  out.dev=out.hints.length>0;return out}
+async function belCheckAll(force){if(!pkOn()||!BEL.d||S.belChkRun)return;S.belChkRun=1;S.belChk=S.belChk||{};
+  try{const H=await belHist(force),lim=Date.now()-120*864e5,L=BEL.d.items.filter(i=>['pruefen','angelegt'].includes(i.state)&&(force||!S.belChk[i.id])&&(!i.f||!i.f.date||new Date(i.f.date).getTime()>lim)).slice(0,40);
+    for(let k=0;k<L.length;k+=3){await Promise.all(L.slice(k,k+3).map(async i=>{try{S.belChk[i.id]=await belCheck(i,H)}catch(e){}}))}}
+  catch(e){}finally{S.belChkRun=0}
+  if(S.view==='belege'){const sc=body.scrollTop;renderBelege();body.scrollTop=sc}else if(S.view==='belItem'&&S.belChk[S.belId])renderBelItem(S.belId)}
+const belDev=()=>BEL.d?BEL.d.items.filter(i=>S.belChk&&S.belChk[i.id]&&S.belChk[i.id].dev&&i.state!=='ignoriert').length:0;
+function belChkLine(i){const c=S.belChk&&S.belChk[i.id];if(!c||(!c.sug&&!c.dev))return '';
+  const t=c.dev?(c.sug&&c.cur&&c.sug!==c.cur?`bisher „${c.sug}“, jetzt „${c.cur}“`:c.hints[0].split(':')[0]):c.cur?`passt: „${c.sug}“`:`Vorschlag: „${c.sug}“`;return `<small class="belck ${c.dev?'dev':''}">${c.dev?'⚠︎ ':'✓ '}${esc(t)}</small>`}
+function belChkCard(i){const c=S.belChk&&S.belChk[i.id];if(!pkOn())return '';
+  if(!c)return `<div class="card belckc"><b>Buchungsprüfung</b><p class="ex">${S.belChkRun?'Wird mit früheren Belegen in Papierkram verglichen …':'Noch nicht geprüft.'}</p>${S.belChkRun?'':'<button class="btn sm" data-bl="chk">Jetzt prüfen</button>'}</div>`;
+  return `<div class="card belckc ${c.dev?'dev':''}"><b>${c.dev?'⚠︎ Bitte prüfen':'✓ Passt zu bisherigen Buchungen'}</b>
+   ${c.hist.length?`<div class="belckh">${c.hist.map(h=>`<span>${h.date?fmtD(h.date):''} · ${eurV(h.amt)} · <b>${esc(h.cat||'?')}</b></span>`).join('')}</div>`:'<p class="ex">Keine früheren Belege dieses Lieferanten in Papierkram.</p>'}
+   ${c.hints.map(h=>`<p class="ex" style="margin:4px 0 0">${esc(h)}</p>`).join('')}
+   ${c.sug&&c.sug!==c.cur&&i.state!=='angelegt'?`<button class="btn sm" data-bl="sug" data-c="${esc(c.sug)}">Vorschlag „${esc(c.sug)}“ übernehmen</button>`:''}
+   ${i.state==='angelegt'&&c.dev?`<p class="ex" style="margin:6px 0 0">Der Entwurf liegt schon in Papierkram – dort beim Abschließen korrigieren.</p>`:''}</div>`}
+function belJournalHTML(){const L=BEL.d.items.slice(),dt=i=>(i.f&&i.f.date)||(i.mail&&i.mail.date)||'',M={};
+  for(const i of L){const m=String(dt(i)).slice(0,7)||'ohne Datum';(M[m]=M[m]||[]).push(i)}
+  const ks=Object.keys(M).sort().reverse();
+  return ks.map(m=>{const G=M[m].sort((a,b)=>String(dt(b)).localeCompare(String(dt(a)))),n=s=>G.filter(i=>i.state===s).length,dv=G.filter(i=>S.belChk&&S.belChk[i.id]&&S.belChk[i.id].dev).length;
+    const lab=m==='ohne Datum'?m:new Date(m+'-15').toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+    return `<h3>${lab} <span class="sum">${G.length} eingegangen · ${n('angelegt')} angelegt${n('doppelt')?` · ${n('doppelt')} doppelt`:''}${dv?` · <b style="color:#c0392b">${dv} Abweichung${dv===1?'':'en'}</b>`:''}</span></h3>
+     <div class="card beljr">${G.map(i=>{const s=BST[i.state]||[i.state,'#888'],c=S.belChk&&S.belChk[i.id],f=i.f||{};return `<button class="beljl" data-bl="item" data-id="${i.id}"><span>${f.date?f.date.slice(8,10)+'.'+f.date.slice(5,7)+'.':'–'}</span><b>${esc(i.label_full||f.supplier||(i.doc&&i.doc.name)||'Beleg')}</b><span>${belAmt(i)}</span><i style="--c:${s[1]}">${s[0]}</i><span>${esc((c&&c.cur)||i.cat||'')}${c&&c.dev?' ⚠︎':''}</span></button>`}).join('')}</div>`}).join('')||'<p class="ex">Noch keine Belege.</p>'}
 
 /* ---------- Startseite „Heute“ ---------- */
 const HOME={lat:51.2197,lng:7.6273,name:'Lüdenscheid'};
