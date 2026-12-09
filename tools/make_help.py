@@ -35,7 +35,7 @@ addMapping('Z', 0, 0, 'Z'); addMapping('Z', 1, 0, 'ZB'); addMapping('Z', 0, 1, '
 SAND = colors.HexColor('#C5B1A0'); SAND_D = colors.HexColor('#8C7460'); CREAM = colors.HexColor('#F6F1EA')
 INK = colors.HexColor('#2B2B2B'); MUTE = colors.HexColor('#6B6560'); LINE = colors.HexColor('#E4DCD2')
 AREA = {'weds': '#C2417A', 'shoots': '#D9822B', 'tasks': '#3A7BD5', 'fairs': '#7A5AB8', 'spots': '#2F8F6A', 'poses': '#A0627A',
-        'studio': '#7D6B5A', 'gs': '#B8862E', 'rev': '#3F6FB5', 'buero': '#7A5CC2', 'belege': '#2B8A8A', 'card': '#444444'}
+        'studio': '#7D6B5A', 'gs': '#B8862E', 'rev': '#3F6FB5', 'buero': '#7A5CC2', 'belege': '#2B8A8A', 'card': '#444444', 'nw': '#0F8B8D', 'care': '#C2417A'}
 
 st = {}
 st['h1'] = ParagraphStyle('h1', fontName='ZB', fontSize=22, leading=27, textColor=INK, spaceBefore=0, spaceAfter=10)
@@ -85,7 +85,7 @@ story += [H1('1 · So funktioniert die App')]
 story += [Paragraph('Die Zweistil-App ist euer gemeinsames Werkzeug für alles rund um Zweistil Fotografie: Anfragen und Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine, Umsatz und Büro – dazu eure Foto-Spots, Posen und Studio-Setups.', st['lead'])]
 story += [H2('Aufbau'), P('Die App ist eine Web-App, die ihr wie eine normale App auf dem Home-Bildschirm startet. Sie funktioniert auch offline; die Daten liegen auf dem Gerät und werden über euer NAS zwischen Pascal und Dennis abgeglichen.')]
 story += L('<b>Startseite:</b> Begrüßung, Wetter und goldene Stunde, darunter die Kacheln für alle Bereiche und eine Umsatz-Übersicht. Ganz oben: <b>Suche</b> (Lupe) und <b>Einstellungen</b> (Zahnrad).',
-           '<b>Orga:</b> Hochzeiten, Shootings, Messen, Aufgaben und Gutscheine teilen sich eine Kopfzeile, über die du zwischen den Bereichen wechselst. Die Zahl an jedem Symbol zeigt, wie viel dort ansteht.',
+           '<b>Orga:</b> Hochzeiten, Shootings, Messen, Aufgaben, Gutscheine und das Netzwerk teilen sich eine Kopfzeile, über die du zwischen den Bereichen wechselst. Die Zahl an jedem Symbol zeigt, wie viel dort ansteht.',
            '<b>Zu beachten:</b> Wichtige Hinweise (fällige Aufgaben, offene Datensicherung, fälliges Backup, Terminkonflikte) erscheinen gesammelt in der Übersicht.',
            '<b>Zurück:</b> Oben links bzw. rechts führt der Pfeil eine Ebene zurück; auf dem iPhone geht auch Wischen vom linken Rand.')
 story += [H2('Globale Suche'), P('Die Lupe auf der Startseite durchsucht alles auf einmal: Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine und Spots – auch nach Orten, E-Mail, Telefon, Notizen sowie Rechnungs- und Angebotsnummern. Am Rechner öffnest du sie mit <b>⌘K</b> oder <b>/</b>, wählst mit den Pfeiltasten und öffnest mit Enter.')]
@@ -152,10 +152,21 @@ story += L('<b>Neuer Gutschein:</b> Für, Von, Wert oder Leistung, Nachricht –
            '<b>Digital:</b> eine einzige Seite mit Vorderseite, Nachricht, Gutschein-Nr., Gültigkeit und QR-Code – zum Verschicken per WhatsApp oder Mail. <b>Druck:</b> PDF mit Vorder- und Rückseite.',
            '<b>Übersicht:</b> verkauft und berechnet, nur ausgegeben, eingelöst, Restwert, Ablaufdatum. Aus Papierkram importierte Gutscheine werden nicht neu erzeugt.',
            '<b>Einlösen:</b> QR-Code scannen oder Code eingeben.')
+story += AREA_HEAD('care', 'Nachbetreuung', 'Bewertung, Hochzeitstag, Folge-Shooting')
+story += L('<b>Wo:</b> in der Hochzeit unter <b>Bilder → Nachbetreuung</b>, sobald die Galerie raus ist.',
+           '<b>Bewertung nachfassen:</b> Zwei Wochen nach der Anfrage ohne Bewertung erscheint ein Hinweis unter „Zu beachten“ – mit fertigem, freundlichem Text. „Bewertung ist da“ beendet die Erinnerung.',
+           '<b>Hochzeitstag:</b> Eine Woche vor jedem Hochzeitstag (bis zum 10.) kommt ein Hinweis mit fertigem Gruß, beim ersten Jahrestag auf Wunsch mit Angebot für ein Folge-Shooting (Paar oder Familie).',
+           '<b>Senden:</b> per WhatsApp an die hinterlegten Nummern oder per Mail. Texte lassen sich anpassen und als Vorlage speichern ({paar}, {jahre}, {angebot}, {link}).',
+           '<b>Pausieren:</b> pro Paar abschaltbar.')
+story += AREA_HEAD('nw', 'Netzwerk', 'Locations und Dienstleister')
+story += L('<b>Locations</b> mit Ansprechpartner, Adresse und Location-Wissen: Licht & Tageszeit, gute Spots, Regenplan, Regeln vor Ort (Blitz, Drohne, Zeiten), Anfahrt & Parken.',
+           '<b>Dienstleister</b> wie DJ, Floristik, Planung, Trauredner:in, Catering, Haare & Make-up – mit Kontakt, Website, Instagram, Notizen und Empfehlung (1–3 Sterne).',
+           '<b>In der Hochzeit:</b> Unter <b>Planung</b> ordnest du Dienstleister zu. Eine Location aus dem Netzwerk wird am Namen des Ortes automatisch erkannt; ihr Location-Wissen steht dann direkt in der Planung.',
+           '<b>Zusammen bei:</b> Jeder Eintrag zeigt, bei welchen Hochzeiten ihr zusammengearbeitet habt – praktisch für Empfehlungen. Das Netzwerk wird über den NAS-Sync mit Dennis geteilt und ist in der globalen Suche.')
 story += AREA_HEAD('rev', 'Umsatz', 'Was schon da ist und was noch kommt')
 story += [P('Pro Jahr und Monat: berechnet, noch zu berechnen und potenziell. Regeln: Mit Vertrag zählt die Anzahlung im Monat der Vertragsunterschrift, der Rest im Monat der Hochzeit. Gibt es eine Rechnung, zählt ihr Rechnungsdatum. Angenommene Angebote ohne Vertrag zählen mit dem Angebotsbetrag, offene Angebote als „potenziell“.')]
 story += AREA_HEAD('buero', 'Büro', 'Für euch als Kleinunternehmer')
-story += L('<b>Kleinunternehmergrenze</b> (25.000 € Vorjahr / 100.000 € laufendes Jahr) im Blick.', '<b>Fahrtenbuch:</b> Strecke berechnen, 0,30 €/km, CSV-Export.', '<b>Inventar & AfA:</b> geringwertige Wirtschaftsgüter sofort, sonst linear verteilt.', '<b>Steuer-Rücklage, Zeitplanung und Abwesenheiten</b> – Abwesenheiten erscheinen als Terminkonflikt in den Hochzeiten.')
+story += L('<b>Kleinunternehmergrenze</b> (25.000 € Vorjahr / 100.000 € laufendes Jahr) im Blick.', '<b>Fahrtenbuch:</b> Strecke berechnen, 0,30 €/km, CSV-Export.', '<b>Inventar & AfA:</b> geringwertige Wirtschaftsgüter sofort, sonst linear verteilt.', '<b>Steuer-Rücklage:</b> rechnet mit Papierkram wie eure EÜR – Einnahmen aus allen bezahlten Rechnungen (nach Zahlungseingang), Ausgaben aus allen Belegen des Jahres, automatisch geladen. Abschreibung und Fahrten aus der App nur abziehen, wenn sie nicht schon in Papierkram gebucht sind. Daraus je Person Gewinnanteil und Rücklage nach eigenem Steuersatz.', '<b>Zeitplanung und Abwesenheiten</b> – Abwesenheiten erscheinen als Terminkonflikt in den Hochzeiten.')
 story += AREA_HEAD('belege', 'Belege', 'Eingangsrechnungen sammeln')
 story += [P('Belege fotografieren oder hochladen; über den Belege-Eingang auf dem NAS kommen sie automatisch an. Regeln ordnen wiederkehrende Belege selbst zu; per Papierkram werden sie als Entwurf gebucht.')]
 story += AREA_HEAD('spots', 'Spots & Karte', 'Eure Foto-Locations')
