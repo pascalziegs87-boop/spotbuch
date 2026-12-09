@@ -641,6 +641,50 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
  .ogfab{right:max(18px,calc(50% - 636px))}
  #sheet.page .hd .pback{display:none}
 }
+@media (min-width:1100px){
+ #dnav{width:104px;background:#1b1d21;border-right:0;padding:calc(var(--st) + 14px) 8px 12px;gap:4px;align-items:center}
+ #dnav .dnt{flex-direction:column;gap:6px;padding:0 0 10px;font-size:0}
+ #dnav .dnt img{width:46px;height:46px;border-radius:13px}
+ #dnav .dns{flex-direction:column;justify-content:center;width:84px;height:62px;gap:4px;margin:0 0 6px;border:0;background:#2a2c31;color:#d8d3cc;font-size:11.5px;border-radius:14px;padding:0}
+ #dnav .dns svg.i{width:22px;height:22px}#dnav .dns .gxk{display:none}
+ #dnav .dnb{flex-direction:column;justify-content:center;gap:6px;width:88px;min-height:74px;padding:8px 2px;border-radius:16px;color:#cfc8c0;font-size:11.5px;font-weight:600;text-align:center;position:relative;line-height:1.15}
+ #dnav .dnb:hover{background:#2a2c31}
+ #dnav .dnb[aria-current=page]{background:var(--mc);color:#fff}
+ #dnav .dnb .mi{width:34px;height:34px;border-radius:10px;background:transparent;color:inherit}
+ #dnav .dnb[aria-current=page] .mi{background:transparent}
+ #dnav .dnb .mi svg.i{width:27px;height:27px}
+ #dnav .dnb em{position:absolute;top:5px;right:12px;margin:0}
+ #dnav .dnsep{width:56px;background:#3a3c41;margin:4px 0}
+ #map,.top,.chips{left:104px}
+ #sheet.page{left:104px!important}
+ #sheet:not(.page){left:116px}
+ #planner{left:116px}
+ #toast{left:calc(50% + 52px)}
+ .wtab .ti{width:44px;height:44px;border-radius:13px}.wtab .ti svg.i{width:24px;height:24px}.wtab{font-size:14px;padding-top:10px!important;padding-bottom:10px!important}
+ .wtab .wdot{left:calc(50% + 16px)}.wtab .wcnt{left:calc(50% + 14px)}
+ #dnav .dnb{min-height:66px}
+}
+@media (min-width:1200px){
+ #dlist{display:flex;flex-direction:column;position:fixed;left:104px;top:0;bottom:0;width:340px;z-index:720;background:var(--panel);border-right:1px solid var(--line);padding:calc(var(--st) + 18px) 0 0;box-sizing:border-box}
+ #dlist[hidden]{display:none}
+ body.dl #sheet.page{left:444px!important}
+ body.dl #toast{left:calc(50% + 222px)}
+ body.dl #sheet.page .hd [data-og=back],body.dl #sheet.page .hd [data-nw=back],body.dl #sheet.page .hd .pback{display:none}
+ .dlh{display:flex;align-items:center;gap:10px;padding:0 16px 10px}.dlh h2{margin:0;flex:1;font-size:22px}
+ .dln{display:flex;align-items:center;gap:6px;border:0;border-radius:10px;background:var(--mc);color:#fff;font:inherit;font-weight:650;font-size:13.5px;padding:8px 12px}.dln svg.i{width:15px;height:15px}
+ .dlq{margin:0 16px 10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+ .dlf{display:flex;gap:4px;margin:0 16px 8px;background:var(--soft);border-radius:10px;padding:3px}
+ .dlf button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:6px 0;border-radius:8px}
+ .dlf button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+ .dll{flex:1;overflow-y:auto;padding:2px 8px 16px}
+ .dli{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:9px 10px;border-radius:12px;margin-bottom:2px}
+ .dli:hover{background:var(--soft)}
+ .dli.on{background:color-mix(in srgb,var(--mc) 12%,var(--panel));box-shadow:inset 3px 0 0 var(--mc)}
+ .dld{width:42px;flex:none;text-align:center;line-height:1.1}.dld b{display:block;font-size:18px}.dld small{font-size:11.5px;color:var(--mute)}
+ .dld.n{height:36px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--mc) 14%,transparent);color:var(--mc)}.dld.n svg.i{width:19px;height:19px}
+ .dlt{flex:1;min-width:0}.dlt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlt small{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dli .stc{flex:none;font-size:11px}
+}
 </style>
 <style>
 /* Hochzeit: Bereiche */
@@ -736,7 +780,7 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
     <button class="btn" id="crossCancel">Abbrechen</button><button class="btn acc" id="crossOk">Hier setzen</button></div>
 </div>
 
-<nav id="dnav" aria-label="Navigation"></nav>
+<nav id="dnav" aria-label="Navigation"></nav><aside id="dlist" hidden aria-label="Liste"></aside>
 <div id="gx" hidden role="dialog" aria-label="Suche"><div class="gxb"><div class="gxh"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gxq" type="search" placeholder="Paar, Shooting, Aufgabe, Rechnungs-Nr. …" autocomplete="off" enterkeyhint="go" aria-label="Alles durchsuchen"><button class="lnk" id="gxc">Schließen</button></div><div class="gxl" id="gxl"></div></div></div>
 <section id="sheet" hidden aria-live="polite"><button class="grab" id="grab" aria-label="Größe ändern"></button><div id="sheetBody"></div></section>
 
@@ -1728,7 +1772,7 @@ const ICS={crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0
 Object.assign(IC,ICS);
 
 /* Liste */
-function renderShoots(){S.view='shoots';const today=todayISO();
+function renderShoots(){if(dlWide()&&!S.dlAll){const f=dlFirst('s');if(f)return renderShoot(f.id)}S.view='shoots';const today=todayISO();
   const arr=[...S.shoots].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),up=arr.filter(x=>!x.date||x.date>=today),past=arr.filter(x=>x.date&&x.date<today).reverse();
   const card=x=>{const ps=x.items.filter(t=>t.kind!=='block'),n=ps.length,d=ps.filter(i=>i.done).length,sp=spot((x.spots||[])[0]),p=sp&&cover(sp);
     return swr('s',x.id,`<button class="li" data-sh="open" data-id="${x.id}"><span class="th" style="${p?`background-image:url(${url(p,'t')})`:''};--c:var(--pin)">${p?'':ic('list')}</span>
@@ -2256,8 +2300,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.50.1',APPV='v'+VERSION;
+const VERSION='2.51.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.51.0','Desktop im Werkbank-Stil (ab 1100 px): dunkle Leiste links mit großen Symbolen; ab 1200 px Liste und Detail nebeneinander für Hochzeiten, Shootings, Messen und Netzwerk – mit Suche, „Neu“ und Filter Anstehend/Erledigt/Alle; größere Bereichs-Reiter in Hochzeiten, Shootings und Messen. Die Handy-Ansicht bleibt unverändert'],
  ['2.50.1','NAS-Sync beim ersten Verbinden robuster: lädt vier Einträge gleichzeitig, zeigt den Fortschritt („x von y“), versucht Fehlgeschlagenes dreimal und macht beim nächsten Sync dort weiter, statt bei einem einzelnen Fehler ganz abzubrechen'],
  ['2.50.0','Nachbetreuung und Netzwerk: Pro Hochzeit unter „Bilder → Nachbetreuung“ – Bewertung nach zwei Wochen freundlich nachfassen, Gruß zum Hochzeitstag mit Hinweis eine Woche vorher, beim ersten Jahrestag auf Wunsch mit Angebot für ein Folge-Shooting; per WhatsApp oder Mail, Texte als Vorlage. Neuer Orga-Bereich „Netzwerk“: Locations mit Licht, Spots, Regenplan, Regeln und Parken sowie Dienstleister mit Kontakt, Notizen und Empfehlung; in der Hochzeit unter „Planung“ zuordnen, Locations werden am Ortsnamen erkannt, „Zusammen bei“ zeigt gemeinsame Hochzeiten; mit Dennis geteilt und in der Suche. Büro: Steuer-Rücklage und Kleinunternehmer-Grenze rechnen jetzt vollständig mit Papierkram wie eure EÜR – Einnahmen aus allen bezahlten Rechnungen nach Zahlungseingang (auch Gutscheine und Rechnungen ohne Hochzeit in der App), Ausgaben aus allen Belegen, automatisch geladen; Abschreibung und Fahrten aus der App nur noch auf Wunsch zusätzlich'],
  ['2.49.0','Kalender-Abgleich: Zweistil- und Radotage-Kalender sowie belegte Zeiten aus dem privaten iCloud-Kalender (ohne Titel) fließen in die Verfügbarkeit ein – geliefert vom Mac mini über den NAS-Sync. Überschneidet sich ein Termin nicht mit der Shooting-Zeit, ist er nur ein Hinweis. Status unter Einstellungen → Kalender-Abgleich. Neu: Hinweis auf eine neue Version erscheint in der Mitte – „OK, neu starten“ lädt die App direkt neu'],
@@ -2635,7 +2680,7 @@ function renderOrga(){S.view='orga';const t=todayISO(),all=[...orgItems(),...fai
    ${undated.length?`<h3>Ohne Termin <span class="sum">${undated.length}</span></h3>${undated.map(orgRow).join('')}`:''}
    ${deliver.length?`<h3>Noch zu liefern <span class="sum over">${deliver.length}</span></h3>${deliver.map(orgRow).join('')}`:''}
    ${todos.length?`<h3>Offene Aufgaben <span class="sum">${todos.length}</span><button class="lnk h3l" data-og="segtk">Alle ›</button></h3><div class="card pack">${todos.slice(0,8).map(({w,td,i})=>`<label class="pk"><input type="checkbox" ${w.task?'data-tkc':w.fair?'data-otf':'data-otd'}="${w.id}" data-i="${i}"><span>${tkDot(tkP(td))}${esc(td.t)}<small class="tdw">${esc(w.couple||'Hochzeit')}${td.due?' · bis '+new Date(td.due+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'}):''}</small></span></label>`).join('')}</div>`:''}`,true)}
-function renderWeds(){S.view='weds';const arr=[...S.weds].sort((a,b)=>(a.date||'0000').localeCompare(b.date||'0000'));const nod=arr.filter(w=>!w.date),years=[...new Set(arr.filter(w=>w.date).map(w=>w.date.slice(0,4)))].sort().reverse();
+function renderWeds(){if(dlWide()&&!S.dlAll){const f=dlFirst('w');if(f)return renderWed(f.id)}S.view='weds';const arr=[...S.weds].sort((a,b)=>(a.date||'0000').localeCompare(b.date||'0000'));const nod=arr.filter(w=>!w.date),years=[...new Set(arr.filter(w=>w.date).map(w=>w.date.slice(0,4)))].sort().reverse();
   const it=x=>orgItems().find(i=>i.k==='w'&&i.id===x.id);
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Hochzeiten')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${orgSeg('wd')}
 
@@ -2856,7 +2901,7 @@ const FPACK=['Roll-up / Banner','Musteralben','Prints & Bilderrahmen','Flyer & P
 const FTODO=['Anmeldung absenden','Standgebühr überweisen','Messe-Angebot festlegen','Flyer & Preislisten drucken','Slideshow vorbereiten','Social-Media-Post zur Messe','Kontakte nachfassen (innerhalb 48 h)'];
 const fRange=x=>!x.date?'Noch kein Datum':fmtD(x.date)+(x.date2&&x.date2!==x.date?' – '+fmtD(x.date2):'');
 function fairItems(){return S.fairs.map(x=>({k:'f',id:x.id,title:x.name||'Hochzeitsmesse',date:x.date,time:'',st:x.status||'idee',list:FSTAT,sub:['Hochzeitsmesse',(x.place||{}).name].filter(Boolean).join(' · ')+(x.from?' · '+x.from+(x.to?'–'+x.to:'')+' Uhr':''),open:(x.todos||[]).filter(t=>t.t&&!t.done).length}))}
-function renderFairs(){S.view='fairs';const t=todayISO(),arr=[...S.fairs].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),up=arr.filter(x=>!x.date||x.date>=t),past=arr.filter(x=>x.date&&x.date<t).reverse();
+function renderFairs(){if(dlWide()&&!S.dlAll){const f=dlFirst('f');if(f)return renderFair(f.id)}S.view='fairs';const t=todayISO(),arr=[...S.fairs].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),up=arr.filter(x=>!x.date||x.date>=t),past=arr.filter(x=>x.date&&x.date<t).reverse();
   const it=x=>fairItems().find(i=>i.id===x.id),leads=past.reduce((a,x)=>a+(x.leads||[]).length,0),booked=past.reduce((a,x)=>a+(x.leads||[]).filter(l=>l.wedId).length,0);
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Hochzeitsmessen')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${orgSeg('ms')}
 
@@ -4725,7 +4770,7 @@ const vndWeds=v=>S.weds.filter(w=>w.status!=='abgesagt'&&((w.vnd||[]).includes(v
 const wedVnd=w=>(S.vnd||[]).filter(v=>(w.vnd||[]).includes(v.id)||vndMatch(v,w));
 const vStars=n=>n?'★'.repeat(n):'';
 function vndRow(v){const t=vty(v.type),n=vndWeds(v).length;return `<button class="wrow" data-nw="item" data-id="${v.id}" style="--tc:${t[2]}"><span class="ti">${ic(v.type==='location'?'pin':'users')}</span><span class="wrt"><b>${esc(v.name||'Ohne Namen')}</b><small>${esc([t[1],v.city,n?n+' Hochzeit'+(n===1?'':'en'):''].filter(Boolean).join(' · '))}</small></span>${v.rec?`<em style="color:#d9a21b;background:none">${vStars(v.rec)}</em>`:''}<span class="chv">${ic('chev')}</span></button>`}
-function renderNet(){S.view='net';const q=vNrm(S.nwQ||''),T=S.nwT||'',L=(S.vnd||[]).filter(v=>(!T||v.type===T)&&(!q||vNrm([v.name,v.city,v.person,v.notes,vty(v.type)[1]].join(' ')).includes(q))).sort((a,b)=>(b.rec||0)-(a.rec||0)||String(a.name).localeCompare(String(b.name)));
+function renderNet(){if(dlWide()&&!S.dlAll&&!S.nwQ&&!S.nwT){const f=dlFirst('n');if(f){S.vndBack='';return renderVnd(f.id)}}S.view='net';const q=vNrm(S.nwQ||''),T=S.nwT||'',L=(S.vnd||[]).filter(v=>(!T||v.type===T)&&(!q||vNrm([v.name,v.city,v.person,v.notes,vty(v.type)[1]].join(' ')).includes(q))).sort((a,b)=>(b.rec||0)-(a.rec||0)||String(a.name).localeCompare(String(b.name)));
   const used=VTY.filter(t=>(S.vnd||[]).some(v=>v.type===t[0]));
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Netzwerk')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${orgSeg('nw')}
    <p class="ex">Locations mit Licht, Spots und Regenplan – und eure Dienstleister zum Weiterempfehlen. Wird mit Dennis geteilt.</p>
@@ -4781,6 +4826,41 @@ body.addEventListener('click',async e=>{const b=e.target.closest('[data-nw]');if
   if(a==='del'){const v=vnd(S.vndId);if(!v||!confirm(`„${v.name||'Eintrag'}“ aus dem Netzwerk löschen?`))return;await DB.del('kv','vnd_'+v.id);S.vnd=S.vnd.filter(q=>q!==v);renderNet();toast('Gelöscht','Rückgängig',async()=>{await saveVnd(v);renderVnd(v.id)});return}
   if(a==='pick'){S.nwQ='';return renderVndPick()}
   if(a==='pickdone'){S.nwQ='';return renderWed(S.wedId,'plan')}});
+
+/* ---------- Desktop „Werkbank“: Liste neben dem Detail (ab 1200 px) ---------- */
+const dlWide=()=>innerWidth>=1200;
+const DLV={wed:'w',weds:'w',wedEdit:'w',vtr:'w',wedNach:'w',review:'w',care:'w',vndPick:'w',shoot:'s',shoots:'s',shootEdit:'s',fair:'f',fairs:'f',fairEdit:'f',net:'n',vnd:'n',vndEdit:'n'};
+const DLT={w:['Hochzeiten','#c2417a'],s:['Shootings','#d9822b'],f:['Messen','#7a5ab8'],n:['Netzwerk','#0f8b8d']};
+function dlItems(k){if(k==='n')return (S.vnd||[]).map(v=>({id:v.id,title:v.name||'Ohne Namen',sub:[vty(v.type)[1],v.city].filter(Boolean).join(' · '),date:'',st:'',type:v.type})).sort((a,b)=>a.title.localeCompare(b.title));
+  const L=k==='f'?fairItems():orgItems().filter(i=>i.k===k);return L}
+function dlCur(){const k=DLV[S.view];return k==='w'?S.wedId:k==='s'?S.shootId:k==='f'?S.fairId:k==='n'?S.vndId:null}
+function dlFirst(k){const t=todayISO(),L=dlItems(k);if(k==='n')return L[0];
+  return L.filter(i=>i.date&&i.date>=t&&i.st!=='abgesagt').sort((a,b)=>a.date.localeCompare(b.date))[0]||L.filter(i=>!i.date)[0]||L.sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]}
+function dlGo(k,id){if(k==='w')return renderWed(id);if(k==='s')return renderShoot(id);if(k==='f')return renderFair(id);if(k==='n'){S.vndBack='';return renderVnd(id)}}
+let dlLast='';
+function dlRender(){const el=$('#dlist');if(!el)return;const k=!sheet.hidden&&dlWide()?DLV[S.view]:null;document.body.classList.toggle('dl',!!k);
+  if(!k){el.hidden=true;dlLast='';return}el.hidden=false;
+  const t=todayISO(),F=S.dlF||(S.dlF={}),f=F[k]||'next',q=gxN(S.dlQ||''),cur=dlCur();
+  let L=dlItems(k);if(q)L=L.filter(i=>gxN([i.title,i.sub].join(' ')).includes(q));
+  const done=i=>i.st==='abgesagt'||DONE.has(i.st)||(i.date&&i.date<t&&k==='f');
+  if(k!=='n'){if(f==='next')L=L.filter(i=>!done(i)).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));else if(f==='done')L=L.filter(done).sort((a,b)=>String(b.date).localeCompare(String(a.date)));else L=L.sort((a,b)=>String(b.date||'9999').localeCompare(String(a.date||'9999')))}
+  const [lab,col]=DLT[k];
+  const row=i=>{const d=i.date?new Date(i.date+'T12:00'):null;return `<button class="dli ${i.id===cur?'on':''}" data-dli="${i.id}" style="--mc:${col}">${k==='n'?`<span class="dld n">${ic(i.type==='location'?'pin':'users')}</span>`:`<span class="dld">${d?`<b>${d.getDate()}</b><small>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}${d.getFullYear()!==new Date().getFullYear()?' '+String(d.getFullYear()).slice(2):''}</small>`:'<b>?</b><small>offen</small>'}</span>`}<span class="dlt"><b>${esc(i.title||'Ohne Namen')}</b><small>${esc(i.sub||'')}</small></span>${i.st&&i.list?stChip(i.st,i.list):''}</button>`};
+  const h=`<div class="dlh"><h2>${lab}</h2><button class="dln" data-dl="new" style="--mc:${col}">${ic('plus')} Neu</button></div>
+   <input type="search" class="dlq" data-dl="q" value="${esc(S.dlQ||'')}" placeholder="${lab} durchsuchen" aria-label="${lab} durchsuchen">
+   ${k==='n'?'':`<div class="dlf">${[['next','Anstehend'],['done','Erledigt'],['all','Alle']].map(([v,l])=>`<button class="${f===v?'on':''}" data-dl="f" data-v="${v}">${l}</button>`).join('')}</div>`}
+   <div class="dll">${L.length?L.map(row).join(''):`<p class="ex" style="padding:16px">Nichts gefunden.</p>`}</div>`;
+  if(h!==dlLast){const st=(el.querySelector('.dll')||{}).scrollTop||0,foc=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.dl==='q';el.innerHTML=h;dlLast=h;const ll=el.querySelector('.dll');if(ll)ll.scrollTop=st;
+    if(foc){const i=el.querySelector('.dlq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
+$('#dlist').addEventListener('click',async e=>{const b=e.target.closest('[data-dli],[data-dl]');if(!b)return;const k=DLV[S.view];if(!k)return;
+  if(b.dataset.dli)return dlGo(k,b.dataset.dli);const a=b.dataset.dl;
+  if(a==='f'){(S.dlF=S.dlF||{})[k]=b.dataset.v;dlLast='';return dlRender()}
+  if(a==='new'){if(k==='s')return renderShootEdit(null);
+    if(k==='w'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
+    if(k==='f'){const x={id:uid(),name:'',status:'idee',date:'',date2:'',place:{},contact:{},todos:[],pack:[],leads:[],notes:'',created:Date.now()};await saveFair(x);return renderFairEdit(x.id)}
+    if(k==='n'){const v={id:uid(),type:'location',name:'',created:Date.now()};S.vndBack='';await saveVnd(v);return renderVndEdit(v.id)}}});
+$('#dlist').addEventListener('input',e=>{if(e.target.dataset.dl!=='q')return;S.dlQ=e.target.value;clearTimeout(S.dlT);S.dlT=setTimeout(dlRender,180)});
+addEventListener('resize',()=>{dlLast='';dlRender()});
 
 /* ---------- Startseite „Heute“ ---------- */
 const HOME={lat:51.2197,lng:7.6273,name:'Lüdenscheid'};
@@ -4997,17 +5077,17 @@ addEventListener('keydown',e=>{const open=!$('#gx').hidden;
   if(!open){if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')&&$('#lb').hidden){e.preventDefault();gxOpen()}return}
   if(e.key==='Escape'){e.preventDefault();gxClose()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(gxRes.length){gxSel=(gxSel+(e.key==='ArrowDown'?1:-1)+gxRes.length)%gxRes.length;gxMark()}}else if(e.key==='Enter'&&e.target.id==='gxq'){e.preventDefault();gxGo(gxSel)}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-gxo]'))gxOpen()});
-const DNV={home:'home',settings:'settings',homeEdit:'home',orga:'orga',weds:'weds',wed:'weds',wedEdit:'weds',vtr:'weds',wedNach:'weds',invDoc:'weds',pkEst:'weds',pkEstPick:'weds',shoots:'shoots',shoot:'shoots',shootEdit:'shoots',gear:'shoots',mood:'shoots',fairs:'fairs',fair:'fairs',fairEdit:'fairs',tasks:'tasks',taskEdit:'tasks',tkimp:'tasks',gs:'gs',gsv:'gs',gsc:'gs',gss:'gs',rev:'rev',buero:'buero',belege:'belege',belRules:'belege',pkBeleg:'belege',list:'spots',spot:'spots',edit:'spots',wiz:'spots',welcome:'spots',poseLib:'poses',poseEdit:'poses',poseView:'poses',poseCrop:'poses',lib:'studio',setups:'studio',setup:'studio',shot:'studio',card:'card'};
+const DNV={home:'home',settings:'settings',homeEdit:'home',orga:'orga',weds:'weds',wed:'weds',wedEdit:'weds',vtr:'weds',wedNach:'weds',invDoc:'weds',pkEst:'weds',pkEstPick:'weds',shoots:'shoots',shoot:'shoots',shootEdit:'shoots',gear:'shoots',mood:'shoots',fairs:'fairs',fair:'fairs',fairEdit:'fairs',tasks:'tasks',taskEdit:'tasks',tkimp:'tasks',gs:'gs',gsv:'gs',gsc:'gs',gss:'gs',rev:'rev',buero:'buero',belege:'belege',belRules:'belege',pkBeleg:'belege',list:'spots',spot:'spots',edit:'spots',wiz:'spots',welcome:'spots',poseLib:'poses',poseEdit:'poses',poseView:'poses',poseCrop:'poses',lib:'studio',setups:'studio',setup:'studio',shot:'studio',card:'card',net:'net',vnd:'net',vndEdit:'net',care:'weds',review:'weds',vndPick:'weds'};
 function dnGo(k){if(k==='home')return renderHome();if(k==='orga')return renderOrga();if(k==='card')return renderCard();if(k==='settings')return $('#btnMenu').click();if(k==='search')return gxOpen();
-  if(k==='weds')return renderWeds();if(k==='shoots')return renderShoots();if(k==='fairs')return renderFairs();if(k==='tasks')return renderTasks();if(k==='spots')return renderList();if(k==='poses'){S.libTypes=[];return renderPoseLib()}if(k==='studio')return renderLib();if(k==='belege')return renderBelege();if(k==='gs')return renderGs();if(k==='rev')return renderRev();if(k==='buero')return renderBuero()}
+  if(k==='weds')return renderWeds();if(k==='shoots')return renderShoots();if(k==='fairs')return renderFairs();if(k==='tasks')return renderTasks();if(k==='spots')return renderList();if(k==='poses'){S.libTypes=[];return renderPoseLib()}if(k==='studio')return renderLib();if(k==='belege')return renderBelege();if(k==='gs')return renderGs();if(k==='rev')return renderRev();if(k==='buero')return renderBuero();if(k==='net'){S.nwQ='';S.nwT='';return renderNet()}}
 let dnLast='';
-function dnRender(){const n=$('#dnav');if(!n||innerWidth<1100)return;const cur=sheet.hidden?'spots':(DNV[S.view]||'');
+function dnRender(){const n=$('#dnav');if(!n||innerWidth<1100){if(typeof dlRender==='function')dlRender();return}const cur=sheet.hidden?'spots':(DNV[S.view]||'');
   let dT=0;try{const t=todayISO();dT=S.tasks.filter(x=>!x.done&&x.due&&x.due<=t).length}catch(e){}
   let order=[];try{const hc=homeCfg();order=hc.order.filter(k=>!hc.off.includes(k)&&k!=='card')}catch(e){order=HTILES.map(t=>t[0]).filter(k=>k!=='card')}
   const B=(k,icn,col,lab,badge)=>`<button class="dnb" data-dn="${k}" style="--mc:${col}" ${cur===k?'aria-current="page"':''}><span class="mi">${ic(icn)}</span>${esc(lab)}${badge?`<em>${badge}</em>`:''}</button>`;
   const h=`<div class="dnt"><img src="icon-180.png" alt="">Zweistil</div><button class="dns" data-dn="search">${ic('search')} Suchen <span class="gxk">⌘K</span></button>`+B('home','home','#555','Start')+B('orga','grid','#3f6fb5','Übersicht')+'<div class="dnsep"></div>'
-    +order.map(k=>{const d=HTILES.find(x=>x[0]===k);return d?B(k,d[1],d[2],d[3],k==='tasks'?dT:0):''}).join('')+'<div class="dnsp"></div>'+B('card','qr','#444','Visitenkarte')+B('settings','gear','#666','Einstellungen');
-  if(h!==dnLast){n.innerHTML=h;dnLast=h}}
+    +order.map(k=>{const d=HTILES.find(x=>x[0]===k);return d?B(k,d[1],d[2],d[3],k==='tasks'?dT:0):''}).join('')+B('net','users','#0f8b8d','Netzwerk')+'<div class="dnsp"></div>'+B('card','qr','#444','Visitenkarte')+B('settings','gear','#666','Einstellungen');
+  if(h!==dnLast){n.innerHTML=h;dnLast=h}dlRender()}
 $('#dnav').addEventListener('click',e=>{const b=e.target.closest('[data-dn]');if(b)dnGo(b.dataset.dn)});
 addEventListener('resize',()=>{dnLast='';dnRender()});
 
