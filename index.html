@@ -679,6 +679,12 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 .wmon small{display:block;font-size:12px;color:var(--mute)}.wmon b{font-size:19px;font-weight:800}.wmon b.ok{color:#2f7d57}
 .wpre{font-size:13.5px;line-height:1.4;background:rgba(194,65,122,.1);border-radius:14px;padding:11px 13px;margin:10px 0}
 </style>
+<style>
+.ldst{font-size:12px;color:var(--mute);font-weight:600}.ldst.ok{color:#2f7d57}
+.mini.on{background:#2f7d57;color:#fff}
+.wmon b.neg{color:#c43c3c}
+.fkz{display:flex;flex-direction:column;padding:4px 14px}.fkz div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.fkz div:last-child{border-bottom:0}.fkz span{color:var(--mute)}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="logo.png" alt=""><p class="spl-s">Zwei Fotografen. Zwei Blickwinkel.<br>Kein Kitsch.</p><span class="spl-v" id="splV"></span></div>
@@ -1747,7 +1753,7 @@ const BLOCKS=['Begrüßung & Kennenlernen','Anfahrt / Ortswechsel','Outfitwechse
 const itMin=t=>t.min??(t.kind==='block'?10:5);
 function shotTime(x,k){if(x.time===''||x.time==null)return null;let m=+x.time;for(let q=0;q<k;q++)m+=itMin(x.items[q]);return m}
 const atDate=(x,m)=>{const q=new Date((x.date||todayISO())+'T00:00');q.setMinutes(m);return q};
-function renderShoot(id){const x=shoot(id);if(!x)return renderShoots();S.view='shoot';S.shootId=id;
+function renderShoot(id,tb){const x=shoot(id);if(!x)return renderShoots();if(tb)S.shootTab=tb;else if(S.shootId!==id)S.shootTab='ov';S.view='shoot';S.shootId=id;
   const poses=x.items.filter(t=>t.kind!=='block'),n=poses.length,d=poses.filter(t=>t.done).length,sp=(x.spots||[]).map(spot).filter(Boolean),s0=sp[0];
   const planned=x.items.reduce((a,t)=>a+itMin(t),0),dur=+x.duration||60,hasT=x.time!==''&&x.time!=null;
   let light='';if(s0&&x.date){const t=Sun.times(new Date(x.date+'T12:00'),s0.lat,s0.lng);
@@ -1760,30 +1766,37 @@ function renderShoot(id){const x=shoot(id);if(!x)return renderShoots();S.view='s
     const p=S.poses.get(t.pose);if(!p)return '';
     return `<div class="shot ${t.done?'done':''}">${tm}<div class="stx2"><button class="sth" data-sh="runat" data-i="${i}">${poseImg(p)}</button><div class="stx"><b>${esc(p.title)}</b><span>${esc(p.guide||'')}</span>
       <button class="okt ${t.done?'on':''}" data-sh="toggle" data-i="${i}">${ic('check')} ${t.done?'Erledigt':'Abhaken'}</button></div></div>${ctl}</div>`};
-  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.name)}</h2><div class="meta"><span class="tag">${esc(lab(STYPES,x.type))}</span><span>${fmtD(x.date)}</span>${stChip(shootStatus(x),SSTAT)}</div></div>
-    ${x.wedId&&wed(x.wedId)?`<button class="ib" data-og="wed" data-id="${x.wedId}" aria-label="Zurück zur Hochzeit">${ic('back')}</button>`:`<button class="ib" data-sh="list" aria-label="Zurück zu den Shootings">${ic('back')}</button>`}</div>
-   <div class="qa"><button class="q pri" data-sh="run" ${n?'':'disabled'}>${ic('play')}<span>${d&&d<n?'Fortsetzen':'Starten'}</span></button>
-    <button class="q" data-sh="ics">${ic('cal')}<span>Kalender</span></button><button class="q" data-sh="sun" ${s0?'':'disabled'}>${ic('sun')}<span>Licht</span></button><button class="q" data-sh="mood">${ic('img')}<span>Moodboard</span></button><button class="q" data-sh="edit">${ic('edit')}<span>Bearbeiten</span></button></div>
-   ${n?`<div class="prog2"><i style="width:${d/n*100}%"></i></div><p class="ex" style="margin:4px 0 0">${d} von ${n} Posen erledigt</p>`:''}
-   <div class="card kvs"><div class="kv"><span>Zeit</span><b>${hasT?`${hm(x.time)}–${hm((+x.time+dur)%1440)} Uhr · ${fmtDur(dur)}`:'Noch keine Uhrzeit'}</b></div>
-    ${x.clients?`<div class="kv"><span>Kunden</span><b>${esc(x.clients)}</b></div>`:''}${x.wedId&&wed(x.wedId)?`<div class="kv"><span>Hochzeit</span><b><button class="lnk" data-og="wed" data-id="${x.wedId}">💍 ${esc(wed(x.wedId).couple||'Hochzeit')}</button></b></div>`:''}${light}</div>
-   ${(()=>{const w=x.wedId&&wed(x.wedId),q=w&&wedPlaces(w).find(p=>p.id===x.wpl);return q?`<div class="card rl" style="margin-top:10px"><div class="rp"><div><small>Ort · ${esc(lab(WPL,q.type))}</small><b>${esc(q.name||q.addr)}</b>${q.name&&q.addr?`<span>${esc(q.addr)}</span>`:''}</div><button class="mini mapb" data-mapq="${esc(JSON.stringify({name:q.name||'',addr:q.addr||''}))}">${ic('route')} Karten</button></div></div>`:''})()}
-   ${shMoneyHTML(x)}
-   ${x.wedDay?'':`<h3>Bilder</h3>${bkHTML('s',x)}${csHTML('s',x)}`}
-   ${S.bz&&x.date&&!x.wedDay?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Shooting-Tag')}${bzTripHTML('s',x)}`:''}
-   <h3>Ideen-Fotos ${(x.refs||[]).length?`<span class="sum">${x.refs.length}</span>`:''}</h3>${(x.refs||[]).length?`<div class="refg">${x.refs.map((r,i)=>`<div class="rf"><button data-rf="open" data-i="${i}"><img src="${url(r,'t')}" alt="Ideen-Foto ${i+1}"></button><button class="mini rfx" data-rf="del" data-i="${i}" aria-label="Foto entfernen">${ic('x')}</button></div>`).join('')}</div>`:'<p class="ex">Screenshots oder Beispielbilder als Gedankenstütze – z. B. aus Pinterest oder Instagram.</p>'}
-   <button class="btn" data-rf="add" style="margin-top:8px">${ic('plus')} Fotos hinzufügen</button>
-   ${s0&&x.date?`<h3>Wetter am Shooting-Tag</h3><div class="card wx" id="wxShoot"></div>`:''}
-   ${sp.length?`<h3>Spot</h3>${sp.map(s=>{const p=cover(s);return `<button class="li" data-open="${s.id}"><span class="th" style="${p?`background-image:url(${url(p,'t')})`:''};--c:${envOf(s).color}">${p?'':ic('pin')}</span><span class="tx"><b>${esc(s.name)}</b><small>${esc(envNames(s).join(', '))}${s.parking?' · Parkplatz hinterlegt':''}</small></span><span class="d">${fmtDist(meDist(s))}</span></button>`}).join('')}`:`<p class="ex">Kein Spot zugeordnet – unter „Bearbeiten“ auswählen.</p>`}
-   <h3>Ablauf ${x.items.length?`<span class="sum ${planned>dur?'over':''}">${fmtDur(planned)} von ${fmtDur(dur)} verplant</span>`:''}</h3>
-   ${hasT?'':'<p class="ex">Tipp: Startzeit eintragen, dann siehst du für jede Pose Uhrzeit und Lichtphase.</p>'}
-   <div class="shots">${x.items.map(row).join('')}</div>
-   ${hasT&&x.items.length?`<p class="ex">Ende laut Ablauf: ${hm((shotTime(x,x.items.length))%1440)} Uhr</p>`:''}
-   <div class="row2" style="margin-top:10px"><button class="btn" data-sh="pick">${ic('plus')} Posen</button><button class="btn" data-sh="blkmenu">${ic('plus')} Block</button></div>
-   <div class="opts blks" id="blks" hidden>${BLOCKS.map(b=>`<button type="button" data-sh="blk" data-t="${esc(b)}">${esc(b)}</button>`).join('')}</div>
-   ${packHTML(x)}
-   ${x.notes?`<h3>Notizen</h3><div class="card prose">${esc(x.notes)}</div>`:''}
-   <div class="foot"><span>${d?`<button class="lnk" data-sh="reset">Häkchen zurücksetzen</button>`:''}</span><span><button class="lnk dng" data-sh="del">${ic('trash')} Shooting löschen</button></span></div>`,true);if(s0&&x.date)fillWeather($('#wxShoot'),s0.lat,s0.lng,x.date,x.time,dur)}
+  const tab=shTabs(x).some(r=>r[0]===S.shootTab)?S.shootTab:'ov',av=S.bz&&x.date&&!x.wedDay?bzBusy(x.date,x.id).filter(q=>!q.soft):[];
+  const T={
+   ov:()=>`${shNextHTML(x,{n,d,sp,hasT})}${av.length?`<div class="wwarn">${ic('alert')}<div><b>Terminkonflikt:</b> ${av.map(q=>esc(q.t.replace(/^\S+\s/,''))).join(' · ')}</div></div>`:''}
+     <div class="qa"><button class="q pri" data-sh="run" ${n?'':'disabled'}>${ic('play')}<span>${d&&d<n?'Fortsetzen':'Starten'}</span></button>
+     <button class="q" data-sh="ics">${ic('cal')}<span>Kalender</span></button><button class="q" data-sh="sun" ${s0?'':'disabled'}>${ic('sun')}<span>Licht</span></button><button class="q" data-sh="mood">${ic('img')}<span>Moodboard</span></button></div>
+     ${n?`<div class="prog2"><i style="width:${d/n*100}%"></i></div><p class="ex" style="margin:4px 0 0">${d} von ${n} Posen erledigt</p>`:''}
+     ${shRowsHTML(x,{n,d,sp,s0,planned,dur})}
+     <div class="card kvs"><div class="kv"><span>Zeit</span><b>${hasT?`${hm(x.time)}–${hm((+x.time+dur)%1440)} Uhr · ${fmtDur(dur)}`:'Noch keine Uhrzeit'}</b></div>
+     ${x.clients?`<div class="kv"><span>Kunden</span><b>${esc(x.clients)}</b></div>`:''}${x.wedId&&wed(x.wedId)?`<div class="kv"><span>Hochzeit</span><b><button class="lnk" data-og="wed" data-id="${x.wedId}">💍 ${esc(wed(x.wedId).couple||'Hochzeit')}</button></b></div>`:''}${light}</div>
+     ${x.notes?`<h3>Notizen</h3><div class="card prose">${esc(x.notes)}</div>`:''}
+     <div class="foot"><span>${d?`<button class="lnk" data-sh="reset">Häkchen zurücksetzen</button>`:''}</span><span><button class="lnk dng" data-sh="del">${ic('trash')} Shooting löschen</button></span></div>`,
+   ablauf:()=>`<h3>Ablauf ${x.items.length?`<span class="sum ${planned>dur?'over':''}">${fmtDur(planned)} von ${fmtDur(dur)} verplant</span>`:''}</h3>
+     ${hasT?'':'<p class="ex">Tipp: Startzeit eintragen, dann siehst du für jede Pose Uhrzeit und Lichtphase.</p>'}
+     <div class="shots">${x.items.map(row).join('')}</div>
+     ${hasT&&x.items.length?`<p class="ex">Ende laut Ablauf: ${hm((shotTime(x,x.items.length))%1440)} Uhr</p>`:''}
+     <div class="row2" style="margin-top:10px"><button class="btn" data-sh="pick">${ic('plus')} Posen</button><button class="btn" data-sh="blkmenu">${ic('plus')} Block</button></div>
+     <div class="opts blks" id="blks" hidden>${BLOCKS.map(b=>`<button type="button" data-sh="blk" data-t="${esc(b)}">${esc(b)}</button>`).join('')}</div>
+     <h3>Ideen-Fotos ${(x.refs||[]).length?`<span class="sum">${x.refs.length}</span>`:''}</h3>${(x.refs||[]).length?`<div class="refg">${x.refs.map((r,i)=>`<div class="rf"><button data-rf="open" data-i="${i}"><img src="${url(r,'t')}" alt="Ideen-Foto ${i+1}"></button><button class="mini rfx" data-rf="del" data-i="${i}" aria-label="Foto entfernen">${ic('x')}</button></div>`).join('')}</div>`:'<p class="ex">Screenshots oder Beispielbilder als Gedankenstütze – z. B. aus Pinterest oder Instagram.</p>'}
+     <button class="btn" data-rf="add" style="margin-top:8px">${ic('plus')} Fotos hinzufügen</button>
+     ${packHTML(x)}`,
+   ort:()=>`${(()=>{const w=x.wedId&&wed(x.wedId),q=w&&wedPlaces(w).find(p=>p.id===x.wpl);return q?`<div class="card rl" style="margin-top:10px"><div class="rp"><div><small>Ort · ${esc(lab(WPL,q.type))}</small><b>${esc(q.name||q.addr)}</b>${q.name&&q.addr?`<span>${esc(q.addr)}</span>`:''}</div><button class="mini mapb" data-mapq="${esc(JSON.stringify({name:q.name||'',addr:q.addr||''}))}">${ic('route')} Karten</button></div></div>`:''})()}
+     ${sp.length?`<h3>Spot</h3>${sp.map(s=>{const p=cover(s);return `<button class="li" data-open="${s.id}"><span class="th" style="${p?`background-image:url(${url(p,'t')})`:''};--c:${envOf(s).color}">${p?'':ic('pin')}</span><span class="tx"><b>${esc(s.name)}</b><small>${esc(envNames(s).join(', '))}${s.parking?' · Parkplatz hinterlegt':''}</small></span><span class="d">${fmtDist(meDist(s))}</span></button>`}).join('')}`:`<p class="ex">Kein Spot zugeordnet – unter „Bearbeiten“ auswählen.</p>`}
+     ${s0&&x.date?`<h3>Wetter am Shooting-Tag</h3><div class="card wx" id="wxShoot"></div>`:''}
+     ${S.bz&&x.date&&!x.wedDay?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Shooting-Tag')}${bzTripHTML('s',x)}`:''}`,
+   geld:()=>`${shMoneyHTML(x)}`,
+   pics:()=>`${x.date&&x.date>todayISO()?`<p class="wpre">Dieser Bereich wird ab dem Shooting-Tag wichtig. Galerie-Link und Freigaben kannst du schon vorher eintragen.</p>`:''}${bkHTML('s',x)}${shGalHTML(x)}${csHTML('s',x)}`};
+  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.name)}</h2><div class="meta"><span class="tag">${esc(lab(STYPES,x.type))}</span><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(shootStatus(x),SSTAT)}</div></div><button class="ib" data-sh="edit" aria-label="Bearbeiten">${ic('edit')}</button>
+    ${x.wedId&&wed(x.wedId)?`<button class="ib" data-og="wed" data-id="${x.wedId}" aria-label="Zurück zur Hochzeit">${ic('back')}</button>`:`<button class="ib" data-sh="list" aria-label="Zurück zu den Shootings">${ic('back')}</button>`}</div></div>
+   ${x.wedDay||shootStatus(x)==='abgesagt'?'':stepHTML(SPH,shPhase(x))}
+   ${tabsNav(shTabs(x),tab,'Bereiche des Shootings',k=>shTabBadge(x,k))}
+   <div class="wpane">${T[tab]()}</div>`,true);if(s0&&x.date&&$('#wxShoot'))fillWeather($('#wxShoot'),s0.lat,s0.lng,x.date,x.time,dur)}
 
 /* Kalender (.ics) */
 function icsText(x){const sp=(x.spots||[]).map(spot).filter(Boolean),s0=sp[0],dur=+x.duration||60,pad=n=>String(n).padStart(2,'0');
@@ -2228,8 +2241,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.47.0',APPV='v'+VERSION;
+const VERSION='2.48.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.48.0','Shootings und Messen im neuen Aufbau wie die Hochzeiten: Fortschrittsleiste, „Als Nächstes“ und Bereiche in der Kopfzeile. Shooting: Übersicht, Ablauf (Posen, Ideen, Packliste), Ort (Licht, Wetter, Fahrt), Geld (mit Dateien), Bilder – neu mit Scrappbook-Galerie. Messe: Übersicht, Kontakte (neu: als nachgefasst markieren, Status der gebuchten Hochzeit), Vorbereitung, Auswertung – neu mit Kostenliste, Umsatz aus Messe-Kontakten, Ergebnis, Kosten pro Kontakt und Buchung'],
  ['2.47.0','Hochzeit neu geordnet: Fortschrittsleiste, „Als Nächstes“ mit passendem Knopf, Terminkonflikt-Hinweis und fünf Bereiche als Kopfzeile mit farbigen Symbolen – Übersicht, Geld (Angebot → Vertrag → Rechnungen), Planung, Bilder, Dateien. Alle bisherigen Funktionen sind in den Bereichen enthalten. Neu: Handbuch als PDF (Einstellungen → Hilfe & Handbuch) mit Inhaltsverzeichnis, Ersteinrichtung, Bedienung, Backup, Einstellungen und „Was ist neu“'],
  ['2.46.0','Unterschriebenen Vertrag hochladen (z.B. nach Adobe Sign): Knopf in der Vertragskarte der Hochzeit – Unterschriftsdatum wird aus dem Adobe-Protokoll gelesen, Status springt auf „Vertrag“, Umsatz rechnet die Anzahlung ab diesem Datum'],
  ['2.45.1','Digitaler Gutschein ist jetzt eine einzige Seite: Vorderseite mit Leiste für Nachricht, Gutschein-Nr., Gültigkeit und QR-Code – gilt auch für Versand per Mail/WhatsApp (Bild oder PDF); nur das Druck-PDF bleibt zweiseitig'],
@@ -2646,7 +2660,7 @@ function renderWed(id,tb){const x=wed(id);if(!x)return renderOrga();if(tb)S.wedT
    docs:()=>`<h3>Dateien</h3>${(x.docs||[]).length?`<div class="card rl">${wDocsHTML(x)}</div>`:'<p class="ex">Noch keine Dateien. Angebote, Verträge und Rechnungen erscheinen hier automatisch.</p>'}<div class="vupb"><label class="btn sm">${ic('share')} Datei hochladen<input type="file" class="vdocin" data-kind="dok" accept="application/pdf,image/*,.doc,.docx" hidden></label></div>`};
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.couple||'Hochzeit ohne Namen')}</h2><div class="meta"><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(x.status||'anfrage',WSTAT)}</div></div><button class="ib" data-og="wedit" aria-label="Bearbeiten">${ic('edit')}</button><button class="ib" data-og="back" aria-label="Zurück">${ic('back')}</button></div>
    ${wStepHTML(x)}
-   <nav class="wtabs" aria-label="Bereiche der Hochzeit">${WTABS.map(([k,l,icn,col])=>`<button class="wtab${k===tab?' on':''}" data-wtab="${k}" style="--tc:${col}" ${k===tab?'aria-current="page"':''}><span class="ti">${ic(icn)}</span><span>${l}</span>${wTabBadge(x,k)}</button>`).join('')}</nav>
+   ${tabsNav(WTABS,tab,'Bereiche der Hochzeit',k=>wTabBadge(x,k))}
    <div class="wpane">${T[tab]()}</div>`,true);
   if(s0&&x.date&&x.date>=t&&$('#wxWed'))fillWeather($('#wxWed'),s0.lat,s0.lng,x.date,x.time,(+x.hours||8)*60)}
 const WSH=[['bp','Brautpaarshooting','16:00','location',/paar/i],['fl','First Look','12:30','location',/first/i],['gr','Getting Ready','10:00','ready',/ready/i],['gp','Gruppenfotos','15:30','location',/gruppe/i]];
@@ -2827,25 +2841,33 @@ function renderFairs(){S.view='fairs';const t=todayISO(),arr=[...S.fairs].sort((
    ${!arr.length?`<div class="empty static">${ic('list')}<b>Noch keine Messe</b><span>Trag Hochzeitsmessen mit Ort, Stand, Gebühr, Packliste und Aufgaben ein. Auf der Messe erfasst du Kontakte direkt und machst später mit einem Tipp eine Hochzeit daraus.</span></div>`:''}
    ${up.length?`<h3>Geplant</h3>${up.map(x=>orgRow(it(x))).join('')}`:''}
    ${past.length?`<h3>Vergangen <span class="sum">${leads} Kontakte · ${booked} gebucht</span></h3>${past.map(x=>orgRow(it(x))).join('')}`:''}${ogFab('data-fg="new"','Neue Messe','#7a5ab8')}`,true)}
-function renderFair(id){const x=fair(id);if(!x)return renderFairs();S.view='fair';S.fairId=id;const pl=x.place||{},c=x.contact||{},L=x.leads||[],bk=L.filter(l=>l.wedId).length;
+function renderFair(id,tb){const x=fair(id);if(!x)return renderFairs();if(tb)S.fairTab=tb;else if(S.fairId!==id)S.fairTab='ov';S.view='fair';S.fairId=id;const pl=x.place||{},c=x.contact||{},L=x.leads||[],bk=L.filter(l=>l.wedId).length;
   const kv=[];if(x.from||x.to)kv.push(['Zeit',[x.from,x.to].filter(Boolean).join('–')+' Uhr'+(x.build?` · Aufbau ab ${x.build} Uhr`:'')]);else if(x.build)kv.push(['Aufbau',`ab ${x.build} Uhr`]);
-  if(x.booth)kv.push(['Stand',x.booth]);if(x.fee)kv.push(['Standgebühr',eur(x.fee)+(x.feePaid?' · bezahlt ✓':' · offen')]);
-  if(L.length)kv.push(['Ergebnis',`${L.length} Kontakt${L.length===1?'':'e'} · ${bk} gebucht${x.fee&&bk?` · ${eur(x.fee/bk)} pro Buchung`:''}`]);
+  if(x.booth)kv.push(['Stand',x.booth]);
   const chk=(key,list)=>(x[key]||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-fl="${key}.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}${r.due&&!r.done?`<small class="tdw ${days(r.due)<0?'ovd':''}">${dueTxt(r.due)}</small>`:''}</span></label>`:'').join('');
   const nT=(x.todos||[]).filter(r=>r.t),nP=(x.pack||[]).filter(r=>r.t);
-  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.name||'Hochzeitsmesse')}</h2><div class="meta"><span>${fRange(x)}${x.date?' · '+cd(x.date):''}</span>${stChip(x.status||'idee',FSTAT)}</div></div><button class="ib" data-fg="back" aria-label="Zurück">${ic('back')}</button></div>
-   <div class="qa"><button class="q pri" data-fg="edit">${ic('edit')}<span>Bearbeiten</span></button><button class="q" data-fg="ics" ${x.date?'':'disabled'}>${ic('cal')}<span>Kalender</span></button><button class="q" data-act="card">${ic('qr')}<span>Visitenkarte</span></button></div>
-   ${kv.length?`<div class="card kvs">${kv.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
-   ${pl.name||pl.addr||c.name||c.tel?`<div class="card rl" style="margin-top:10px">${pl.name||pl.addr?`<div class="rp"><div><small>Ort</small><b>${esc(pl.name||pl.addr)}</b>${pl.name&&pl.addr?`<span>${esc(pl.addr)}</span>`:''}</div><button class="mini mapb" data-mapq="${esc(JSON.stringify({name:pl.name||'',addr:pl.addr||''}))}">${ic('route')} Karten</button></div>`:''}
-    ${c.name||c.tel?`<div class="rp"><div><small>Veranstalter</small><b>${esc(c.name||c.tel)}</b>${c.name&&c.tel?`<span>${esc(c.tel)}</span>`:''}${c.mail?`<span>${esc(c.mail)}</span>`:''}</div>${c.tel?`<a class="mini mapb" href="tel:${esc(c.tel.replace(/[^\d+]/g,''))}">${ic('phone')} Anrufen</a>`:''}</div>`:''}</div>`:''}
-   <h3>Kontakte auf der Messe ${L.length?`<span class="sum">${L.length}</span>`:''}</h3>
-   <div class="card ldf"><input type="text" id="ldN" placeholder="Brautpaar / Name"><label class="ldl">Hochzeitsdatum (falls bekannt)<input type="date" id="ldD"></label><input type="text" id="ldC" placeholder="Telefon oder E-Mail"><input type="text" id="ldX" placeholder="Notiz, z. B. Location, Budget, Wunsch"><button class="btn acc" data-fg="lead">${ic('plus')} Kontakt speichern</button></div>
-   ${L.length?`<div class="card rl">${L.map((l,i)=>`<div class="rp ld"><div><b>${esc(l.name||'Ohne Namen')}</b><span>${[l.wdate?'Hochzeit '+fmtD(l.wdate):'',l.contact].filter(Boolean).map(esc).join(' · ')}</span>${l.note?`<span>${esc(l.note)}</span>`:''}</div>${l.wedId&&wed(l.wedId)?`<button class="mini mapb" data-og="wed" data-id="${l.wedId}">💍 Öffnen</button>`:`<button class="mini mapb" data-fg="towed" data-i="${i}">→ Hochzeit</button>`}<button class="mini" data-fg="ldel" data-i="${i}" aria-label="Kontakt entfernen">${ic('x')}</button></div>`).join('')}</div>`:''}
-   ${nT.length?`<h3>Aufgaben <span class="sum">${nT.filter(r=>r.done).length} von ${nT.length}</span></h3><div class="card pack">${chk('todos')}</div>`:''}
-   ${(()=>{const lt=S.tasks.filter(t=>t.fairId===x.id);return lt.length?`<h3>Weitere Aufgaben <span class="sum">${lt.filter(t=>t.done).length} von ${lt.length}</span></h3><div class="tkl">${lt.map(t=>tkRow({src:'t',id:t.id,t:t.t,due:t.due||'',cat:'messe',who:t.who||'',prio:tkP(t),done:!!t.done,ctx:''})).join('')}</div>`:''})()}
-   <button class="btn sm" data-tk="newfair" style="margin-top:10px">${ic('plus')} Aufgabe mit Deadline</button>
-   ${nP.length?`<h3>Packliste <span class="sum">${nP.filter(r=>r.done).length} von ${nP.length} eingepackt</span></h3><div class="card pack">${chk('pack')}</div>`:''}
-   ${x.notes?`<h3>Notizen</h3><div class="card prose">${telify(x.notes)}</div>`:''}`,true)}
+  const tab=FTABS.some(r=>r[0]===S.fairTab)?S.fairTab:'ov';
+  const T={
+   ov:()=>`${fNextHTML(x)}
+     <div class="qa"><button class="q" data-fg="ics" ${x.date?'':'disabled'}>${ic('cal')}<span>Kalender</span></button><button class="q" data-act="card">${ic('qr')}<span>Visitenkarte</span></button><button class="q" data-fg="tolead">${ic('plus')}<span>Kontakt</span></button></div>
+     ${fRowsHTML(x)}
+     ${kv.length?`<div class="card kvs">${kv.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+     ${pl.name||pl.addr||c.name||c.tel?`<div class="card rl" style="margin-top:10px">${pl.name||pl.addr?`<div class="rp"><div><small>Ort</small><b>${esc(pl.name||pl.addr)}</b>${pl.name&&pl.addr?`<span>${esc(pl.addr)}</span>`:''}</div><button class="mini mapb" data-mapq="${esc(JSON.stringify({name:pl.name||'',addr:pl.addr||''}))}">${ic('route')} Karten</button></div>`:''}
+     ${c.name||c.tel?`<div class="rp"><div><small>Veranstalter</small><b>${esc(c.name||c.tel)}</b>${c.name&&c.tel?`<span>${esc(c.tel)}</span>`:''}${c.mail?`<span>${esc(c.mail)}</span>`:''}</div>${c.tel?`<a class="mini mapb" href="tel:${esc(c.tel.replace(/[^\d+]/g,''))}">${ic('phone')} Anrufen</a>`:''}</div>`:''}</div>`:''}
+     ${x.notes?`<h3>Notizen</h3><div class="card prose">${telify(x.notes)}</div>`:''}`,
+   leads:()=>`<h3>Kontakte auf der Messe ${L.length?`<span class="sum">${L.length}</span>`:''}</h3>
+     <div class="card ldf"><input type="text" id="ldN" placeholder="Brautpaar / Name"><label class="ldl">Hochzeitsdatum (falls bekannt)<input type="date" id="ldD"></label><input type="text" id="ldC" placeholder="Telefon oder E-Mail"><input type="text" id="ldX" placeholder="Notiz, z. B. Location, Budget, Wunsch"><button class="btn acc" data-fg="lead">${ic('plus')} Kontakt speichern</button></div>
+     ${L.length?`<div class="card rl">${L.map((l,i)=>`<div class="rp ld"><div><b>${esc(l.name||'Ohne Namen')}</b><span>${[l.wdate?'Hochzeit '+fmtD(l.wdate):'',l.contact].filter(Boolean).map(esc).join(' · ')}</span>${l.note?`<span>${esc(l.note)}</span>`:''}${l.wedId&&wed(l.wedId)?`<span class="ldst ok">gebucht · ${esc(lab(WSTAT,wed(l.wedId).status||'anfrage'))}</span>`:l.fu?`<span class="ldst">nachgefasst am ${fmtD(l.fu)}</span>`:''}</div>${l.wedId&&wed(l.wedId)?`<button class="mini mapb" data-og="wed" data-id="${l.wedId}">💍 Öffnen</button>`:`<button class="mini ${l.fu?'on':''}" data-fg="lfu" data-i="${i}" aria-pressed="${!!l.fu}" aria-label="${l.fu?'Nachgefasst – Markierung entfernen':'Als nachgefasst markieren'}">${ic('check')}</button><button class="mini mapb" data-fg="towed" data-i="${i}">→ Hochzeit</button>`}<button class="mini" data-fg="ldel" data-i="${i}" aria-label="Kontakt entfernen">${ic('x')}</button></div>`).join('')}</div>`:''}`,
+   prep:()=>`${nT.length?`<h3>Aufgaben <span class="sum">${nT.filter(r=>r.done).length} von ${nT.length}</span></h3><div class="card pack">${chk('todos')}</div>`:''}
+     ${(()=>{const lt=S.tasks.filter(t=>t.fairId===x.id);return lt.length?`<h3>Weitere Aufgaben <span class="sum">${lt.filter(t=>t.done).length} von ${lt.length}</span></h3><div class="tkl">${lt.map(t=>tkRow({src:'t',id:t.id,t:t.t,due:t.due||'',cat:'messe',who:t.who||'',prio:tkP(t),done:!!t.done,ctx:''})).join('')}</div>`:''})()}
+     <button class="btn sm" data-tk="newfair" style="margin-top:10px">${ic('plus')} Aufgabe mit Deadline</button>
+     ${nP.length?`<h3>Packliste <span class="sum">${nP.filter(r=>r.done).length} von ${nP.length} eingepackt</span></h3><div class="card pack">${chk('pack')}</div>`:''}
+     ${!nT.length&&!nP.length?`<p class="ex">Aufgaben und Packliste legst du unter „Bearbeiten“ an – mit Vorlage in einem Tipp.</p>`:''}`,
+   eval:()=>fEvalHTML(x)};
+  showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.name||'Hochzeitsmesse')}</h2><div class="meta"><span>${fRange(x)}${x.date?' · '+cd(x.date):''}</span>${stChip(x.status||'idee',FSTAT)}</div></div><button class="ib" data-fg="edit" aria-label="Bearbeiten">${ic('edit')}</button><button class="ib" data-fg="back" aria-label="Zurück">${ic('back')}</button></div>
+   ${x.status==='abgesagt'?'':stepHTML(FPH,fPhase(x))}
+   ${tabsNav(FTABS,tab,'Bereiche der Messe',k=>fTabBadge(x,k))}
+   <div class="wpane">${T[tab]()}</div>`,true)}
 function renderFairEdit(id){const x=fair(id);if(!x)return renderFairs();S.view='fairEdit';S.fairId=id;const pl=x.place||{},c=x.contact||{};
   const F=(label,key,val,type='text',ph='')=>`<label>${label}<input type="${type}" data-fk="${key}" value="${esc(val??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
   const lst=key=>(x[key]||[]).map((r,i)=>`<div class="wr ${key==='todos'?'fdue':''} ${r.done?'on':''}"><input type="checkbox" data-fl="${key}.${i}.done" ${r.done?'checked':''} aria-label="Erledigt"><input type="text" data-fl="${key}.${i}.t" value="${esc(r.t||'')}" placeholder="${key==='pack'?'Was muss mit?':'Aufgabe'}">${key==='todos'?`<input type="date" class="due" data-fl="todos.${i}.due" value="${esc(r.due||'')}" aria-label="Deadline">`:''}<button type="button" class="mini" data-fa="del" data-l="${key}" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></div>`).join('');
@@ -2885,6 +2907,11 @@ body.addEventListener('click',async e=>{
   if(a==='ics')return deliver(new Blob([fairIcs(x)],{type:'text/calendar'}),`${x.name||'Hochzeitsmesse'}.ics`.replace(/[\/\\:&]/g,'-'));
   if(a==='lead'){const n=$('#ldN').value.trim(),c=$('#ldC').value.trim(),d=$('#ldD').value,no=$('#ldX').value.trim();if(!n&&!c)return toast('Name oder Kontakt eintragen');
     x.leads=x.leads||[];x.leads.unshift({id:uid(),name:n,contact:c,wdate:d,note:no,at:Date.now()});await saveFair(x);toast('Kontakt gespeichert');return fRe()}
+  if(a==='lfu'){const l=x.leads[+b.dataset.i];l.fu=l.fu?'':todayISO();await saveFair(x);toast(l.fu?'Als nachgefasst markiert':'Markierung entfernt');return fRe()}
+  if(a==='tolead'){S.fairTab='leads';renderFair(x.id);setTimeout(()=>{const f=$('#ldN');if(f)f.focus()},60);return}
+  if(a==='cadd'){x.costs=(x.costs||[]).concat({t:'',a:''});await saveFair(x);fRe();const f=body.querySelectorAll('[data-fc$=".t"]');if(f.length)f[f.length-1].focus();return}
+  if(a==='cdel'){(x.costs||[]).splice(+b.dataset.i,1);await saveFair(x);return fRe()}
+  if(a==='feepaid'){x.feePaid=!x.feePaid;await saveFair(x);return fRe()}
   if(a==='ldel'&&confirm('Kontakt entfernen?')){x.leads.splice(+b.dataset.i,1);await saveFair(x);return fRe()}
   if(a==='towed'){const l=x.leads[+b.dataset.i];const w={id:uid(),couple:l.name||'',date:l.wdate||'',time:'',status:'anfrage',spots:[],places:[],timeline:[],todos:[],groups:[],contacts:l.contact?[{role:'Brautpaar',name:l.name||'',tel:l.contact}]:[],notes:[`Kontakt von der Messe „${x.name||'Hochzeitsmesse'}“${x.date?' am '+fmtD(x.date):''}.`,l.note].filter(Boolean).join('\n'),created:Date.now()};
     await saveWed(w);l.wedId=w.id;await saveFair(x);toast('Hochzeit als Anfrage angelegt');return renderWed(w.id)}});
@@ -4578,7 +4605,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
   for(const v of S.gs){const st=gsState(v);if(v.exp&&(st==='offen'||st==='teil')){const n=dd(v.exp);if(n>=0&&n<=30)out.push({hi:n<=7,n,txt:`Gutschein ${v.no||''} läuft ${n===0?'heute':'in '+n+' Tagen'} ab (${eurV(gsRest(v))} offen)`,og:'gsv',id:v.id})}}
   for(const f of S.fairs){if(f.status==='abgesagt')continue;due(f.todos,f.name||'Messe','fair',f.id);
     if(f.date&&f.fee&&!f.feePaid){const n=dd(f.date);if(n>=0&&n<=21)out.push({hi:n<=7,n,txt:`Standgebühr offen: ${f.name||'Messe'} (${eur(f.fee)})`,og:'fair',id:f.id})}
-    if(f.date){const n=dd(f.date);if(n<0&&n>=-3&&(f.leads||[]).some(l=>!l.wedId))out.push({hi:true,n,txt:`Messe-Kontakte nachfassen: ${(f.leads||[]).filter(l=>!l.wedId).length} offen (${f.name||'Messe'})`,og:'fair',id:f.id})}}
+    if(f.date){const n=dd(f.date);if(n<0&&n>=-14&&(f.leads||[]).some(l=>!l.wedId&&!l.fu))out.push({hi:true,n,txt:`Messe-Kontakte nachfassen: ${(f.leads||[]).filter(l=>!l.wedId&&!l.fu).length} offen (${f.name||'Messe'})`,og:'fair',id:f.id})}}
   return out.sort((a,b)=>(b.hi-a.hi)||a.n-b.n)}
 function alertsHTML(){const A=orgAlerts();const perm=('Notification' in window)&&('setAppBadge' in navigator)&&Notification.permission==='default';
   if(!A.length&&!perm)return '';
@@ -4823,7 +4850,7 @@ const WTABS=[['ov','Übersicht','home','#6b6b70'],['geld','Geld','euro','#2f7d57
 const WPH=['Anfrage','Angebot','Vertrag','Planung','Bilder','Fertig'];
 function wPhase(x){const st=x.status||'anfrage';if(st==='abgesagt')return -1;return {anfrage:0,angebot:1,zugesagt:2,vertrag:3,anzahlung:3,vorbereitung:3,bearbeitung:4,geliefert:5,abgeschlossen:6}[st]??0}
 function wPhaseX(x){const p=wPhase(x);return p===3&&(x.status||'')==='vertrag'&&x.contract&&!wSigned(x.contract)&&!(x.docs||[]).some(d=>d.signed)?2:p}
-function wStepHTML(x){const p=wPhaseX(x);if(p<0)return '';return `<div class="wstep" aria-label="Fortschritt: ${WPH[Math.min(p,5)]}">${WPH.map((l,i)=>`<div class="${i<p?'ok':i===p?'cur':''}"><i></i><span>${l}</span></div>`).join('')}</div>`}
+function wStepHTML(x){return stepHTML(WPH,wPhaseX(x))}
 function wMoney(x){const price=+x.price||0,I=((x.pk&&x.pk.inv)||[]).filter(i=>!pkIsStorno(i)&&!['draft','canceled'].includes(i.state));
   let paid=I.filter(i=>i.state==='paid').reduce((a,i)=>a+num(i.total),0);if(!I.length){if(x.depPaid)paid+=+x.deposit||0;if(x.restPaid)paid=price}
   const c=x.contract,T=c?vSplit(c).T:0,E=x.pk&&x.pk.est,tot=price||T||num(E&&E.total)||0;return {tot,paid:Math.min(paid,tot||paid),open:Math.max(0,(tot||0)-paid),n:I.length}}
@@ -4867,7 +4894,97 @@ function wTabBadge(x,k){const t=todayISO();let n=0;
   else if(k==='pics')n=x.date&&x.date<=t&&x.status!=='abgesagt'&&!bkDone(x)?1:0;
   else if(k==='docs')return (x.docs||[]).length?`<i class="wcnt">${x.docs.length}</i>`:'';
   return n?`<i class="wdot" aria-label="${n} offen"></i>`:''}
-body.addEventListener('click',e=>{const b=e.target.closest('[data-wtab]');if(!b||S.view!=='wed')return;S.wedTab=b.dataset.wtab;const sc=$('#sheetBody');renderWed(S.wedId);if(sc&&b.closest('.wpane'))sc.scrollTop=0});
+body.addEventListener('click',e=>{const b=e.target.closest('[data-wtab]');if(!b)return;const k=b.dataset.wtab,sc=$('#sheetBody'),inP=!!b.closest('.wpane');
+  if(S.view==='wed')renderWed(S.wedId,k);else if(S.view==='shoot')renderShoot(S.shootId,k);else if(S.view==='fair')renderFair(S.fairId,k);else return;if(sc&&inP)sc.scrollTop=0});
+/* ===== Gemeinsame Bausteine: Bereiche-Leiste & Fortschritt (Hochzeit, Shooting, Messe) ===== */
+Object.assign(IC,{users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>'});
+function tabsNav(TABS,cur,label,badge){return `<nav class="wtabs" aria-label="${label}" style="grid-template-columns:repeat(${TABS.length},minmax(0,1fr))">${TABS.map(([k,l,icn,col])=>`<button class="wtab${k===cur?' on':''}" data-wtab="${k}" style="--tc:${col}" ${k===cur?'aria-current="page"':''}><span class="ti">${ic(icn)}</span><span>${l}</span>${badge?badge(k):''}</button>`).join('')}</nav>`}
+function stepHTML(labels,p){if(p<0)return '';return `<div class="wstep" style="grid-template-columns:repeat(${labels.length},minmax(0,1fr))" aria-label="Fortschritt: ${labels[Math.min(p,labels.length-1)]}">${labels.map((l,i)=>`<div class="${i<p?'ok':i===p?'cur':''}"><i></i><span>${l}</span></div>`).join('')}</div>`}
+function nextCard(n){if(!n)return '';const btn=n.html||`<button class="btn" ${n.attr}>${n.b}</button>`;return `<div class="wnext"><small>Als Nächstes</small><b>${esc(n.t)}</b><span>${esc(n.s)}</span><div>${btn}</div></div>`}
+
+/* ---------- Shooting ---------- */
+const SPH=['Anfrage','Termin fix','Shooting','Bearbeitung','Geliefert'];
+function shPhase(x){const st=shootStatus(x),t=todayISO();if(st==='abgesagt')return -1;if(st==='geliefert')return x.paid||!(+x.price)?5:4;if(st==='bearbeitung')return 3;if(st==='anfrage')return 0;return x.date&&x.date<=t?2:1}
+function shTabs(x){const T=[['ov','Übersicht','home','#6b6b70'],['ablauf','Ablauf','list','#d9822b'],['ort','Ort','pin','#2f8f6a']];if(!x.wedDay)T.push(['geld','Geld','euro','#2f7d57'],['pics','Bilder','img','#c2417a']);return T}
+function shNext(x,{n,d,sp,hasT}){const t=todayISO(),st=shootStatus(x);if(st==='abgesagt'||x.wedDay&&x.date&&x.date<t)return null;
+  if(!x.date)return {t:'Termin festlegen',s:'Datum und Startzeit eintragen – dann gibt es Licht, Wetter und den Zeitplan.',attr:'data-sh="edit"',b:'Bearbeiten'};
+  if(x.date===t&&n&&d<n)return {t:d?'Shooting fortsetzen':'Shooting starten',s:`${n-d} von ${n} Posen offen – Schritt für Schritt mit Timer.`,attr:'data-sh="run"',b:d?'Fortsetzen':'Starten'};
+  if(x.date>=t){
+    if(!sp.length&&!x.wpl)return {t:'Ort festlegen',s:'Einen Spot zuordnen – für goldene Stunde, Wetter und Anfahrt.',attr:'data-sh="edit"',b:'Spot wählen'};
+    if(!hasT)return {t:'Startzeit eintragen',s:'Dann bekommt jede Pose eine Uhrzeit und die passende Lichtphase.',attr:'data-sh="edit"',b:'Bearbeiten'};
+    if(!n)return {t:'Posen planen',s:'Ablauf aus der Posen-Bibliothek zusammenstellen.',attr:'data-sh="pick"',b:'Posen auswählen'};
+    const pk=(x.pack||[]).filter(i=>!i.done).length;if(pk&&days(x.date)<=2)return {t:'Packliste abarbeiten',s:`${pk} Sachen noch nicht eingepackt.`,attr:'data-wtab="ablauf"',b:'Zur Packliste'};
+    return null}
+  if(x.wedDay)return null;
+  if(!bkDone(x))return {t:'Bilder sichern',s:'Karten auslesen, zweite Kopie, aufs NAS – erst dann formatieren.',attr:'data-wtab="pics"',b:'Zur Datensicherung'};
+  const g=x.gallery||{};if(st!=='geliefert'&&!g.sentAt)return {t:'Galerie verschicken',s:'Scrappbook-Link eintragen und an die Kunden senden.',attr:'data-wtab="pics"',b:'Zur Galerie'};
+  if(+x.price&&!x.paid)return {t:'Bezahlung prüfen',s:`${eur(+x.price)} Honorar – noch nicht als bezahlt markiert.`,attr:'data-wtab="geld"',b:'Zu Geld'};
+  return null}
+function shNextHTML(x,o){return nextCard(shNext(x,o))}
+function shRowsHTML(x,{n,d,sp,s0,planned,dur}){const R=[],t=todayISO();
+  R.push(wRow('ablauf','list','#d9822b','Ablauf',n?`${n} Posen · ${fmtDur(planned)} von ${fmtDur(dur)} verplant${d?` · ${d} erledigt`:''}`:'Noch keine Posen geplant',planned>dur?'zu voll':'',planned>dur?'warn':''));
+  const w=x.wedId&&wed(x.wedId),q=w&&wedPlaces(w).find(p=>p.id===x.wpl);let ls='';if(s0&&x.date){const z=Sun.times(new Date(x.date+'T12:00'),s0.lat,s0.lng);ls=` · goldene Stunde ab ${fmtT(z.goldA)}`}
+  R.push(wRow('ort','pin','#2f8f6a','Ort, Licht & Wetter',(q?esc(q.name||q.addr):sp.length?esc(sp.map(z=>z.name).join(' · ')):'Noch kein Ort')+ls,!q&&!sp.length?'offen':'','warn'));
+  if(!x.wedDay){const g=smGain(x);R.push(wRow('geld','euro','#2f7d57','Geld',+x.price?`${eur(+x.price)} Honorar · Gewinn ${eurV(g)}`:'Noch kein Honorar eingetragen',+x.price?(x.paid?'bezahlt':'offen'):'',x.paid?'ok':'warn'));
+    const pre=!x.date||x.date>t,gl=x.gallery||{};R.push(wRow('pics','img','#c2417a','Bilder & Galerie',pre?'Ab dem Shooting-Tag: Sicherung, Galerie, Freigaben':[bkDone(x)?'gesichert':'noch nicht gesichert',gl.sentAt?'Galerie verschickt':gl.url?'Galerie-Link da':'keine Galerie'].join(' · '),pre||bkDone(x)?'':'offen','warn'))}
+  return `<div class="wrows">${R.join('')}</div>`}
+function shTabBadge(x,k){const t=todayISO();if(k==='pics'&&x.date&&x.date<=t&&shootStatus(x)!=='abgesagt'&&!bkDone(x))return '<i class="wdot" aria-label="offen"></i>';if(k==='geld'&&x.date&&x.date<t&&+x.price&&!x.paid&&shootStatus(x)==='geliefert')return '<i class="wdot" aria-label="offen"></i>';return ''}
+function shGalHTML(x){const g=x.gallery||{};if(shootStatus(x)==='abgesagt')return '';
+  return `<h3>Galerie</h3><div class="card galc"><label class="galu">Scrappbook-Link<input type="url" inputmode="url" data-sgal="url" value="${esc(g.url||'')}" placeholder="Link zur Galerie einfügen"></label>
+   ${g.url?`<div class="galb"><a class="btn sm" href="${esc(g.url)}" target="_blank" rel="noopener">${ic('img')} Öffnen</a><button class="btn sm" data-sgal="copy">Link kopieren</button></div>`:''}
+   ${g.sentAt?`<p class="ex galok">✓ Verschickt am ${fmtD(g.sentAt)}</p><button class="lnk" data-sgal="undo">Doch noch nicht versendet</button>`:`<button class="btn acc" data-sgal="sent">${ic('check')} Galerie ist versendet</button><p class="ex">Setzt das Shooting auf „Geliefert“.</p>`}</div>`}
+body.addEventListener('change',async e=>{const el=e.target;if(el.dataset.sgal!=='url'||S.view!=='shoot')return;const x=shoot(S.shootId);if(!x)return;let v=el.value.trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;x.gallery=Object.assign(x.gallery||{},{url:v});await saveShoot(x);renderShoot(x.id)});
+body.addEventListener('click',async e=>{const b=e.target.closest('[data-sgal]');if(!b||b.tagName==='INPUT'||S.view!=='shoot')return;const x=shoot(S.shootId);if(!x)return;const a=b.dataset.sgal;
+  if(a==='copy'){try{await navigator.clipboard.writeText(x.gallery.url);toast('Link kopiert')}catch(err){toast('Kopieren ging nicht')}return}
+  if(a==='sent'){if(!(x.gallery&&x.gallery.url)&&!confirm('Ohne Galerie-Link als versendet markieren?'))return;x.gallery=Object.assign(x.gallery||{},{sentAt:todayISO()});x.status='geliefert';await saveShoot(x);toast('Als versendet markiert');return renderShoot(x.id)}
+  if(a==='undo'){delete x.gallery.sentAt;if(x.status==='geliefert')x.status='bearbeitung';await saveShoot(x);return renderShoot(x.id)}});
+
+/* ---------- Messe ---------- */
+const FPH=['Überlegen','Angemeldet','Bezahlt','Messetag','Nachfassen'];
+const FTABS=[['ov','Übersicht','home','#6b6b70'],['leads','Kontakte','users','#7a5ab8'],['prep','Vorbereitung','box','#3f6fc4'],['eval','Auswertung','chart','#2f7d57']];
+function fPhase(x){const st=x.status||'idee',t=todayISO(),end=x.date2||x.date;if(st==='abgesagt')return -1;if(st==='erledigt')return 5;if(end&&end<t)return 4;if(x.date&&x.date<=t)return 3;return {idee:0,angemeldet:1,bezahlt:2}[st]??0}
+function fCost(x){return (+x.fee||0)+(x.costs||[]).reduce((a,c)=>a+(num(c.a)||0),0)}
+function fStats(x){const L=x.leads||[],W=L.map(l=>l.wedId&&wed(l.wedId)).filter(w=>w&&w.status!=='abgesagt'),bk=W.filter(w=>!['anfrage','angebot'].includes(w.status||'anfrage'));
+  const rev=bk.reduce((a,w)=>a+(+w.price||0),0),cost=fCost(x);return {L:L.length,open:L.filter(l=>!l.wedId&&!l.fu).length,inq:W.length,bk:bk.length,rev,cost,res:rev-cost}}
+function fNext(x){const t=todayISO(),st=x.status||'idee',end=x.date2||x.date;if(st==='abgesagt'||st==='erledigt')return null;const f=fStats(x);
+  const od=(x.todos||[]).filter(r=>r.t&&!r.done&&r.due&&r.due<=t)[0];if(od)return {t:'Aufgabe fällig: '+od.t,s:'Fällig '+(od.due<t?'seit':'am')+' '+deDate(od.due),attr:'data-wtab="prep"',b:'Zur Vorbereitung'};
+  if(!end||end>=t){
+    if(st==='idee')return {t:'Teilnahme klären',s:'Anmelden oder absagen – den Stand trägst du unter „Bearbeiten“ ein.',attr:'data-fg="edit"',b:'Bearbeiten'};
+    if(+x.fee&&!x.feePaid)return {t:'Standgebühr bezahlen',s:`${eur(+x.fee)} sind noch offen.`,attr:'data-wtab="eval"',b:'Zur Auswertung'};
+    if(x.date&&x.date<=t)return {t:'Kontakte erfassen',s:'Jedes Gespräch kurz festhalten – Name, Datum, Kontakt.',attr:'data-fg="tolead"',b:'Kontakt erfassen'};
+    const pk=(x.pack||[]).filter(r=>r.t&&!r.done).length;if(pk&&x.date&&days(x.date)<=7)return {t:'Packliste abarbeiten',s:`${pk} Sachen noch nicht eingepackt.`,attr:'data-wtab="prep"',b:'Zur Packliste'};
+    const td=(x.todos||[]).filter(r=>r.t&&!r.done).length;if(td)return {t:`${td} Aufgabe${td===1?'':'n'} offen`,s:'Vorbereitung für den Stand.',attr:'data-wtab="prep"',b:'Zur Vorbereitung'};
+    return null}
+  if(f.open)return {t:`${f.open} Kontakt${f.open===1?'':'e'} nachfassen`,s:'Melden, Angebot schicken – oder direkt als Hochzeit anlegen.',attr:'data-wtab="leads"',b:'Zu den Kontakten'};
+  return {t:'Messe abschließen',s:'Alles nachgefasst – Status auf „Erledigt“ setzen.',attr:'data-fg="edit"',b:'Bearbeiten'}}
+function fNextHTML(x){return nextCard(fNext(x))}
+function fRowsHTML(x){const f=fStats(x),R=[],nT=(x.todos||[]).filter(r=>r.t),nP=(x.pack||[]).filter(r=>r.t),lt=S.tasks.filter(t=>t.fairId===x.id);
+  R.push(wRow('leads','users','#7a5ab8','Kontakte',f.L?`${f.L} Kontakt${f.L===1?'':'e'} · ${f.inq} als Hochzeit · ${f.bk} gebucht`:'Noch keine Kontakte erfasst',f.open?`${f.open} offen`:'',f.open?'warn':''));
+  const tot=nT.length+nP.length+lt.length,dn=nT.filter(r=>r.done).length+nP.filter(r=>r.done).length+lt.filter(r=>r.done).length;
+  R.push(wRow('prep','box','#3f6fc4','Vorbereitung',tot?`${dn} von ${tot} erledigt${nP.length?` · Packliste ${nP.filter(r=>r.done).length}/${nP.length}`:''}`:'Aufgaben und Packliste anlegen',tot&&dn<tot?'offen':tot?'✓':'',tot&&dn<tot?'warn':'ok'));
+  R.push(wRow('eval','chart','#2f7d57','Auswertung',`Kosten ${eur(f.cost)}${f.bk?` · Umsatz ${eur(f.rev)}`:''}${f.bk?` · ${eur(f.cost/f.bk)} pro Buchung`:''}`,+x.fee&&!x.feePaid?'Gebühr offen':'',+x.fee&&!x.feePaid?'bad':''));
+  return `<div class="wrows">${R.join('')}</div>`}
+function fTabBadge(x,k){const t=todayISO(),end=x.date2||x.date;if(k==='leads'&&end&&end<t&&fStats(x).open)return '<i class="wdot" aria-label="offen"></i>';if(k==='prep'&&(x.todos||[]).some(r=>r.t&&!r.done&&r.due&&r.due<=t))return '<i class="wdot" aria-label="fällig"></i>';if(k==='eval'&&+x.fee&&!x.feePaid&&x.status!=='abgesagt')return '<i class="wdot" aria-label="offen"></i>';return ''}
+function fEvalHTML(x){const f=fStats(x),C=x.costs||[],pct=f.L?Math.round(f.bk/f.L*100):0;
+  return `<div class="card wmon"><div class="wmg"><div><small>Kosten</small><b>${eur(f.cost)}</b></div><div><small>Umsatz daraus</small><b class="ok">${eur(f.rev)}</b></div><div><small>Ergebnis</small><b class="${f.res<0?'neg':'ok'}">${eur(f.res)}</b></div></div>
+   ${f.cost?`<div class="wbar"><i style="width:${Math.min(100,f.rev/f.cost*100)}%"></i></div><p class="ex" style="margin:6px 0 0">${f.rev>=f.cost?'Die Messe hat sich gelohnt.':`Noch ${eur(f.cost-f.rev)} bis die Kosten wieder drin sind.`}</p>`:''}</div>
+   <h3>Kennzahlen</h3><div class="card fkz">
+    <div><span>Kontakte</span><b>${f.L}</b></div>
+    <div><span>Als Hochzeit angelegt</span><b>${f.inq}</b></div>
+    <div><span>Gebucht (ab Zusage)</span><b>${f.bk}${f.L?` · ${pct} %`:''}</b></div>
+    <div><span>Kosten pro Kontakt</span><b>${f.L?eur(f.cost/f.L):'–'}</b></div>
+    <div><span>Kosten pro Buchung</span><b>${f.bk?eur(f.cost/f.bk):'–'}</b></div></div>
+   <h3>Kosten</h3><div class="tkg sm">
+    <div class="tkr"><span class="tkl1">Standgebühr</span><b>${+x.fee?eur(+x.fee):'–'}</b>${+x.fee?`<button class="mini ${x.feePaid?'on':''}" data-fg="feepaid" aria-pressed="${!!x.feePaid}">${x.feePaid?'✓ bezahlt':'offen'}</button>`:''}</div>
+    ${C.map((c,i)=>`<div class="tkr smc"><input type="text" class="pkin l" data-fc="${i}.t" value="${esc(c.t||'')}" placeholder="z. B. Deko, Flyer, Fahrt, Strom"><input type="text" inputmode="decimal" class="pkin r" data-fc="${i}.a" value="${esc(String(c.a??'').replace('.',','))}" placeholder="0 €"><button type="button" class="mini" data-fg="cdel" data-i="${i}" aria-label="Kosten entfernen">${ic('x')}</button></div>`).join('')}
+    <button type="button" class="tkr smadd" data-fg="cadd">${ic('plus')} Kosten hinzufügen</button>
+    <div class="tkr"><span class="tkl1">Gesamt</span><b>${eur(f.cost)}</b></div></div>
+   <p class="ex">Umsatz zählt alle Hochzeiten aus Messe-Kontakten ab Status „Zusage“, mit ihrem Honorar. Die Standgebühr änderst du unter „Bearbeiten“.</p>`}
+body.addEventListener('change',async e=>{const el=e.target.closest('[data-fc]');if(!el||S.view!=='fair')return;const x=fair(S.fairId);if(!x)return;const [i,k]=el.dataset.fc.split('.');const c=(x.costs||[])[+i];if(!c)return;
+  c[k]=k==='a'?(num(el.value)||''):el.value.trim();await saveFair(x);fCostSoon()});
+let fCostT=0;function fCostSoon(){clearTimeout(fCostT);fCostT=setTimeout(()=>{const a=document.activeElement;if(S.view==='fair'&&!(a&&a.closest&&a.closest('[data-fc]')))fRe()},60)}
+body.addEventListener('focusout',e=>{if(S.view==='fair'&&e.target.closest&&e.target.closest('[data-fc]'))fCostSoon()});
+
 }
 </script>
 </body>

@@ -128,13 +128,25 @@ story += [H2('Bilder nach der Hochzeit')]
 story += L('<b>Datensicherung:</b> Karten auslesen → zweite Kopie → aufs NAS → prüfen. Erst dann ist „Karten formatiert“ freigegeben.', '<b>Galerie:</b> Scrappbook-Link eintragen (geht schon vor der Hochzeit) und mit „Galerie ist versendet“ abschließen – das setzt den Status auf „Geliefert“ und legt die Schlussrechnung als Entwurf an.', '<b>Veröffentlichung:</b> je Kanal (Website, Instagram, Blog, Dienstleister, Werbung & Messe) antippen: offen → erlaubt → nicht erlaubt. Wie und wann eingeholt, Einschränkungen notieren, Widerruf möglich.')
 
 story += AREA_HEAD('shoots', 'Shootings', 'Paar-, Familien-, Business- und Hochzeitstag-Shootings')
-story += [P('Shootings haben Datum, Uhrzeit, Ort, Posenliste und Ideen-Fotos. Ein Shooting am Hochzeitstag erscheint automatisch im Ablauf der Hochzeit. Angebot, Rechnung, Datensicherung und Dateien funktionieren wie bei Hochzeiten.')]
+story += [P('Jedes Shooting ist aufgebaut wie eine Hochzeit: oben die Fortschrittsleiste (Anfrage → Termin fix → Shooting → Bearbeitung → Geliefert), darunter „Als Nächstes“ – z. B. Ort festlegen, Posen planen, am Tag selbst „Shooting starten“, danach Bilder sichern und Galerie verschicken.')]
+story += TABLE([['Bereich', 'Was du dort findest'],
+                ['Übersicht', 'Als Nächstes, Starten, Kalender, Licht, Moodboard, Fortschritt der Posen, Zusammenfassung je Bereich, Zeit, Kunden, Notizen'],
+                ['Ablauf', 'Posen mit Uhrzeit und Lichtphase, Blöcke (Pause, Ortswechsel …), Ideen-Fotos, Packliste'],
+                ['Ort', 'Spot oder Ort der Hochzeit mit Karten-Link, Wetter, Verfügbarkeit und Fahrt'],
+                ['Geld', 'Honorar, Kosten, Gewinn, bezahlt; Angebot und Rechnung über Papierkram; Dateien'],
+                ['Bilder', 'Datensicherung, Scrappbook-Galerie („Galerie ist versendet“ setzt auf „Geliefert“), Freigaben']], [30, 140])
+story += [P('Ein Shooting am Hochzeitstag erscheint automatisch im Ablauf der Hochzeit und hat nur Übersicht, Ablauf und Ort.')]
 story += AREA_HEAD('tasks', 'Aufgaben', 'Alles, was zu tun ist – mit Frist, Ampel und Anhängen')
 story += L('<b>Anlegen:</b> oben eintippen. Längeren Text einfügen (z. B. eine Mail) – die App erkennt daraus einzelne Aufgaben mit Datum und schlägt sie zum Übernehmen vor.',
            '<b>Priorität</b> per Ampel (rot, gelb, grün), <b>Frist</b>, <b>Kategorie</b>, <b>Checkliste</b>, <b>Kosten</b> und <b>Anhänge</b> mit Vorschau für Bilder und PDFs.',
            '<b>Sortieren und filtern</b> nach Frist, Priorität, Kategorie, Kosten und mehr – die Auswahl merkt sich die App.')
 story += AREA_HEAD('fairs', 'Messen', 'Hochzeitsmessen planen und auswerten')
-story += [P('Termin, Ort, Kosten und Notizen je Messe. Kontakte vom Stand hältst du direkt fest; die App erinnert ans Nachfassen, und aus einem Kontakt wird mit einem Tipp eine Hochzeit.')]
+story += [P('Fortschritt: Überlegen → Angemeldet → Bezahlt → Messetag → Nachfassen. „Als Nächstes“ führt dich durch Anmeldung, Standgebühr, Packliste, Kontakte am Messetag und das Nachfassen danach.')]
+story += TABLE([['Bereich', 'Was du dort findest'],
+                ['Übersicht', 'Als Nächstes, Kalender, Visitenkarte, Kontakt erfassen, Zeit, Stand, Ort und Veranstalter, Notizen'],
+                ['Kontakte', 'Kontakte vom Stand erfassen; je Kontakt „nachgefasst“ abhaken oder mit einem Tipp als Hochzeit anlegen; Status gebuchter Hochzeiten'],
+                ['Vorbereitung', 'Aufgaben mit Fristen, weitere Aufgaben, Packliste'],
+                ['Auswertung', 'Kosten (Standgebühr + eigene Posten), Umsatz aus gebuchten Messe-Kontakten, Ergebnis, Kosten pro Kontakt und pro Buchung']], [30, 140])
 story += AREA_HEAD('gs', 'Gutscheine', 'Verkaufen, gestalten, einlösen')
 story += L('<b>Neuer Gutschein:</b> Für, Von, Wert oder Leistung, Nachricht – erst beim Speichern wird er angelegt. Ändern später nur über <b>Bearbeiten</b>.',
            '<b>Digital:</b> eine einzige Seite mit Vorderseite, Nachricht, Gutschein-Nr., Gültigkeit und QR-Code – zum Verschicken per WhatsApp oder Mail. <b>Druck:</b> PDF mit Vorder- und Rückseite.',
