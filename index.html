@@ -618,6 +618,8 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 .belckc{margin:10px 0}.belckc.dev{box-shadow:inset 0 0 0 2px #e8a29a}.belckh{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:13px}
 .beljr{padding:4px 6px}.beljl{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 .beljl:last-child{border-bottom:0}.beljl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.beljl i{grid-column:2;font-style:normal;font-size:11.5px;color:var(--c)}.beljl span:last-child{grid-column:3;font-size:12px;color:var(--mute);text-align:right}
+.pol{display:block;font-size:13px;color:var(--mute)}.poin{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.porows{margin-top:10px}
 @media (min-width:1100px){
  #dnav{display:flex;flex-direction:column;gap:1px;position:fixed;left:0;top:0;bottom:0;width:232px;z-index:730;background:var(--panel);border-right:1px solid var(--line);padding:calc(var(--st) + 18px) 12px 14px;overflow-y:auto;box-sizing:border-box}
  .dnt{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;font-weight:750;font-size:18px;letter-spacing:-.3px}
@@ -1342,6 +1344,7 @@ async function renderSettings(){S.view='settings';let est='';try{const e=await n
    <h3>Visitenkarte</h3><div class="acts"><button class="btn" data-act="card">${ic('qr')} Digitale Visitenkarte zeigen</button></div>
    ${syncSection()}
    ${pkSection()}
+   ${poSettingsHTML()}
    <h3>Kalender-Abgleich</h3>${calStatusHTML()}
    <h3>Hilfe & Handbuch</h3><p class="note">Bedienung aller Bereiche, Ersteinrichtung, Backup, Einstellungen und was neu ist – als PDF zum Nachlesen, passend zu Version ${VERSION}.</p><div class="acts"><a class="btn pri" href="hilfe.pdf?v=${VERSION}" target="_blank" rel="noopener">${ic('doc')} Handbuch öffnen (PDF)</a></div>
    <details class="vinfo"><summary>Version ${VERSION} · Was ist neu</summary><ul>${CHANGELOG.map(c=>`<li><b>${c[0]}</b> – ${esc(c[1])}</li>`).join('')}</ul></details>
@@ -2304,8 +2307,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.52.0',APPV='v'+VERSION;
+const VERSION='2.53.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.53.0','Paar-Portal auf der Website: pro Hochzeit unter „Planung“ freischalten (E-Mail-Adressen des Paares), Einladung per Mail, Eingaben des Paares holen und mit einem Tipp übernehmen – Gruppenfotos, Ansprechpartner, Wünsche, Dienstleister und Freigaben zur Veröffentlichung; Hinweis bei neuen Eingaben. Übertragen werden nur Status, Ablauf, Zahlungsstand und Galerie-Link; automatische Löschung 90 Tage nach der Galerie. Einrichtung unter Einstellungen → Paar-Portal'],
  ['2.52.0','Belege: Buchungsprüfung und Journal – jeder Beleg wird mit den Belegen desselben Lieferanten der letzten zwei Jahre in Papierkram verglichen (bisherige Kategorie als Vorschlag, mit einem Tipp übernehmen); Hinweise bei mehr als 800 € (Abschreibung) und Bewirtung; neuer Reiter „Abweichungen“ mit Hinweis auf der Startseite; „Journal“ zeigt pro Monat, was eingegangen, angelegt, doppelt oder abweichend ist'],
  ['2.51.0','Desktop im Werkbank-Stil (ab 1100 px): dunkle Leiste links mit großen Symbolen; ab 1200 px Liste und Detail nebeneinander für Hochzeiten, Shootings, Messen und Netzwerk – mit Suche, „Neu“ und Filter Anstehend/Erledigt/Alle; größere Bereichs-Reiter in Hochzeiten, Shootings und Messen. Die Handy-Ansicht bleibt unverändert'],
  ['2.50.1','NAS-Sync beim ersten Verbinden robuster: lädt vier Einträge gleichzeitig, zeigt den Fortschritt („x von y“), versucht Fehlgeschlagenes dreimal und macht beim nächsten Sync dort weiter, statt bei einem einzelnen Fehler ganz abzubrechen'],
@@ -2716,7 +2720,7 @@ function renderWed(id,tb){const x=wed(id);if(!x)return renderOrga();if(tb)S.wedT
      ${kvO.length?`<div class="card kvs">${kvO.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
      ${x.notes?`<h3>Notizen</h3><div class="card prose">${telify(x.notes)}</div>`:''}`,
    geld:()=>`${wMoneyHTML(x)}${pkEstCard(x)}${vtrCard(x)}${pkCard(x)}`,
-   plan:()=>`${S.bz&&x.date?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Hochzeitstag')}${bzTripHTML('w',x)}`:''}
+   plan:()=>`${poCard(x)}${S.bz&&x.date?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Hochzeitstag')}${bzTripHTML('w',x)}`:''}
      ${s0&&x.date&&x.date>=t?`<h3>Wetter am Hochzeitstag</h3><div class="card wx" id="wxWed"></div>`:''}
      ${places.length?`<h3>Orte</h3><div class="card rl">${places.map(q=>`<div class="rp"><div><small>${esc(lab(WPL,q.type))}</small><b>${esc(q.name||q.addr)}</b>${q.name&&q.addr?`<span>${esc(q.addr)}</span>`:''}</div><button class="mini mapb" data-wmap="${q.id}">${ic('route')} Karten</button></div>`).join('')}</div>`:''}
      ${tl.length?`<h3>Ablauf & Begleitung</h3><div class="tlv">${tl.map(r=>{if(r.sh){const s=r.sh,q=wedPlaces(x).find(p=>p.id===s.wpl),np=s.items.filter(i=>i.kind!=='block').length,nr=(s.refs||[]).length;
@@ -4688,6 +4692,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
       if(n<-28&&!DONE.has(w.status))out.push({hi:n<-56,n,txt:`Noch nicht geliefert: ${w.couple||'Hochzeit'} – Hochzeit war vor ${-n} Tagen`,og:'wed',id:w.id});
       if(w.price&&!w.restPaid&&n<-14&&w.status==='geliefert')out.push({hi:false,n,txt:`Restzahlung offen: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id})}}
   for(const w of S.weds)for(const c of careAlerts(w))out.push({...c,og:'care',id:w.id});
+  for(const w of S.weds)if(w.portal&&w.portal.coupleAt&&w.portal.coupleAt>(w.portal.seen||0))out.push({hi:false,n:0,txt:`📝 Neue Eingaben im Paar-Portal: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id});
   {const n=typeof belDev==='function'?belDev():0;if(n)out.push({hi:false,n:0,txt:`🧾 ${n} Beleg${n===1?'':'e'} weich${n===1?'t':'en'} von früheren Buchungen ab – prüfen`,og:'belabw',id:''})}
   for(const x of S.tasks)due([x],tcat(x.cat)[1],'task',x.id);
   {const lb=ls.get('lastEncBk',0),dd2=lb?Math.floor((Date.now()-lb)/864e5):null;if((S.weds.length||S.tasks.length)&&(dd2==null||dd2>=7))out.push({hi:dd2!=null&&dd2>=14,n:-2,txt:dd2==null?'🔒 Noch kein verschlüsseltes Backup in der Cloud – jetzt sichern':`🔒 Letztes verschlüsseltes Backup vor ${dd2} Tagen – jetzt sichern`,og:'bkenc',id:''})}
@@ -4917,6 +4922,75 @@ function belJournalHTML(){const L=BEL.d.items.slice(),dt=i=>(i.f&&i.f.date)||(i.
     const lab=m==='ohne Datum'?m:new Date(m+'-15').toLocaleDateString('de-DE',{month:'long',year:'numeric'});
     return `<h3>${lab} <span class="sum">${G.length} eingegangen · ${n('angelegt')} angelegt${n('doppelt')?` · ${n('doppelt')} doppelt`:''}${dv?` · <b style="color:#c0392b">${dv} Abweichung${dv===1?'':'en'}</b>`:''}</span></h3>
      <div class="card beljr">${G.map(i=>{const s=BST[i.state]||[i.state,'#888'],c=S.belChk&&S.belChk[i.id],f=i.f||{};return `<button class="beljl" data-bl="item" data-id="${i.id}"><span>${f.date?f.date.slice(8,10)+'.'+f.date.slice(5,7)+'.':'–'}</span><b>${esc(i.label_full||f.supplier||(i.doc&&i.doc.name)||'Beleg')}</b><span>${belAmt(i)}</span><i style="--c:${s[1]}">${s[0]}</i><span>${esc((c&&c.cur)||i.cat||'')}${c&&c.dev?' ⚠︎':''}</span></button>`}).join('')}</div>`}).join('')||'<p class="ex">Noch keine Belege.</p>'}
+
+/* ---------- Paar-Portal (Wix): Daten fürs Paar freigeben, Eingaben abholen ---------- */
+const PO_DEF_URL='https://www.zweistilfotografie.com';
+const poUrl=()=>String(ls.get('portalUrl','')||PO_DEF_URL).trim().replace(/\/+$/,'');
+const poKey=()=>String(ls.get('portalKey','')||'').trim();
+const poOn=()=>!!poKey();
+const poPage=()=>poUrl()+'/mein-portal';
+async function poApi(body){let r;try{r=await fetch(poUrl()+'/_functions/portal',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Zweistil-Key':poKey()},body:JSON.stringify(body)})}catch(e){throw new Error('Website nicht erreichbar')}
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===403?'Portal-Schlüssel passt nicht (Secrets Manager prüfen)':r.status===404?'Portal-Schnittstelle fehlt auf der Website':(d.error||'Fehler '+r.status));return d}
+const poOf=x=>x.portal||(x.portal={emails:[]});
+function poData(x){const ph=Math.max(0,wPhase(x)),step=ph<=1?0:ph<=2?1:ph<=3?(x.date&&x.date<=todayISO()?3:2):ph<=4?3:4;
+  const e=poOf(x).last||{},g=(x.gallery||{}),t=todayISO(),past=x.date&&x.date<t;
+  const next=past?(g.sentAt?{t:'Eure Galerie ist da',s:'Viel Freude beim Anschauen – über eine Bewertung freuen wir uns riesig.'}:{t:'Wir bearbeiten eure Bilder',s:'Sobald die Galerie fertig ist, findet ihr den Link hier.'})
+    :!(e.groups||[]).length?{t:'Gruppenfoto-Liste eintragen',s:'Dauert zehn Minuten und spart am Tag eine halbe Stunde Suchen.',tab:'groups'}
+    :!(e.contacts||[]).length?{t:'Ansprechpartner für den Tag eintragen',s:'Wen dürfen wir am Tag fragen, z. B. eure Trauzeug:innen?',tab:'plan'}
+    :!e.wishText&&!Object.values(e.wishes||{}).some(Boolean)?{t:'Eure Wünsche',s:'Was ist euch besonders wichtig?',tab:'wish'}
+    :{t:'Alles Wichtige ist da – danke!',s:'Ändern könnt ihr bis zwei Wochen vor der Hochzeit.'};
+  const pay=[];if(+x.deposit)pay.push({label:`Anzahlung ${eur(x.deposit)}`,state:x.depPaid?'bezahlt':'offen'});
+  if(+x.price)pay.push({label:`Restbetrag ${eur((+x.price||0)-(+x.deposit||0))}`,state:x.restPaid?'bezahlt':'nach der Galerie'});
+  const tl=(x.timeline||[]).filter(r=>r.t||r.title).map(r=>{const q=tlPlace(x,r);return {t:r.t||'',title:r.title||'',place:q?placeTxt(q):''}}).sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
+  const del=g.sentAt?addDays(g.sentAt,90):x.date?addDays(x.date,180):addDays(t,365);
+  return {steps:['Angebot','Vertrag','Planung','Hochzeit','Galerie'],step,next,pay,timeline:tl,team:{mail:'kontakt@zweistilfotografie.com',tel:'+4915226602602'},gallery:g.sentAt&&g.url?g.url:'',lockAfter:x.date?addDays(x.date,-14):'',deleteAfter:del}}
+async function poPush(x){const P=poOf(x);if(!P.emails.length)throw new Error('Bitte erst die E-Mail-Adressen des Paares eintragen');
+  const d=poData(x);await poApi({op:'upsert',wid:x.id,couple:x.couple||'',emails:P.emails,weddingDate:x.date||null,data:d,deleteAfter:d.deleteAfter});P.at=Date.now();P.del=d.deleteAfter;await saveWed(x)}
+async function poPull(x){const r=await poApi({op:'get',wid:x.id}),P=poOf(x);if(!r.found){P.at=0;await saveWed(x);return null}P.last=r.entries||{};P.coupleAt=r.coupleAt||0;await saveWed(x);return P.last}
+function poCard(x){if(x.status==='abgesagt')return '';const P=x.portal||{emails:[]},e=P.last||{},neu=P.coupleAt&&P.coupleAt>(P.seen||0);
+  if(!poOn())return `<h3>Paar-Portal</h3><div class="card"><p class="ex">Noch nicht eingerichtet – unter Einstellungen → „Paar-Portal“ den Schlüssel erzeugen und auf der Website hinterlegen.</p></div>`;
+  const n={g:(e.groups||[]).length,c:(e.contacts||[]).length,w:Object.values(e.wishes||{}).filter(Boolean).length+(e.wishText?1:0),k:Object.values(e.consent||{}).filter(v=>v!=null).length};
+  return `<h3>Paar-Portal ${P.at?'<span class="sum">aktiv</span>':''}${neu?' <span class="sum over">neue Eingaben</span>':''}</h3><div class="card">
+   <label class="pol">E-Mail-Adressen des Paares (mit Komma)<input class="poin" type="email" multiple data-po="emails" value="${esc((P.emails||[]).join(', '))}" placeholder="sina@…, marcel@…"></label>
+   <div class="row2" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn sm ${P.at?'':'acc'}" data-po="push">${ic('send')} ${P.at?'Portal aktualisieren':'Portal freischalten'}</button>${P.at?`<button class="btn sm" data-po="invite">${ic('mail')} Einladung senden</button><button class="btn sm" data-po="pull">${ic('refresh')} Eingaben holen</button>`:''}</div>
+   ${P.at?`<p class="ex">Zuletzt übertragen ${new Date(P.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}${P.del?` · wird am ${fmtD(P.del)} gelöscht`:''}${P.coupleAt?` · Paar zuletzt aktiv ${new Date(P.coupleAt).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}`:''}</p>`:'<p class="ex">Überträgt Status, Ablauf, Zahlungsstand und Galerie-Link. Keine Verträge, keine Bankdaten.</p>'}
+   ${P.last?`<div class="rl porows">
+     <div class="rp"><div><small>Gruppenfotos</small><b>${n.g} Gruppe${n.g===1?'':'n'}</b></div>${n.g?'<button class="btn sm" data-po="imp" data-k="groups">Übernehmen</button>':''}</div>
+     <div class="rp"><div><small>Ansprechpartner</small><b>${n.c} Person${n.c===1?'':'en'}</b></div>${n.c?'<button class="btn sm" data-po="imp" data-k="contacts">Übernehmen</button>':''}</div>
+     <div class="rp"><div><small>Wünsche & Dienstleister</small><b>${n.w||e.vendors?'eingetragen':'–'}</b></div>${n.w||e.vendors?'<button class="btn sm" data-po="imp" data-k="wishes">In Notizen</button>':''}</div>
+     <div class="rp"><div><small>Veröffentlichung</small><b>${n.k?n.k+' von 5 beantwortet':'–'}</b></div>${n.k?'<button class="btn sm" data-po="imp" data-k="consent">Übernehmen</button>':''}</div></div>`:''}
+   ${P.at?`<button class="lnk" data-po="del" style="color:#c0392b">Portal-Daten löschen</button>`:''}</div>`}
+async function poImport(x,k){const e=(x.portal||{}).last||{};
+  if(k==='groups'){x.groups=x.groups||[];const have=new Set(x.groups.map(g=>String(g.t).toLowerCase()));let n=0;for(const g of e.groups||[]){const t=g.t+(g.who?': '+g.who:'');if(!have.has(t.toLowerCase())){x.groups.push({t,done:false});n++}}toast(`${n} Gruppe${n===1?'':'n'} übernommen`)}
+  if(k==='contacts'){x.contacts=x.contacts||[];let n=0;for(const c of e.contacts||[]){if(!x.contacts.some(o=>(c.tel&&o.tel&&o.tel.replace(/\D/g,'')===c.tel.replace(/\D/g,''))||(c.name&&o.name===c.name))){x.contacts.push({role:c.role||'',name:c.name||'',tel:c.tel||''});n++}}toast(`${n} Kontakt${n===1?'':'e'} übernommen`)}
+  if(k==='wishes'){const W={firstLook:'First Look',getReady:'Getting Ready',details:'Detailbilder',bouquet:'Brautstraußwurf',party:'Party',kids:'Kinder im Blick'},w=Object.keys(e.wishes||{}).filter(q=>e.wishes[q]).map(q=>W[q]||q);
+    const blk=`— Aus dem Paar-Portal (${fmtD(todayISO())}) —\n${w.length?'Wichtig: '+w.join(', ')+'\n':''}${e.wishText?e.wishText+'\n':''}${e.vendors?'Dienstleister: '+e.vendors+'\n':''}— Ende Portal —`;
+    x.notes=String(x.notes||'').replace(/— Aus dem Paar-Portal[\s\S]*?— Ende Portal —/,'').trim();x.notes=(x.notes?x.notes+'\n\n':'')+blk;toast('Wünsche in die Notizen übernommen')}
+  if(k==='consent'){x.consent=x.consent||{};for(const [q] of CS_USE){const v=(e.consent||{})[q];if(v===true||v===false)x.consent[q]=v}x.consent.via='Formular';x.consent.date=todayISO();delete x.consent.rev;toast('Freigaben übernommen')}
+  poOf(x).seen=Date.now();await saveWed(x)}
+async function poPoll(){if(!poOn()||S.poBusy||(S.poAt&&Date.now()-S.poAt<30*60e3))return;S.poBusy=1;S.poAt=Date.now();
+  try{const r=await poApi({op:'list'});let ch=false;for(const it of r.items||[]){const x=wed(it.wid);if(x&&x.portal&&(it.coupleAt||0)>(x.portal.coupleAt||0)){x.portal.coupleAt=it.coupleAt;ch=true;await saveWed(x)}}if(ch)updateAlerts()}catch(e){}finally{S.poBusy=0}}
+function poSettingsHTML(){const k=poKey();return `<h3>Paar-Portal</h3><p class="note">Paare melden sich auf eurer Website unter „Mein Portal“ an. Die App überträgt nur Status, Ablauf, Zahlungsstand und Galerie-Link und holt Gruppenfotos, Kontakte, Wünsche und Freigaben ab. Der Schlüssel bleibt auf diesem Gerät und im Wix-Secrets-Manager.</p>
+   <label>Website<input type="url" data-po="url" value="${esc(poUrl())}"></label>
+   <div class="acts">${k?`<span class="ex">Schlüssel ist eingerichtet ✓</span><button class="btn" data-po="keyshow">Schlüssel anzeigen</button>`:'<button class="btn pri" data-po="keygen">Schlüssel erzeugen</button>'}<button class="btn" data-po="test">Verbindung testen</button></div>
+   <div id="poKeyBox"></div>`}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.po)return;
+  if(t.dataset.po==='url'){let v=t.value.trim();if(v&&!/^https:\/\//i.test(v))v='https://'+v.replace(/^http:\/\//i,'');ls.set('portalUrl',v);toast('Gespeichert');return}
+  if(t.dataset.po==='emails'&&S.view==='wed'){const x=wed(S.wedId);if(!x)return;poOf(x).emails=t.value.split(/[,;\s]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)).slice(0,4);await saveWed(x)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-po]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.po;
+  if(a==='keygen'){if(poKey()&&!confirm('Neuen Schlüssel erzeugen? Der alte funktioniert dann nicht mehr.'))return;const r=crypto.getRandomValues(new Uint8Array(32));const k=btoa(String.fromCharCode(...r)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');ls.set('portalKey',k);
+    const box=$('#poKeyBox');if(box)box.innerHTML=`<div class="card"><p class="ex">Diesen Schlüssel in Wix unter Einstellungen → Secrets Manager als „zweistil_portal_key“ speichern. Nicht per Mail verschicken.</p><code style="word-break:break-all;user-select:all">${esc(k)}</code><button class="btn sm" data-po="keycopy">Kopieren</button></div>`;return}
+  if(a==='keyshow'){const box=$('#poKeyBox');if(box)box.innerHTML=`<div class="card"><code style="word-break:break-all;user-select:all">${esc(poKey())}</code><button class="btn sm" data-po="keycopy">Kopieren</button> <button class="lnk" data-po="keygen">Neu erzeugen</button></div>`;return}
+  if(a==='keycopy'){try{await navigator.clipboard.writeText(poKey());toast('Schlüssel kopiert')}catch(err){toast('Kopieren ging nicht – bitte markieren')}return}
+  if(a==='test'){busy(true);try{const r=await poApi({op:'list'});toast(`Verbunden – ${(r.items||[]).length} Portal${(r.items||[]).length===1?'':'e'} auf der Website`)}catch(err){toast(err.message,null,null,7000)}finally{busy(false)}return}
+  const x=S.view==='wed'?wed(S.wedId):null;if(!x)return;
+  if(a==='push'){busy(true);try{await poPush(x);toast('Portal ist aktuell');wRe()}catch(err){toast(err.message,null,null,6000)}finally{busy(false)}return}
+  if(a==='pull'){busy(true);try{const r=await poPull(x);toast(r?'Eingaben geholt':'Kein Portal auf der Website gefunden');wRe()}catch(err){toast(err.message,null,null,6000)}finally{busy(false)}return}
+  if(a==='imp'){await poImport(x,b.dataset.k);return wRe()}
+  if(a==='invite'){const P=poOf(x),first=String(x.couple||'').split(/&| und /).map(s=>s.trim()).filter(Boolean).join(' & ');
+    const body=`Hallo ${first||'ihr beiden'},\n\nfür eure Hochzeit gibt es jetzt euer persönliches Portal bei uns:\n${poPage()}\n\nMeldet euch dort einfach mit dieser E-Mail-Adresse an (beim ersten Mal „Registrieren“). Dann seht ihr, wo wir stehen, und könnt eure Gruppenfoto-Liste, Ansprechpartner und Wünsche eintragen.\n\nEure Angaben sehen nur ihr beide und wir. Sie werden ${P.del?'am '+fmtD(P.del):'nach der Galerie'} gelöscht.\n\nLiebe Grüße\nPascal & Dennis von Zweistil`;
+    location.href=`mailto:${encodeURIComponent(P.emails.join(','))}?subject=${encodeURIComponent('Euer Portal bei Zweistil Fotografie')}&body=${encodeURIComponent(body)}`;return}
+  if(a==='del'){if(!confirm('Portal-Daten dieses Paares auf der Website löschen? Das Paar sieht danach nichts mehr. Bereits übernommene Daten in der App bleiben.'))return;busy(true);try{await poApi({op:'delete',wid:x.id});const P=poOf(x);P.at=0;P.last=null;P.coupleAt=0;await saveWed(x);toast('Portal-Daten gelöscht');wRe()}catch(err){toast(err.message)}finally{busy(false)}}});
 
 /* ---------- Startseite „Heute“ ---------- */
 const HOME={lat:51.2197,lng:7.6273,name:'Lüdenscheid'};
@@ -5320,7 +5394,7 @@ function showUpdate(v,txt){if($('#updM'))return;updShown=v;const d=document.crea
   $('#updOk').onclick=async()=>{$('#updOk').disabled=true;$('#updOk').textContent='Startet neu …';try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.update();const w=r.installing||r.waiting;if(w)await new Promise(res=>{const t=setTimeout(res,4000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);res()}})})}}catch(e){}location.reload()};
   $('#updLater').onclick=()=>d.remove()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-setInterval(checkUpdate,30*60*1000);setTimeout(checkUpdate,8000);
+setInterval(checkUpdate,30*60*1000);setTimeout(checkUpdate,8000);setTimeout(()=>{try{poPoll()}catch(e){}},12000);setInterval(()=>{try{poPoll()}catch(e){}},31*60*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(checkUpdate,500));
 
 }

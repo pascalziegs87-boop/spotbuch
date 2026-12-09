@@ -159,6 +159,11 @@ story += L('<b>Wo:</b> in der Hochzeit unter <b>Bilder → Nachbetreuung</b>, so
            '<b>Hochzeitstag:</b> Eine Woche vor jedem Hochzeitstag (bis zum 10.) kommt ein Hinweis mit fertigem Gruß, beim ersten Jahrestag auf Wunsch mit Angebot für ein Folge-Shooting (Paar oder Familie).',
            '<b>Senden:</b> per WhatsApp an die hinterlegten Nummern oder per Mail. Texte lassen sich anpassen und als Vorlage speichern ({paar}, {jahre}, {angebot}, {link}).',
            '<b>Pausieren:</b> pro Paar abschaltbar.')
+story += AREA_HEAD('weds', 'Paar-Portal', 'Paare tragen selbst ein – auf eurer Website')
+story += L('<b>Einrichten (einmalig):</b> Einstellungen → Paar-Portal → „Schlüssel erzeugen“ und den Schlüssel in Wix unter Secrets Manager als „zweistil_portal_key“ speichern. Die Website-Teile (Seite „Mein Portal“, Backend-Code) stehen in der Anleitung tools/wix-portal/LIESMICH.md.',
+           '<b>Pro Hochzeit:</b> unter Planung die E-Mail-Adressen des Paares eintragen, „Portal freischalten“ und „Einladung senden“. Mit „Portal aktualisieren“ gehen neuer Status, Ablauf, Zahlungsstand und Galerie-Link raus.',
+           '<b>Eingaben:</b> „Eingaben holen“ zeigt Gruppenfotos, Ansprechpartner, Wünsche und Freigaben; jeweils mit „Übernehmen“ in die Hochzeit. Neue Eingaben erscheinen unter „Zu beachten“.',
+           '<b>Datenschutz:</b> keine Verträge, keine Bankdaten im Portal; zwei Wochen vor der Hochzeit wird das Portal für Änderungen gesperrt, 90 Tage nach der Galerie werden die Portal-Daten automatisch gelöscht.')
 story += AREA_HEAD('nw', 'Netzwerk', 'Locations und Dienstleister')
 story += L('<b>Locations</b> mit Ansprechpartner, Adresse und Location-Wissen: Licht & Tageszeit, gute Spots, Regenplan, Regeln vor Ort (Blitz, Drohne, Zeiten), Anfahrt & Parken.',
            '<b>Dienstleister</b> wie DJ, Floristik, Planung, Trauredner:in, Catering, Haare & Make-up – mit Kontakt, Website, Instagram, Notizen und Empfehlung (1–3 Sterne).',
