@@ -1322,7 +1322,7 @@ function renderList(){S.view='list';const cols=[...new Set(S.spots.map(x=>x.col)
 }
 function renderWelcome(){S.view='welcome';showSheet(`<div class="welcome"><button class="ib wx" data-act="close" aria-label="Schließen">${ic('x')}</button><img src="icon-192.png" alt="" width="56" height="56"><h2>Willkommen</h2>
   <p>Sammle deine Foto-Locations mit Referenzbildern, Licht und allem, was du vor Ort wissen musst.</p>
-  ${SY.on?'':`<div class="wl"><button class="btn acc" data-act="pairjoin">📷 Mit QR-Code verbinden</button><p class="note" style="margin:0">Läuft die App schon auf einem anderen Handy (z. B. bei Pascal)? Dann dort den Verbindungs-Code anzeigen und hier scannen – fertig.</p></div>`}
+  ${SY.on?'':`<div class="wl"><button class="btn acc" data-act="pairjoin">📷 Verbinden – QR-Code oder Code</button><p class="note" style="margin:0">Läuft die App schon auf einem anderen Handy (z. B. bei Pascal)? Dann dort den Verbindungs-Code anzeigen und hier scannen – fertig.</p></div>`}
   <div class="wl"><button class="btn ${SY.on?'acc':''}" data-wadd="here">${ic('pin')} Spot an meinem Standort</button>
   <button class="btn" data-wadd="photos">${ic('img')} Aus vorhandenen Fotos anlegen</button>
   <button class="btn" data-wadd="map">${ic('move')} Auf der Karte setzen</button></div>
@@ -2307,8 +2307,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.53.0',APPV='v'+VERSION;
+const VERSION='2.53.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.53.1','Gerät verbinden: Der Verbindungs-Code wird neben dem QR-Code auch in Klarschrift angezeigt und lässt sich kopieren; auf dem neuen Gerät „Verbinden – QR-Code oder Code“ mit Einfügen aus der Zwischenablage'],
  ['2.53.0','Paar-Portal auf der Website: pro Hochzeit unter „Planung“ freischalten (E-Mail-Adressen des Paares), Einladung per Mail, Eingaben des Paares holen und mit einem Tipp übernehmen – Gruppenfotos, Ansprechpartner, Wünsche, Dienstleister und Freigaben zur Veröffentlichung; Hinweis bei neuen Eingaben. Übertragen werden nur Status, Ablauf, Zahlungsstand und Galerie-Link; automatische Löschung 90 Tage nach der Galerie. Einrichtung unter Einstellungen → Paar-Portal'],
  ['2.52.0','Belege: Buchungsprüfung und Journal – jeder Beleg wird mit den Belegen desselben Lieferanten der letzten zwei Jahre in Papierkram verglichen (bisherige Kategorie als Vorschlag, mit einem Tipp übernehmen); Hinweise bei mehr als 800 € (Abschreibung) und Bewirtung; neuer Reiter „Abweichungen“ mit Hinweis auf der Startseite; „Journal“ zeigt pro Monat, was eingegangen, angelegt, doppelt oder abweichend ist'],
  ['2.51.0','Desktop im Werkbank-Stil (ab 1100 px): dunkle Leiste links mit großen Symbolen; ab 1200 px Liste und Detail nebeneinander für Hochzeiten, Shootings, Messen und Netzwerk – mit Suche, „Neu“ und Filter Anstehend/Erledigt/Alle; größere Bereichs-Reiter in Hochzeiten, Shootings und Messen. Die Handy-Ansicht bleibt unverändert'],
@@ -4151,18 +4152,18 @@ function renderPair(){S.view='pair';const w=S.pairW||'D',url=location.origin+loc
    <h2 style="margin:4px 0 2px">Weiteres Gerät verbinden</h2><p class="ex">So richtet z. B. Dennis die App in zwei Minuten ein – ohne etwas abzutippen.</p>
    <div class="card prs"><b>1 · Vorher auf dem neuen Handy</b><p class="ex" style="margin:4px 0 0">Tailscale-App installieren, mit dem geteilten Zugang anmelden und verbinden. Ohne Tailscale ist das NAS von unterwegs nicht erreichbar.</p></div>
    <div class="card prs"><b>2 · App installieren</b><p class="ex" style="margin:4px 0 8px">Mit der normalen Kamera scannen → in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Danach die App über das neue Symbol öffnen.</p><div class="prq">${qrSvg(url,'M')}</div><p class="ex" style="text-align:center;margin:4px 0 0">${esc(url)}</p></div>
-   <div class="card prs"><b>3 · In der App verbinden</b><p class="ex" style="margin:4px 0 8px">In der neu installierten App auf „Mit QR-Code verbinden“ tippen (Startbildschirm bzw. Einstellungen → Sync) und diesen Code scannen.</p>
+   <div class="card prs"><b>3 · In der App verbinden</b><p class="ex" style="margin:4px 0 8px">In der neu installierten App auf „Verbinden – QR-Code oder Code“ tippen (Startbildschirm bzw. Einstellungen → Sync) und den QR-Code scannen – oder den Code unten kopieren und dort einfügen.</p>
     <div class="seg">${[['D','für Dennis'],['P','für Pascal']].map(([k,l])=>`<button type="button" data-pairw="${k}" aria-pressed="${w===k}">${l}</button>`).join('')}</div>
-    ${show?`<div class="prq">${qrSvg(pairCode(w),'L')}</div><p class="ex" style="text-align:center">Wird nach 2 Minuten wieder ausgeblendet.</p><div class="acts"><button class="btn" data-act="pairhide">Jetzt ausblenden</button><button class="btn" data-act="paircopy">Code kopieren</button></div>`
+    ${show?`<div class="prq">${qrSvg(pairCode(w),'L')}</div><label class="pol" style="margin-top:8px">Code in Klarschrift<textarea id="pairOut" class="tkn card" rows="4" readonly autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all">${esc(pairCode(w))}</textarea></label><p class="ex" style="text-align:center">QR-Code und Code werden nach 2 Minuten wieder ausgeblendet.</p><div class="acts"><button class="btn pri" data-act="paircopy">${ic('copy')} Code kopieren</button><button class="btn" data-act="pairhide">Jetzt ausblenden</button></div>`
       :`<div class="acts"><button class="btn pri" data-act="pairshow">${ic('lock')} Verbindungs-Code anzeigen</button></div>`}
     <p class="note">Der Code enthält den Sync-Schlüssel (wie ein Passwort). Nur dem neuen Gerät zeigen – nicht fotografieren oder per Mail schicken. Ist Dennis nicht vor Ort, „Code kopieren“ und über einen sicheren Messenger schicken; er fügt ihn in der App unter „Code einfügen“ ein.</p>
     <p class="note">Mit übertragen werden: Sync-Adresse und -Schlüssel, wer das Gerät nutzt (für Begrüßung, Büro und Zuständigkeiten), Google-Bewertungslink und WhatsApp-Vorlage. Papierkram läuft übers NAS und braucht auf dem neuen Gerät nichts.</p></div>`,true)}
-function renderPairJoin(){S.view='pairjoin';showSheet(`<div class="hd"><div style="flex:1">${LOGO('Mit QR-Code verbinden')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
+function renderPairJoin(){S.view='pairjoin';showSheet(`<div class="hd"><div style="flex:1">${LOGO('Gerät verbinden')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
   <p class="ex">Auf dem Handy, auf dem die App schon läuft: Einstellungen → Sync → „Weiteres Gerät verbinden“ → „Verbindungs-Code anzeigen“. Den Code dann hier scannen.</p>
   <div class="card prs"><b>Vorher:</b> <span class="ex">Tailscale auf diesem Handy öffnen und verbinden.</span></div>
   <div class="acts"><button class="btn pri" data-act="pairscan">${ic('cam')} QR-Code scannen</button></div>
-  <h3>Oder Code einfügen</h3><textarea id="pairTxt" class="tkn card" rows="3" placeholder="ZWEISTIL-SETUP:…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-  <div class="acts"><button class="btn" data-act="pairpaste">Verbinden</button></div>`,true)}
+  <h3>Oder Code einfügen</h3><p class="ex">Pascal kopiert den Code unter Einstellungen → Sync → „Weiteres Gerät verbinden“ und schickt ihn über einen sicheren Messenger.</p><textarea id="pairTxt" class="tkn card" rows="4" placeholder="ZWEISTIL-SETUP:…" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all"></textarea>
+  <div class="acts"><button class="btn" data-act="pairclip">${ic('copy')} Aus Zwischenablage einfügen</button><button class="btn pri" data-act="pairpaste">Verbinden</button></div>`,true)}
 async function camScan(hint,accept){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera ist in diesem Browser nicht verfügbar – bitte den Code einfügen');return null}
   return new Promise(async res=>{const ov=document.createElement('div');ov.className='gsscan';ov.innerHTML=`<video playsinline muted autoplay></video><div class="gsframe"></div><p>${esc(hint)}</p><button type="button" class="btn">Abbrechen</button>`;document.body.appendChild(ov);
     const vid=ov.querySelector('video'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let stream,done=false,timer,warned=0;
@@ -4184,6 +4185,7 @@ body.addEventListener('click',async e=>{const b=e.target.closest('[data-act=pair
   if(a==='pairjoin')return renderPairJoin();
   if(a==='pairback')return renderSettings();
   if(a==='pairscan'){const o=await camScan('Verbindungs-Code vom anderen Handy in den Rahmen halten',pairParse);if(o)return pairApply(o);return}
+  if(a==='pairclip'){try{const t=await navigator.clipboard.readText(),el=$('#pairTxt');if(el)el.value=t;const o=pairParse(t);if(!o)return toast('In der Zwischenablage ist kein gültiger Code');return pairApply(o)}catch(err){toast('Einfügen nicht erlaubt – bitte lange ins Feld tippen und „Einsetzen“ wählen')}return}
   if(a==='pairpaste'){const o=pairParse(($('#pairTxt')||{}).value);if(!o)return toast('Das ist kein gültiger Verbindungs-Code');return pairApply(o)}
   if(a==='pairretry'){busy(true);try{await syncNow(true)}finally{busy(false)}return renderPairDone(!/^Fehler/.test(SY.msg||''),ls.get('userName',''))}});
 
