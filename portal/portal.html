@@ -30,8 +30,8 @@
   });
   el.addEventListener('save', function (ev) { send({ zw: 'save', entries: ev.detail }); });
   new ResizeObserver(height).observe(document.body);
-  send({ zw: 'ready' });
-  setTimeout(function () { if (!el.getAttribute('portal')) send({ zw: 'ready' }); }, 1500);
+  var tries = 0;
+  (function ping() { if (el.getAttribute('portal') || tries++ > 30) return; send({ zw: 'ready' }); setTimeout(ping, 1000); })();
 })();
 </script>
 </body>
