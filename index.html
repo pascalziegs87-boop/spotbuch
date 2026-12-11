@@ -2320,8 +2320,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.55.0',APPV='v'+VERSION;
+const VERSION='2.55.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.55.1','Paar-Portal: Schlüssel lässt sich von einem anderen Gerät übernehmen (einfügen), damit alle Geräte denselben Schlüssel wie Wix nutzen; klarere Fehlermeldung'],
  ['2.55.0','Sync robuster für langsame Verbindungen (z. B. Tailscale über Relay): Anfragen ans NAS brechen nach einer Zeitgrenze ab statt endlos zu hängen, der Fortschritt zeigt immer Anzahl und MB, erst Hochzeiten/Shootings/Aufgaben, Fotos zuletzt – die App ist so schon nutzbar, während Fotos noch laden. Einstellungen aufgeräumt: sechs Gruppen zum Aufklappen (Sync & Geräte, Papierkram, Paar-Portal, Kalender, Backup & Export, Hilfe & Info), jeweils mit Status auf einen Blick'],
  ['2.54.0','Umsatz: Klick auf die Umsatz-Kachel oder „Kommt noch aus gebuchten Aufträgen“ in der Umsatz-Übersicht springt direkt zur neuen Liste „Kommt noch – aus diesen Aufträgen“; am Desktop zeigt Darüberfahren die Aufträge schon vorab; die Kacheln im Umsatz-Bereich springen an die passende Stelle'],
  ['2.53.1','Gerät verbinden: Der Verbindungs-Code wird neben dem QR-Code auch in Klarschrift angezeigt und lässt sich kopieren; auf dem neuen Gerät „Verbinden – QR-Code oder Code“ mit Einfügen aus der Zwischenablage'],
@@ -4956,7 +4957,7 @@ const poKey=()=>String(ls.get('portalKey','')||'').trim();
 const poOn=()=>!!poKey();
 const poPage=()=>poUrl()+'/mein-portal';
 async function poApi(body){let r;try{r=await fetch(poUrl()+'/_functions/portal',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Zweistil-Key':poKey()},body:JSON.stringify(body)})}catch(e){throw new Error('Website nicht erreichbar')}
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===403?'Portal-Schlüssel passt nicht (Secrets Manager prüfen)':r.status===404?'Portal-Schnittstelle fehlt auf der Website':(d.error||'Fehler '+r.status));return d}
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===403?'Portal-Schlüssel passt nicht – auf diesem Gerät ist ein anderer Schlüssel als im Wix-Secrets-Manager (Einstellungen → Paar-Portal)':r.status===404?'Portal-Schnittstelle fehlt auf der Website':(d.error||'Fehler '+r.status));return d}
 const poOf=x=>x.portal||(x.portal={emails:[]});
 function poData(x){const ph=Math.max(0,wPhase(x)),step=ph<=1?0:ph<=2?1:ph<=3?(x.date&&x.date<=todayISO()?3:2):ph<=4?3:4;
   const e=poOf(x).last||{},g=(x.gallery||{}),t=todayISO(),past=x.date&&x.date<t;
@@ -4999,6 +5000,7 @@ async function poPoll(){if(!poOn()||S.poBusy||(S.poAt&&Date.now()-S.poAt<30*60e3
 function poSettingsHTML(){const k=poKey();return `<h3>Paar-Portal</h3><p class="note">Paare melden sich auf eurer Website unter „Mein Portal“ an. Die App überträgt nur Status, Ablauf, Zahlungsstand und Galerie-Link und holt Gruppenfotos, Kontakte, Wünsche und Freigaben ab. Der Schlüssel bleibt auf diesem Gerät und im Wix-Secrets-Manager.</p>
    <label>Website<input type="url" data-po="url" value="${esc(poUrl())}"></label>
    <div class="acts">${k?`<span class="ex">Schlüssel ist eingerichtet ✓</span><button class="btn" data-po="keyshow">Schlüssel anzeigen</button>`:'<button class="btn pri" data-po="keygen">Schlüssel erzeugen</button>'}<button class="btn" data-po="test">Verbindung testen</button></div>
+   <details class="vinfo"><summary>Schlüssel von einem anderen Gerät übernehmen</summary><p class="note">Alle Geräte brauchen denselben Schlüssel wie im Wix-Secrets-Manager. Auf dem ersten Gerät „Schlüssel anzeigen“ → kopieren, hier einfügen. Nur über einen sicheren Weg übertragen (AirDrop, Signal), nicht per Mail.</p><input id="poKeyIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Schlüssel einfügen" style="font-family:ui-monospace,Menlo,monospace"><div class="acts"><button class="btn" data-po="keyset">Übernehmen</button></div></details>
    <div id="poKeyBox"></div>`}
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.po)return;
   if(t.dataset.po==='url'){let v=t.value.trim();if(v&&!/^https:\/\//i.test(v))v='https://'+v.replace(/^http:\/\//i,'');ls.set('portalUrl',v);toast('Gespeichert');return}
@@ -5007,6 +5009,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-po]'
   if(a==='keygen'){if(poKey()&&!confirm('Neuen Schlüssel erzeugen? Der alte funktioniert dann nicht mehr.'))return;const r=crypto.getRandomValues(new Uint8Array(32));const k=btoa(String.fromCharCode(...r)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');ls.set('portalKey',k);
     const box=$('#poKeyBox');if(box)box.innerHTML=`<div class="card"><p class="ex">Diesen Schlüssel in Wix unter Einstellungen → Secrets Manager als „zweistil_portal_key“ speichern. Nicht per Mail verschicken.</p><code style="word-break:break-all;user-select:all">${esc(k)}</code><button class="btn sm" data-po="keycopy">Kopieren</button></div>`;return}
   if(a==='keyshow'){const box=$('#poKeyBox');if(box)box.innerHTML=`<div class="card"><code style="word-break:break-all;user-select:all">${esc(poKey())}</code><button class="btn sm" data-po="keycopy">Kopieren</button> <button class="lnk" data-po="keygen">Neu erzeugen</button></div>`;return}
+  if(a==='keyset'){const v=String(($('#poKeyIn')||{}).value||'').replace(/\s+/g,'');if(v.length<20)return toast('Das sieht nicht nach einem vollständigen Schlüssel aus');if(poKey()&&poKey()!==v&&!confirm('Den bisherigen Schlüssel auf diesem Gerät ersetzen?'))return;ls.set('portalKey',v);toast('Schlüssel übernommen – jetzt „Verbindung testen“');return renderSettings('po')}
   if(a==='keycopy'){try{await navigator.clipboard.writeText(poKey());toast('Schlüssel kopiert')}catch(err){toast('Kopieren ging nicht – bitte markieren')}return}
   if(a==='test'){busy(true);try{const r=await poApi({op:'list'});toast(`Verbunden – ${(r.items||[]).length} Portal${(r.items||[]).length===1?'':'e'} auf der Website`)}catch(err){toast(err.message,null,null,7000)}finally{busy(false)}return}
   const x=S.view==='wed'?wed(S.wedId):null;if(!x)return;
