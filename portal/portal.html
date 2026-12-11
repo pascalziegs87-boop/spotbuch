@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Zweistil Kundenportal</title>
+<style>html,body{margin:0;background:transparent}</style>
+</head>
+<body>
+<zweistil-portal id="p"></zweistil-portal>
+<script src="portal-element.js"></script>
+<script>
+/* Brücke zwischen Wix-Seite (Velo) und dem Portal-Element.
+   Keine Speicherung hier – Daten kommen per postMessage von der Wix-Seite und gehen nur dorthin zurück. */
+(function () {
+  var el = document.getElementById('p');
+  var ORIGINS = ['https://www.zweistilfotografie.com', 'https://zweistilfotografie.com'];
+  var parentOrigin = null;
+  function ok(o) { if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return true; return ORIGINS.indexOf(o) >= 0 || /\.wixsite\.com$|\.wix\.com$|\.filesusr\.com$|\.wixstudio\.com$/.test(new URL(o).hostname); }
+  function send(msg) { try { window.parent.postMessage(msg, '*'); } catch (e) {} }
+  function height() { send({ zw: 'height', h: Math.ceil(document.documentElement.scrollHeight) }); }
+  window.addEventListener('message', function (ev) {
+    var d = ev.data; if (!d || typeof d !== 'object' || !d.zw) return;
+    if (!ok(ev.origin)) return;
+    parentOrigin = ev.origin;
+    if (d.zw === 'portal') el.setAttribute('portal', JSON.stringify(d.data || { found: false }));
+    if (d.zw === 'saved') el.setAttribute('saved', JSON.stringify(d.data || {}));
+    setTimeout(height, 50);
+  });
+  el.addEventListener('save', function (ev) { send({ zw: 'save', entries: ev.detail }); });
+  new ResizeObserver(height).observe(document.body);
+  send({ zw: 'ready' });
+  setTimeout(function () { if (!el.getAttribute('portal')) send({ zw: 'ready' }); }, 1500);
+})();
+</script>
+</body>
+</html>

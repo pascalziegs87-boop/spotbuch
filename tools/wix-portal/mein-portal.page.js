@@ -1,23 +1,26 @@
-// Seitencode für die Seite „Mein Portal“ (nur für Mitglieder). Das benutzerdefinierte Element heißt #portal.
+// Seitencode für die Seite „Kundenportal“ (nur für Mitglieder).
+// Das Portal liegt in einem HTML-Element (#portalFrame) mit der Adresse
+// https://pascalziegs87-boop.github.io/spotbuch/portal/portal.html
 import { getMine, saveMine } from 'backend/portal.web';
 
-$w.onReady(async function () {
-  const el = $w('#portal');
-  const load = async () => {
-    try {
-      const r = await getMine();
-      el.setAttribute('portal', JSON.stringify(r));
-    } catch (e) {
-      el.setAttribute('portal', JSON.stringify({ found: false, error: String(e.message || e) }));
-    }
-  };
-  el.on('save', async (event) => {
-    try {
-      const r = await saveMine(event.detail);
-      el.setAttribute('saved', JSON.stringify({ ok: true, at: r.coupleAt }));
-    } catch (e) {
-      el.setAttribute('saved', JSON.stringify({ ok: false, error: String(e.message || e) }));
+$w.onReady(function () {
+  const f = $w('#portalFrame');
+  let data = null;
+  const push = () => { if (data) f.postMessage({ zw: 'portal', data }); };
+  f.onMessage(async (ev) => {
+    const d = ev.data;
+    if (!d || !d.zw) return;
+    if (d.zw === 'ready') push();
+    if (d.zw === 'save') {
+      try {
+        const r = await saveMine(d.entries);
+        f.postMessage({ zw: 'saved', data: { ok: true, at: r.coupleAt } });
+      } catch (e) {
+        f.postMessage({ zw: 'saved', data: { ok: false, error: String(e.message || e) } });
+      }
     }
   });
-  await load();
+  getMine()
+    .then((r) => { data = r; push(); })
+    .catch((e) => { data = { found: false, error: String(e.message || e) }; push(); });
 });
