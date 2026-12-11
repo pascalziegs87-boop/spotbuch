@@ -510,6 +510,9 @@ h3 .sum{font-weight:500;color:var(--mute);margin-left:6px}h3 .sum.over{color:#c2
 .pkyg button{border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.pkyg button small{display:block}.pkyg button b{display:block}.pkyg>button{display:grid}
 .hrev{position:relative}.hrev:hover,.hrev:focus-visible{z-index:50}.rvtip{display:none}.pkyk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:var(--bg);border-radius:10px;padding:8px 10px;margin:10px 0 4px;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.pkyk b{font-size:16px;color:#d9822b;font-variant-numeric:tabular-nums}
 @media (hover:hover) and (min-width:900px){.hrev:hover .rvtip,.hrev:focus-visible .rvtip{display:grid}.rvtip{position:absolute;z-index:40;left:0;top:calc(100% + 6px);min-width:280px;max-width:360px;gap:4px;background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.18);text-align:left;font-size:13px;grid-column:1/-1}.hrev .rvtip>b{display:block;font-size:12px;font-weight:700;line-height:1.3;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hrev .rvtip span{display:flex;font-size:13px;justify-content:space-between;gap:12px}.hrev .rvtip i{font-style:normal;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hrev .rvtip em{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}.hrev .rvtip small{display:block;color:var(--mute);font-size:12px;margin:0}}
+.stgs{display:grid;gap:10px;margin-top:8px}.stg{background:var(--panel);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.stg>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}.stg>summary::-webkit-details-marker{display:none}
+.stg .mi{flex:0 0 38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--mc);color:#fff}.stg .mi .i{width:20px;height:20px}.stgt{flex:1;min-width:0;display:grid}.stgt b{font-size:16px}.stgt small{color:var(--mute);font-size:13px;line-height:1.3}.stgt small.stgw{color:#d9822b}.stgc{color:var(--mute);font-size:20px;transition:transform .2s}.stg[open] .stgc{transform:rotate(90deg)}
+.stg>.sb{padding:0 14px 14px;border-top:1px solid var(--line,rgba(0,0,0,.07))}.stg>.sb>h3:first-child{display:none}.stg>.sb h3{margin-top:14px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.tiles div{background:var(--panel);border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.tiles b{display:block;font-size:24px}.tiles small{color:var(--mute);font-size:12px;line-height:1.2;display:block}
 .orow{align-items:center}.dbox{flex:0 0 48px;height:52px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.dbox b{font-size:20px}.dbox small{font-size:11px;color:var(--mute);margin-top:3px;text-transform:uppercase}
 .dbox.w{background:#efe6dc}@media (prefers-color-scheme:dark){.dbox.w{background:#3a332c}}
@@ -1335,26 +1338,30 @@ function renderWelcome(){S.view='welcome';showSheet(`<div class="welcome"><butto
   <p class="ex">Tipp: Lange auf die Karte tippen legt dort sofort einen Spot an.</p></div>`)}
 
 /* ---------- Einstellungen & Backup ---------- */
-async function renderSettings(){S.view='settings';let est='';try{const e=await navigator.storage.estimate();est=`${(e.usage/1048576).toFixed(1).replace('.',',')} MB belegt`}catch(x){}
+async function renderSettings(open){S.view='settings';const OP=S.stgOpen||(S.stgOpen=new Set());if(open)OP.add(open);let est='';try{const e=await navigator.storage.estimate();est=`${(e.usage/1048576).toFixed(1).replace('.',',')} MB belegt`}catch(x){}
   let pers=false;try{pers=await navigator.storage.persisted()}catch(x){}
   const n=[...S.photos.values()].reduce((a,b)=>a+b.length,0);
-  showSheet(`<div class="hd"><div style="flex:1"><h2>Daten & Backup</h2></div><button class="ib" data-act="close" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-   <p class="note">${S.spots.length} Spots · ${n} Referenzfotos${est?' · '+est:''}.<br>${SY.on?'Deine Daten werden automatisch mit dem NAS synchronisiert.':'Alles liegt nur auf diesem Gerät. Richte unten den Sync mit dem NAS ein oder mach regelmäßig ein Backup.'}${pers?'':'<br><b>Speicher ist noch nicht als dauerhaft markiert.</b>'}</p>
-   <p class="note">Das Backup enthält alles aus der App: Spots, Fotos, Posen, Shootings, Hochzeiten mit Verträgen, Unterschriften und hochgeladenen Dokumenten, Rechnungs-PDFs, Messen, Aufgaben mit Anhängen, Gutscheine mit Dateien, Ausrüstung und deine Einstellungen. Nicht enthalten: der Sync-Schlüssel und alles, was nur auf dem NAS liegt (Belege-Eingang, Papierkram-Zugang).</p>
-   <h3>Verschlüsseltes Backup (für iCloud Drive)</h3><p class="note">Das komplette Backup, mit deinem Passwort verschlüsselt (AES-256). Speichern → „In Dateien sichern“ → iCloud Drive, z. B. Ordner „Zweistil-Backups“. Ohne Passwort kann niemand die Datei lesen – auch Apple nicht. ${ls.get('lastEncBk',0)?`Letztes verschlüsseltes Backup: ${new Date(ls.get('lastEncBk',0)).toLocaleDateString('de-DE')}.`:'Noch keins gemacht.'}${ls.get('bkPw','')?' Passwort ist auf diesem Gerät gespeichert.':''}</p>
+  const lb=ls.get('lastEncBk',0),cal=S.cal,G=(k,icn,col,title,sub,body,warn)=>`<details class="stg" data-stg="${k}" ${OP.has(k)?'open':''}><summary><span class="mi" style="--mc:${col}">${ic(icn)}</span><span class="stgt"><b>${title}</b><small${warn?' class="stgw"':''}>${sub}</small></span><span class="stgc">›</span></summary><div class="sb">${body}</div></details>`;
+  showSheet(`<div class="hd"><div style="flex:1"><h2>Einstellungen</h2></div><button class="ib" data-act="close" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+   <p class="note">${S.spots.length} Spots · ${n} Referenzfotos${est?' · '+est:''}${pers?'':' · <b>Speicher noch nicht dauerhaft</b>'}</p>
+   <div class="stgs">
+   ${G('sync','refresh','#2f7d57','Sync & Geräte',SY.on?'Mit dem NAS verbunden · weiteres Gerät verbinden':'Nicht eingerichtet – Daten nur auf diesem Gerät',syncSection(),!SY.on)}
+   ${G('pk','doc','#3f6fb5','Papierkram',pkOn()?'Verbunden – Rechnungen, Belege, Umsatz':SY.on?'Nicht verbunden':'Braucht zuerst den NAS-Sync',pkSection(),SY.on&&!pkOn())}
+   ${G('po','users','#c2417a','Paar-Portal (Website)',poKey()?'Schlüssel eingerichtet':'Noch kein Schlüssel',poSettingsHTML())}
+   ${G('cal','cal','#d9822b','Kalender-Abgleich',cal?'Termine vom Mac mini':'Noch nicht eingerichtet',calStatusHTML())}
+   ${G('bk','lock','#7a5cc2','Backup & Export',lb?'Letztes verschlüsseltes Backup: '+new Date(lb).toLocaleDateString('de-DE'):'Noch kein verschlüsseltes Backup',`<p class="note">Das Backup enthält alles aus der App: Spots, Fotos, Posen, Shootings, Hochzeiten mit Verträgen, Unterschriften und hochgeladenen Dokumenten, Rechnungs-PDFs, Messen, Aufgaben mit Anhängen, Gutscheine mit Dateien, Ausrüstung und deine Einstellungen. Nicht enthalten: der Sync-Schlüssel und alles, was nur auf dem NAS liegt (Belege-Eingang, Papierkram-Zugang).</p>
+   <h3>Verschlüsseltes Backup (für iCloud Drive)</h3><p class="note">Mit deinem Passwort verschlüsselt (AES-256). Speichern → „In Dateien sichern“ → iCloud Drive, z. B. Ordner „Zweistil-Backups“. Ohne Passwort kann niemand die Datei lesen – auch Apple nicht.${ls.get('bkPw','')?' Passwort ist auf diesem Gerät gespeichert.':''}</p>
    <div class="acts"><button class="btn pri" data-act="backupenc">🔒 Verschlüsselt sichern (.zwbk)</button>${ls.get('bkPw','')?'<button class="btn" data-act="bkpwdel">Passwort auf diesem Gerät vergessen</button>':''}</div>
-   <h3>Weitere Optionen</h3>
-   <div class="acts"><button class="btn" data-act="backup">Backup unverschlüsselt (.json)</button><button class="btn" data-act="restore">Backup einlesen (.json / .zwbk)</button>
-    <button class="btn" data-act="gpx">Spots als GPX</button><button class="btn" data-act="kml">Spots als KML</button>
-    ${pers?'':'<button class="btn" data-act="persist">Speicher dauerhaft machen</button>'}<button class="btn" data-act="diag">Bildschirm-Diagnose</button></div>
-   <h3>Visitenkarte</h3><div class="acts"><button class="btn" data-act="card">${ic('qr')} Digitale Visitenkarte zeigen</button></div>
-   ${syncSection()}
-   ${pkSection()}
-   ${poSettingsHTML()}
-   <h3>Kalender-Abgleich</h3>${calStatusHTML()}
-   <h3>Hilfe & Handbuch</h3><p class="note">Bedienung aller Bereiche, Ersteinrichtung, Backup, Einstellungen und was neu ist – als PDF zum Nachlesen, passend zu Version ${VERSION}.</p><div class="acts"><a class="btn pri" href="hilfe.pdf?v=${VERSION}" target="_blank" rel="noopener">${ic('doc')} Handbuch öffnen (PDF)</a></div>
+   <h3>Einlesen & weitere Optionen</h3>
+   <div class="acts"><button class="btn" data-act="restore">Backup einlesen (.json / .zwbk)</button><button class="btn" data-act="backup">Backup unverschlüsselt (.json)</button>${pers?'':'<button class="btn" data-act="persist">Speicher dauerhaft machen</button>'}</div>
+   <h3>Spots exportieren</h3><div class="acts"><button class="btn" data-act="gpx">Spots als GPX</button><button class="btn" data-act="kml">Spots als KML</button></div><p class="note">KML lässt sich in Google My Maps oder Google Earth importieren, GPX in Navi- und Wander-Apps. Ein Backup kannst du auf einem zweiten Gerät einlesen; vorhandene Spots werden zusammengeführt.</p>`,!lb)}
+   ${G('help','info','#666','Hilfe & Info','Handbuch · Version '+VERSION+' · Tipps',`<div class="acts"><a class="btn pri" href="hilfe.pdf?v=${VERSION}" target="_blank" rel="noopener">${ic('doc')} Handbuch öffnen (PDF)</a><button class="btn" data-act="card">${ic('qr')} Visitenkarte zeigen</button><button class="btn" data-act="diag">Bildschirm-Diagnose</button></div>
+   <p class="note">Bedienung aller Bereiche, Ersteinrichtung, Backup, Einstellungen und was neu ist – als PDF, passend zu Version ${VERSION}.</p>
    <details class="vinfo"><summary>Version ${VERSION} · Was ist neu</summary><ul>${CHANGELOG.map(c=>`<li><b>${c[0]}</b> – ${esc(c[1])}</li>`).join('')}</ul></details>
-   <h3>Tipps</h3><p class="note">Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Als App gestartet bleiben die Daten dauerhaft und Standort/Kamera funktionieren.<br><br>KML lässt sich in Google My Maps oder Google Earth importieren, GPX in Navi- und Wander-Apps. Ein Backup kannst du auf einem zweiten Gerät einlesen; vorhandene Spots werden zusammengeführt.</p>`,true)}
+   <h3>Tipps</h3><p class="note">Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Als App gestartet bleiben die Daten dauerhaft und Standort/Kamera funktionieren.</p>`)}
+   </div>`,true)}
+Object.assign(IC,{lock:IC.lock||'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',info:IC.info||'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'});
+body.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.stg||S.view!=='settings')return;const OP=S.stgOpen||(S.stgOpen=new Set());if(d.open)OP.add(d.dataset.stg);else OP.delete(d.dataset.stg)},true);
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function deliver(blob,name){const file=new File([blob],name,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){toast(`${name} ist fertig`,'Sichern',()=>navigator.share({files:[file]}).catch(()=>{}),20000);return}}
@@ -2313,8 +2320,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.54.0',APPV='v'+VERSION;
+const VERSION='2.55.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.55.0','Sync robuster für langsame Verbindungen (z. B. Tailscale über Relay): Anfragen ans NAS brechen nach einer Zeitgrenze ab statt endlos zu hängen, der Fortschritt zeigt immer Anzahl und MB, erst Hochzeiten/Shootings/Aufgaben, Fotos zuletzt – die App ist so schon nutzbar, während Fotos noch laden. Einstellungen aufgeräumt: sechs Gruppen zum Aufklappen (Sync & Geräte, Papierkram, Paar-Portal, Kalender, Backup & Export, Hilfe & Info), jeweils mit Status auf einen Blick'],
  ['2.54.0','Umsatz: Klick auf die Umsatz-Kachel oder „Kommt noch aus gebuchten Aufträgen“ in der Umsatz-Übersicht springt direkt zur neuen Liste „Kommt noch – aus diesen Aufträgen“; am Desktop zeigt Darüberfahren die Aufträge schon vorab; die Kacheln im Umsatz-Bereich springen an die passende Stelle'],
  ['2.53.1','Gerät verbinden: Der Verbindungs-Code wird neben dem QR-Code auch in Klarschrift angezeigt und lässt sich kopieren; auf dem neuen Gerät „Verbinden – QR-Code oder Code“ mit Einfügen aus der Zwischenablage'],
  ['2.53.0','Paar-Portal auf der Website: pro Hochzeit unter „Planung“ freischalten (E-Mail-Adressen des Paares), Einladung per Mail, Eingaben des Paares holen und mit einem Tipp übernehmen – Gruppenfotos, Ansprechpartner, Wünsche, Dienstleister und Freigaben zur Veröffentlichung; Hinweis bei neuen Eingaben. Übertragen werden nur Status, Ablauf, Zahlungsstand und Galerie-Link; automatische Löschung 90 Tage nach der Galerie. Einrichtung unter Einstellungen → Paar-Portal'],
@@ -2594,33 +2602,35 @@ function backupReminder(){const last=ls.get('lastBackup',0),chg=ls.get('chg',0),
 const SYNC_STORES=['spots','photos','poses','shoots','setups','shots','weddings','fairs','tasks','vouchers','kv'];
 const SY={busy:false,again:false,t:null,msg:'',get url(){return String(ls.get('syncUrl','')||'').trim().replace(/\/+$/,'')},get tok(){return String(ls.get('syncTok','')||'').trim()},get on(){return !!(this.url&&this.tok)}};
 function tombSet(k,v){const t=ls.get('tomb',{});if(v)t[k]=v;else delete t[k];ls.set('tomb',t)}
-async function syApi(path,opt={}){let r;try{r=await fetch(SY.url+path,{...opt,cache:'no-store',headers:{...(opt.headers||{}),Authorization:'Bearer '+SY.tok}})}
-  catch(e){throw new Error('NAS nicht erreichbar – Adresse, Internet oder Zertifikat prüfen')}
+async function syApi(path,opt={}){let r;const ac=new AbortController(),to=opt.to||60000,tm=setTimeout(()=>ac.abort(),to);try{r=await fetch(SY.url+path,{...opt,signal:ac.signal,cache:'no-store',headers:{...(opt.headers||{}),Authorization:'Bearer '+SY.tok}})}
+  catch(e){clearTimeout(tm);throw new Error(ac.signal.aborted?`NAS antwortet nicht innerhalb von ${Math.round(to/1000)} s – Verbindung sehr langsam (Tailscale prüfen)`:'NAS nicht erreichbar – Adresse, Internet oder Zertifikat prüfen')}
+  if(opt.keep){r.done=()=>clearTimeout(tm);r.ac=ac}else clearTimeout(tm);
   if(!r.ok)throw new Error(r.status===401?'Token passt nicht':r.status===413?'Datei zu groß für den Server':r.status===503?'NAS-Ordner ist gesperrt – in der Synology entsperren':'NAS antwortet mit Fehler '+r.status);return r}
+async function syGet(path,kind,to){const r=await syApi(path,{to,keep:true});try{const v=kind==='blob'?await r.blob():await r.json();if(kind==='blob')SY.bytes=(SY.bytes||0)+v.size;return v}catch(e){if(r.ac&&r.ac.signal.aborted)throw new Error(`Download abgebrochen nach ${Math.round(to/1000)} s – Verbindung zum NAS sehr langsam`);throw e}finally{r.done()}}
 function sySer(v,owner,field,blobs){if(v instanceof Blob){const key=`${owner}.${field}.${v.size}`.replace(/[^A-Za-z0-9_.-]/g,'_');blobs.set(key,v);return {$b:key}}
   if(Array.isArray(v))return v.map((x,i)=>sySer(x,owner,field+i,blobs));
   if(v&&typeof v==='object'&&!(v instanceof Date)){const o={},oid=v.id||owner;for(const k of Object.keys(v))o[k]=sySer(v[k],oid,v.id||!field?k:field+'_'+k,blobs);return o}return v}
 async function syDeser(v){if(Array.isArray(v))return Promise.all(v.map(syDeser));
-  if(v&&typeof v==='object'){if(v.$b)return await (await syApi('/blob/'+v.$b)).blob();const o={};for(const k of Object.keys(v))o[k]=await syDeser(v[k]);return o}return v}
+  if(v&&typeof v==='object'){if(v.$b)return await syGet('/blob/'+v.$b,'blob',240000);const o={};for(const k of Object.keys(v))o[k]=await syDeser(v[k]);return o}return v}
 function syStatus(){if(!SY.on)return 'Noch nicht eingerichtet.';const l=ls.get('syncLast',0);
   return (SY.msg?SY.msg+'<br>':'')+(l?`Zuletzt synchronisiert: ${new Date(l).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}`:'Noch nie synchronisiert.')}
 function syShow(m){SY.msg=m;const el=$('#syMsg');if(el)el.innerHTML=syStatus()}
 function scheduleSync(ms=15000){if(!SY.on)return;clearTimeout(SY.t);SY.t=setTimeout(()=>syncNow(false),ms)}
 async function syncNow(manual){if(!SY.on)return;if(SY.busy){SY.again=true;return}SY.busy=true;clearTimeout(SY.t);SY.t=null;syShow('Synchronisiere …');let up=0,down=0;
-  try{const m=await (await syApi('/manifest')).json(),have=new Set(m.blobs||[]),recs=m.recs||{};
+  try{SY.bytes=0;const m=await syGet('/manifest','json',90000),have=new Set(m.blobs||[]),recs=m.recs||{};
     const local=new Map();
     for(const st of SYNC_STORES)for(const r of await DB.all(st)){if(st==='kv'&&!['gear','biz','cal'].includes(r.k)&&!String(r.k).startsWith('vnd_'))continue;local.set(st+'/'+(st==='kv'?r.k:r.id),{st,id:st==='kv'?r.k:r.id,u:r.updated||r.created||1,r,ro:st==='kv'&&r.k==='cal'})}
     const tomb=ls.get('tomb',{});for(const [k,u] of Object.entries(tomb))if(!local.has(k)){const [st,id]=k.split('/');local.set(k,{st,id,u,del:true})}
     for(const [k,L] of local){const R=recs[k];if(R&&R.u>=L.u)continue;if(L.ro)continue;
       if(L.del){await syApi(`/rec/${L.st}/${L.id}`,{method:'PUT',body:JSON.stringify({u:L.u,del:true})});up++;continue}
       const blobs=new Map(),data=sySer(L.r,L.id,'',blobs);
-      for(const [bk,b] of blobs)if(!have.has(bk)){await syApi('/blob/'+bk,{method:'PUT',body:b});have.add(bk)}
+      for(const [bk,b] of blobs)if(!have.has(bk)){await syApi('/blob/'+bk,{method:'PUT',body:b,to:300000});have.add(bk)}
       await syApi(`/rec/${L.st}/${L.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:L.u,data})});up++}
     const todo=[];for(const [k,R] of Object.entries(recs)){const L=local.get(k);if(L&&L.u>=R.u)continue;const i=k.indexOf('/'),st=k.slice(0,i),id=k.slice(i+1);if(!SYNC_STORES.includes(st))continue;
       if(R.del){if(L&&!L.del){await DB.del(st,id,true);down++}continue}todo.push({k,R,st,id})}
-    let fail=0,done=0,lastErr='';const big=todo.length>15;
-    const one=async t=>{for(let a=0;a<3;a++){try{const rec=await syDeser(await (await syApi(`/rec/${t.st}/${t.id}`)).json());rec.updated=t.R.u;await DB.put(t.st,rec,true);tombSet(t.k,0);down++;return}catch(e){lastErr=e.message;await new Promise(r=>setTimeout(r,800*(a+1)))}}fail++};
-    for(let i=0;i<todo.length;i+=4){await Promise.all(todo.slice(i,i+4).map(one));done=Math.min(todo.length,i+4);if(big)syShow(`Lade vom NAS … ${done} von ${todo.length}${fail?` (${fail} fehlgeschlagen)`:''}`)}
+    const ORD=['kv','weddings','shoots','tasks','vouchers','fairs','spots','setups','poses','shots','photos'];todo.sort((a,b)=>ORD.indexOf(a.st)-ORD.indexOf(b.st));let fail=0,done=0,lastErr='';const big=todo.length>0,mb=()=>SY.bytes>1e6?` · ${(SY.bytes/1048576).toFixed(0)} MB`:'';
+    const one=async t=>{for(let a=0;a<3;a++){try{const rec=await syDeser(await syGet(`/rec/${t.st}/${t.id}`,'json',60000));rec.updated=t.R.u;await DB.put(t.st,rec,true);tombSet(t.k,0);down++;return}catch(e){lastErr=e.message;await new Promise(r=>setTimeout(r,800*(a+1)))}}fail++};
+    for(let i=0;i<todo.length;i+=4){await Promise.all(todo.slice(i,i+4).map(one));done=Math.min(todo.length,i+4);if(big)syShow(`Lade vom NAS … ${done} von ${todo.length}${mb()}${fail?` (${fail} fehlgeschlagen)`:''}`);const nx=todo[i+4];if(down&&nx&&nx.st==='photos'&&todo[i+3]&&todo[i+3].st!=='photos')await reloadAll()}
     if(fail){if(down)await reloadAll();throw new Error(`${fail} von ${todo.length} Einträgen konnten nicht geladen werden (${lastErr}) – der nächste Sync macht dort weiter`)}
     ls.set('syncLast',Date.now());ls.set('lastBackup',Date.now());ls.set('chg',0);
     if(down)await reloadAll();
@@ -2637,10 +2647,10 @@ function syncSection(){return `<h3>Sync mit dem NAS</h3><div class="f"><label>Ad
   <p class="note" id="syMsg">${syStatus()}</p><div class="acts"><button class="btn pri" data-act="sysave">Speichern & verbinden</button>${SY.on?'<button class="btn" data-act="synow">Jetzt synchronisieren</button><button class="btn" data-act="syoff">Sync ausschalten</button>':''}</div>
   <div class="acts">${SY.on?`<button class="btn" data-act="pair">📲 Weiteres Gerät verbinden (QR-Code)</button>`:`<button class="btn" data-act="pairjoin">📷 Mit QR-Code verbinden</button>`}</div>`}
 body.addEventListener('click',async e=>{const b=e.target.closest('[data-act=sysave],[data-act=synow],[data-act=syoff]');if(!b)return;const a=b.dataset.act;
-  if(a==='syoff'){ls.set('syncUrl','');ls.set('syncTok','');SY.msg='';return renderSettings()}
+  if(a==='syoff'){ls.set('syncUrl','');ls.set('syncTok','');SY.msg='';return renderSettings('sync')}
   if(a==='sysave'){let u=$('#syUrl').value.trim();if(u&&!/^https?:\/\//.test(u))u='https://'+u;ls.set('syncUrl',u);ls.set('syncTok',$('#syTok').value.replace(/^Bearer\s+/i,'').replace(/[\s`'"„“”]/g,''));if(!SY.on)return toast('Adresse und Token eintragen');
     syShow('Verbinde …');try{const r=await (await syApi('/ping')).json();syShow(`Verbunden – ${r.records} Einträge auf dem NAS.`)}catch(err){return syShow('Fehler: '+err.message)}
-    await syncNow(true);return renderSettings()}
+    await syncNow(true);return renderSettings('sync')}
   if(a==='synow'){await syncNow(true)}});
 document.addEventListener('visibilitychange',()=>{if(!SY.on)return;if(document.visibilityState==='hidden'){if(SY.t)syncNow(false)}else if(Date.now()-ls.get('syncLast',0)>120000)scheduleSync(1500)});
 addEventListener('online',()=>scheduleSync(2000));
@@ -2813,7 +2823,7 @@ body.addEventListener('click',async e=>{
       else x[l].push(l==='timeline'?{t:'',title:'',pl:'',addr:'',note:''}:l==='contacts'?{role:'',name:'',tel:''}:l==='places'?{id:uid(),type:'location',name:'',addr:''}:{t:'',done:false});
       await saveWed(x);wRe();if(wa.dataset.wa==='add'){const ins=body.querySelectorAll(`[data-wl^="${l}.${x[l].length-1}."]`);const f=[...ins].find(i=>i.type==='text')||ins[0];if(f)f.focus()}return}}
   const b=e.target.closest('[data-og]');if(!b)return;const a=b.dataset.og;
-  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='segnw'){S.nwQ='';return renderNet()}if(a==='belabw'){BEL.f='abw';return renderBelege()}if(a==='care')return renderCare(b.dataset.id);if(a==='bkenc')return backup(true);if(a==='calset')return renderSettings();if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
+  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='segnw'){S.nwQ='';return renderNet()}if(a==='belabw'){BEL.f='abw';return renderBelege()}if(a==='care')return renderCare(b.dataset.id);if(a==='bkenc')return backup(true);if(a==='calset')return renderSettings('cal');if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
   if(a==='wed')return renderWed(b.dataset.id);if(a==='wnach')return renderWedNach(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
   if(a==='newshoot')return renderShootEdit(null);
   if(a==='newwed'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
@@ -4190,7 +4200,7 @@ body.addEventListener('click',async e=>{const b=e.target.closest('[data-act=pair
   if(a==='pairhide'){S.pairShow=0;return renderPair()}
   if(a==='paircopy'){try{await navigator.clipboard.writeText(pairCode(S.pairW||'D'));toast('Code kopiert – nur über einen sicheren Messenger weitergeben')}catch(err){toast('Kopieren nicht möglich')}return}
   if(a==='pairjoin')return renderPairJoin();
-  if(a==='pairback')return renderSettings();
+  if(a==='pairback')return renderSettings('sync');
   if(a==='pairscan'){const o=await camScan('Verbindungs-Code vom anderen Handy in den Rahmen halten',pairParse);if(o)return pairApply(o);return}
   if(a==='pairclip'){try{const t=await navigator.clipboard.readText(),el=$('#pairTxt');if(el)el.value=t;const o=pairParse(t);if(!o)return toast('In der Zwischenablage ist kein gültiger Code');return pairApply(o)}catch(err){toast('Einfügen nicht erlaubt – bitte lange ins Feld tippen und „Einsetzen“ wählen')}return}
   if(a==='pairpaste'){const o=pairParse(($('#pairTxt')||{}).value);if(!o)return toast('Das ist kein gültiger Verbindungs-Code');return pairApply(o)}

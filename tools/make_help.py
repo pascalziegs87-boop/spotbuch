@@ -84,7 +84,7 @@ story += [toc, PageBreak()]
 story += [H1('1 · So funktioniert die App')]
 story += [Paragraph('Die Zweistil-App ist euer gemeinsames Werkzeug für alles rund um Zweistil Fotografie: Anfragen und Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine, Umsatz und Büro – dazu eure Foto-Spots, Posen und Studio-Setups.', st['lead'])]
 story += [H2('Aufbau'), P('Die App ist eine Web-App, die ihr wie eine normale App auf dem Home-Bildschirm startet. Sie funktioniert auch offline; die Daten liegen auf dem Gerät und werden über euer NAS zwischen Pascal und Dennis abgeglichen.')]
-story += L('<b>Startseite:</b> Begrüßung, Wetter und goldene Stunde, darunter die Kacheln für alle Bereiche und eine Umsatz-Übersicht. Ganz oben: <b>Suche</b> (Lupe) und <b>Einstellungen</b> (Zahnrad).',
+story += L('<b>Startseite:</b> Begrüßung, Wetter und goldene Stunde, darunter die Kacheln für alle Bereiche und eine Umsatz-Übersicht. Ganz oben: <b>Suche</b> (Lupe) und <b>Einstellungen</b> (Zahnrad) – in sechs Gruppen zum Aufklappen: Sync & Geräte, Papierkram, Paar-Portal, Kalender-Abgleich, Backup & Export, Hilfe & Info. Jede Gruppe zeigt ihren Status schon im zugeklappten Zustand.',
            '<b>Orga:</b> Hochzeiten, Shootings, Messen, Aufgaben, Gutscheine und das Netzwerk teilen sich eine Kopfzeile, über die du zwischen den Bereichen wechselst. Die Zahl an jedem Symbol zeigt, wie viel dort ansteht.',
            '<b>Zu beachten:</b> Wichtige Hinweise (fällige Aufgaben, offene Datensicherung, fälliges Backup, Terminkonflikte) erscheinen gesammelt in der Übersicht.',
            '<b>Zurück:</b> Oben links bzw. rechts führt der Pfeil eine Ebene zurück; auf dem iPhone geht auch Wischen vom linken Rand.')
@@ -99,9 +99,10 @@ story += [H2('App installieren')]
 story += N('Die App-Adresse in <b>Safari</b> öffnen (auf dem iPhone unbedingt Safari).', 'Unten auf <b>Teilen</b> tippen → <b>„Zum Home-Bildschirm“</b>.', 'Ab jetzt die App immer über das Symbol auf dem Home-Bildschirm starten – nur so bleiben die Daten dauerhaft gespeichert und Standort und Kamera funktionieren.', 'In den Einstellungen bei Bedarf <b>„Speicher dauerhaft machen“</b> tippen.')
 story += [H2('Sync mit dem NAS')]
 story += [P('Der Sync hält die Daten von Pascal und Dennis gleich. Er läuft über euer NAS und ist von unterwegs nur über das VPN erreichbar.')]
-story += N('Einstellungen → <b>Sync mit dem NAS</b>.', 'Adresse des Sync-Servers und den Schlüssel eintragen – oder einfacher per QR-Code (nächster Abschnitt).', 'Einmal <b>„Jetzt synchronisieren“</b> – danach läuft der Abgleich automatisch.')
+story += N('Einstellungen → <b>Sync & Geräte</b>.', 'Adresse des Sync-Servers und den Schlüssel eintragen – oder einfacher per QR-Code (nächster Abschnitt).', 'Einmal <b>„Jetzt synchronisieren“</b> – danach läuft der Abgleich automatisch.')
+story += [TIP('Der erste Sync auf einem neuen Gerät lädt alles vom NAS: erst Hochzeiten, Shootings und Aufgaben, die Fotos zuletzt. Der Fortschritt steht unter Einstellungen → Sync & Geräte (Anzahl und MB). Ist die Verbindung sehr langsam, bricht eine Anfrage nach einer Zeitgrenze ab; der nächste Sync macht genau dort weiter. App dabei im Vordergrund lassen.', 'Erster Sync', colors.HexColor('#2f7d57'))]
 story += [H2('Einrichtung für Dennis per QR-Code oder Code')]
-story += N('Auf einem eingerichteten Gerät: Einstellungen → Sync → <b>Weiteres Gerät verbinden</b> → „Verbindungs-Code anzeigen“. Darunter steht der Code auch in Klarschrift, mit „Code kopieren“.', 'Auf dem neuen Gerät die App öffnen → <b>Verbinden – QR-Code oder Code</b>.', 'QR-Code scannen – oder den kopierten Code einfügen („Aus Zwischenablage einfügen“) und „Verbinden“. Adresse, Schlüssel, Name und Bewertungslink werden übernommen.')
+story += N('Auf einem eingerichteten Gerät: Einstellungen → Sync & Geräte → <b>Weiteres Gerät verbinden</b> → „Verbindungs-Code anzeigen“. Darunter steht der Code auch in Klarschrift, mit „Code kopieren“.', 'Auf dem neuen Gerät die App öffnen → <b>Verbinden – QR-Code oder Code</b>.', 'QR-Code scannen – oder den kopierten Code einfügen („Aus Zwischenablage einfügen“) und „Verbinden“. Adresse, Schlüssel, Name und Bewertungslink werden übernommen.')
 story += [TIP('QR-Code und Code enthalten den Sync-Schlüssel. Sie verschwinden nach zwei Minuten von selbst. Nicht fotografieren, nicht per Mail verschicken – den kopierten Code nur über einen sicheren Messenger (z. B. Signal, WhatsApp) schicken und danach dort löschen.', 'Wichtig', colors.HexColor('#B3402C'))]
 story += [H2('Papierkram verbinden')]
 story += [P('Angebote und Rechnungen kommen aus Papierkram. Der Zugang liegt ausschließlich auf dem NAS – nie auf dem Handy. Nach eingerichtetem Sync: Einstellungen → <b>Papierkram</b>. Die App legt dort nur Entwürfe an; abschließen und versenden machst du selbst.')]
@@ -188,15 +189,15 @@ story += [CondPageBreak(90 * mm), Spacer(1, 10), H1('4 · Backup und Datensicher
 story += [Paragraph('Eure Daten liegen dreifach: auf den Handys, auf dem NAS und als verschlüsseltes Backup im iCloud Drive.', st['lead'])]
 story += TABLE([['Sicherung', 'Wo', 'Wie oft', 'Wie'],
                 ['NAS-Sync', 'NAS zu Hause', 'laufend', 'automatisch, sobald eingerichtet'],
-                ['Verschlüsseltes Backup (.zwbk)', 'iCloud Drive', 'wöchentlich', 'Einstellungen → „Verschlüsselt sichern“; App erinnert nach 7 Tagen'],
-                ['Unverschlüsseltes Backup (.json)', 'nach Wahl', 'bei Bedarf', 'Einstellungen → Weitere Optionen']], [44, 28, 27, 71])
+                ['Verschlüsseltes Backup (.zwbk)', 'iCloud Drive', 'wöchentlich', 'Einstellungen → Backup & Export → „Verschlüsselt sichern“; App erinnert nach 7 Tagen'],
+                ['Unverschlüsseltes Backup (.json)', 'nach Wahl', 'bei Bedarf', 'Einstellungen → Backup & Export']], [44, 28, 27, 71])
 story += [H2('Verschlüsselt sichern')]
-story += N('Einstellungen → <b>„Verschlüsselt sichern (.zwbk)“</b>.', 'Beim ersten Mal ein Passwort festlegen. Es bleibt nur auf diesem Gerät und steckt nie im Backup.', '„In Dateien sichern“ → iCloud Drive → Ordner „Zweistil-Backups“.')
+story += N('Einstellungen → Backup & Export → <b>„Verschlüsselt sichern (.zwbk)“</b>.', 'Beim ersten Mal ein Passwort festlegen. Es bleibt nur auf diesem Gerät und steckt nie im Backup.', '„In Dateien sichern“ → iCloud Drive → Ordner „Zweistil-Backups“.')
 story += [TIP('Ohne Passwort kann niemand die Datei lesen – auch ihr nicht. Passwort in den Passwort-Manager und auf Papier ins Notfall-Kuvert.', 'Wichtig', colors.HexColor('#B3402C'))]
 story += [H2('Was im Backup steckt')]
 story += [P('Alles aus der App: Spots und Fotos, Posen, Shootings, Hochzeiten mit Verträgen, Unterschriften und Dokumenten, Rechnungs-PDFs, Messen, Aufgaben mit Anhängen, Gutscheine, Ausrüstung und Einstellungen. Nicht enthalten: der Sync-Schlüssel und alles, was nur auf dem NAS liegt (Belege-Eingang, Papierkram-Zugang).')]
 story += [H2('Wiederherstellen')]
-story += N('Einstellungen → <b>„Backup einlesen (.json / .zwbk)“</b>.', 'Datei wählen – bei .zwbk wird das gespeicherte Passwort versucht, sonst fragt die App danach.', 'Vorhandene Einträge werden zusammengeführt.')
+story += N('Einstellungen → Backup & Export → <b>„Backup einlesen (.json / .zwbk)“</b>.', 'Datei wählen – bei .zwbk wird das gespeicherte Passwort versucht, sonst fragt die App danach.', 'Vorhandene Einträge werden zusammengeführt.')
 story += [TIP('Einmal im Quartal testweise wiederherstellen: Datei öffnen, Passwort eingeben, abbrechen. Kommt keine Fehlermeldung, ist das Backup lesbar.')]
 
 story += [CondPageBreak(70 * mm), H2('Kalender-Abgleich')]
@@ -221,7 +222,7 @@ story += TABLE([['Was', 'Wo', 'Wirkung'],
                 ['Papierkram', 'Einstellungen', 'Verbindung; die zuletzt genutzte Kategorie wird vorgeschlagen']], [38, 50, 82])
 
 story += [CondPageBreak(80 * mm), Spacer(1, 10), H1('7 · Was ist neu')]
-story += [Paragraph(f'Die letzten Versionen bis {VERSION}. Die vollständige Liste steht in der App unter Einstellungen → „Version · Was ist neu“.', st['lead'])]
+story += [Paragraph(f'Die letzten Versionen bis {VERSION}. Die vollständige Liste steht in der App unter Einstellungen → Hilfe & Info → „Version · Was ist neu“.', st['lead'])]
 for v, t in CHANGELOG[:18]:
     t = t.encode().decode('unicode_escape').encode('latin-1', 'ignore').decode('utf-8', 'ignore') if '\\u' in t else t
     story += [KeepTogether([Paragraph(f'<font name="ZB" color="#8C7460">Version {v}</font>', st['p']), Paragraph(t.replace('&', '&amp;').replace('<', '&lt;'), st['tip']), Spacer(1, 7)])]
