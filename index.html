@@ -2320,8 +2320,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.55.2',APPV='v'+VERSION;
+const VERSION='2.55.3',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.55.3','Einstellungen → Paar-Portal: Website-Adresse sauber als eigenes Feld, Hinweis nennt jetzt „Kundenportal“'],
  ['2.55.2','Paar-Portal: Einladungsmail erklärt die Registrierung Schritt für Schritt (Passwort wird beim ersten Mal selbst festgelegt)'],
  ['2.55.1','Paar-Portal: Schlüssel lässt sich von einem anderen Gerät übernehmen (einfügen), damit alle Geräte denselben Schlüssel wie Wix nutzen; klarere Fehlermeldung'],
  ['2.55.0','Sync robuster für langsame Verbindungen (z. B. Tailscale über Relay): Anfragen ans NAS brechen nach einer Zeitgrenze ab statt endlos zu hängen, der Fortschritt zeigt immer Anzahl und MB, erst Hochzeiten/Shootings/Aufgaben, Fotos zuletzt – die App ist so schon nutzbar, während Fotos noch laden. Einstellungen aufgeräumt: sechs Gruppen zum Aufklappen (Sync & Geräte, Papierkram, Paar-Portal, Kalender, Backup & Export, Hilfe & Info), jeweils mit Status auf einen Blick'],
@@ -4998,10 +4999,10 @@ async function poImport(x,k){const e=(x.portal||{}).last||{};
   poOf(x).seen=Date.now();await saveWed(x)}
 async function poPoll(){if(!poOn()||S.poBusy||(S.poAt&&Date.now()-S.poAt<30*60e3))return;S.poBusy=1;S.poAt=Date.now();
   try{const r=await poApi({op:'list'});let ch=false;for(const it of r.items||[]){const x=wed(it.wid);if(x&&x.portal&&(it.coupleAt||0)>(x.portal.coupleAt||0)){x.portal.coupleAt=it.coupleAt;ch=true;await saveWed(x)}}if(ch)updateAlerts()}catch(e){}finally{S.poBusy=0}}
-function poSettingsHTML(){const k=poKey();return `<h3>Paar-Portal</h3><p class="note">Paare melden sich auf eurer Website unter „Mein Portal“ an. Die App überträgt nur Status, Ablauf, Zahlungsstand und Galerie-Link und holt Gruppenfotos, Kontakte, Wünsche und Freigaben ab. Der Schlüssel bleibt auf diesem Gerät und im Wix-Secrets-Manager.</p>
-   <label>Website<input type="url" data-po="url" value="${esc(poUrl())}"></label>
+function poSettingsHTML(){const k=poKey();return `<h3>Paar-Portal</h3><p class="note">Paare melden sich auf eurer Website über „Kundenportal“ im Menü an. Die App überträgt nur Status, Ablauf, Zahlungsstand und Galerie-Link und holt Gruppenfotos, Kontakte, Wünsche und Freigaben ab. Der Schlüssel bleibt auf diesem Gerät und im Wix-Secrets-Manager.</p>
+   <div class="f"><label>Website-Adresse<input type="url" data-po="url" value="${esc(poUrl())}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></label></div>
    <div class="acts">${k?`<span class="ex">Schlüssel ist eingerichtet ✓</span><button class="btn" data-po="keyshow">Schlüssel anzeigen</button>`:'<button class="btn pri" data-po="keygen">Schlüssel erzeugen</button>'}<button class="btn" data-po="test">Verbindung testen</button></div>
-   <details class="vinfo"><summary>Schlüssel von einem anderen Gerät übernehmen</summary><p class="note">Alle Geräte brauchen denselben Schlüssel wie im Wix-Secrets-Manager. Auf dem ersten Gerät „Schlüssel anzeigen“ → kopieren, hier einfügen. Nur über einen sicheren Weg übertragen (AirDrop, Signal), nicht per Mail.</p><input id="poKeyIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Schlüssel einfügen" style="font-family:ui-monospace,Menlo,monospace"><div class="acts"><button class="btn" data-po="keyset">Übernehmen</button></div></details>
+   <details class="vinfo"><summary>Schlüssel von einem anderen Gerät übernehmen</summary><p class="note">Alle Geräte brauchen denselben Schlüssel wie im Wix-Secrets-Manager. Auf dem ersten Gerät „Schlüssel anzeigen“ → kopieren, hier einfügen. Nur über einen sicheren Weg übertragen (AirDrop, Signal), nicht per Mail.</p><div class="f"><input id="poKeyIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Schlüssel einfügen" style="font-family:ui-monospace,Menlo,monospace"></div><div class="acts"><button class="btn" data-po="keyset">Übernehmen</button></div></details>
    <div id="poKeyBox"></div>`}
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.po)return;
   if(t.dataset.po==='url'){let v=t.value.trim();if(v&&!/^https:\/\//i.test(v))v='https://'+v.replace(/^http:\/\//i,'');ls.set('portalUrl',v);toast('Gespeichert');return}
