@@ -2320,8 +2320,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.55.1',APPV='v'+VERSION;
+const VERSION='2.55.2',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.55.2','Paar-Portal: Einladungsmail erklärt die Registrierung Schritt für Schritt (Passwort wird beim ersten Mal selbst festgelegt)'],
  ['2.55.1','Paar-Portal: Schlüssel lässt sich von einem anderen Gerät übernehmen (einfügen), damit alle Geräte denselben Schlüssel wie Wix nutzen; klarere Fehlermeldung'],
  ['2.55.0','Sync robuster für langsame Verbindungen (z. B. Tailscale über Relay): Anfragen ans NAS brechen nach einer Zeitgrenze ab statt endlos zu hängen, der Fortschritt zeigt immer Anzahl und MB, erst Hochzeiten/Shootings/Aufgaben, Fotos zuletzt – die App ist so schon nutzbar, während Fotos noch laden. Einstellungen aufgeräumt: sechs Gruppen zum Aufklappen (Sync & Geräte, Papierkram, Paar-Portal, Kalender, Backup & Export, Hilfe & Info), jeweils mit Status auf einen Blick'],
  ['2.54.0','Umsatz: Klick auf die Umsatz-Kachel oder „Kommt noch aus gebuchten Aufträgen“ in der Umsatz-Übersicht springt direkt zur neuen Liste „Kommt noch – aus diesen Aufträgen“; am Desktop zeigt Darüberfahren die Aufträge schon vorab; die Kacheln im Umsatz-Bereich springen an die passende Stelle'],
@@ -5017,7 +5018,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-po]'
   if(a==='pull'){busy(true);try{const r=await poPull(x);toast(r?'Eingaben geholt':'Kein Portal auf der Website gefunden');wRe()}catch(err){toast(err.message,null,null,6000)}finally{busy(false)}return}
   if(a==='imp'){await poImport(x,b.dataset.k);return wRe()}
   if(a==='invite'){const P=poOf(x),first=String(x.couple||'').split(/&| und /).map(s=>s.trim()).filter(Boolean).join(' & ');
-    const body=`Hallo ${first||'ihr beiden'},\n\nfür eure Hochzeit gibt es jetzt euer persönliches Portal bei uns:\n${poPage()}\n\nMeldet euch dort einfach mit dieser E-Mail-Adresse an (beim ersten Mal „Registrieren“). Dann seht ihr, wo wir stehen, und könnt eure Gruppenfoto-Liste, Ansprechpartner und Wünsche eintragen.\n\nEure Angaben sehen nur ihr beide und wir. Sie werden ${P.del?'am '+fmtD(P.del):'nach der Galerie'} gelöscht.\n\nLiebe Grüße\nPascal & Dennis von Zweistil`;
+    const body=`Hallo ${first||'ihr beiden'},\n\nfür eure Hochzeit gibt es jetzt euer persönliches Kundenportal bei uns:\n${poPage()}\n\nSo geht's beim ersten Mal:\n1. Link öffnen – es erscheint „Registrieren“.\n2. Bei „E-Mail“ genau diese Adresse eintragen: ${P.emails[0]||''}\n3. Bei „Passwort“ ein neues Passwort ausdenken – ihr legt es hier selbst fest, es gibt noch keins.\n4. „Ich bin kein Roboter“ anhaken und „Registrieren“ tippen. Falls eine Bestätigungsmail kommt, kurz bestätigen.\n\nDanach kommt ihr jederzeit über „Kundenportal“ im Menü unserer Website mit E-Mail und eurem Passwort wieder rein. Ihr seht, wo wir stehen, und könnt eure Gruppenfoto-Liste, Ansprechpartner und Wünsche eintragen.\n\nEure Angaben sehen nur ihr beide und wir. Sie werden ${P.del?'am '+fmtD(P.del):'nach der Galerie'} gelöscht.\n\nLiebe Grüße\nPascal & Dennis von Zweistil`;
     location.href=`mailto:${encodeURIComponent(P.emails.join(','))}?subject=${encodeURIComponent('Euer Portal bei Zweistil Fotografie')}&body=${encodeURIComponent(body)}`;return}
   if(a==='del'){if(!confirm('Portal-Daten dieses Paares auf der Website löschen? Das Paar sieht danach nichts mehr. Bereits übernommene Daten in der App bleiben.'))return;busy(true);try{await poApi({op:'delete',wid:x.id});const P=poOf(x);P.at=0;P.last=null;P.coupleAt=0;await saveWed(x);toast('Portal-Daten gelöscht');wRe()}catch(err){toast(err.message)}finally{busy(false)}}});
 
