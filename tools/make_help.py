@@ -152,7 +152,9 @@ story += TABLE([['Bereich', 'Was du dort findest'],
                 ['Auswertung', 'Kosten (Standgebühr + eigene Posten), Umsatz aus gebuchten Messe-Kontakten, Ergebnis, Kosten pro Kontakt und pro Buchung']], [30, 140])
 story += AREA_HEAD('gs', 'Gutscheine', 'Verkaufen, gestalten, einlösen')
 story += L('<b>Neuer Gutschein:</b> Für, Von, Wert oder Leistung, Nachricht – erst beim Speichern wird er angelegt. Ändern später nur über <b>Bearbeiten</b>.',
-           '<b>Digital:</b> eine einzige Seite mit Vorderseite, Nachricht, Gutschein-Nr., Gültigkeit und QR-Code – zum Verschicken per WhatsApp oder Mail. <b>Druck:</b> PDF mit Vorder- und Rückseite.',
+           '<b>Digital:</b> eine einzige Seite mit Vorderseite, Nachricht, Gutschein-Nr. und QR-Code – zum Verschicken per WhatsApp oder Mail. <b>Druck:</b> PDF mit Vorder- und Rückseite (A5, 1 mm Beschnitt).',
+           '<b>Druckserie mit QR-Codes:</b> „Druckserie mit QR-Codes“ reserviert z. B. 50 fortlaufende Kartennummern (K-001 …) mit eigenem Prüfcode und erzeugt das Druck-PDF für die Druckerei. Diese Nummern bekommt nie ein digitaler Gutschein. Freie Karten stehen unten in der Liste.',
+           '<b>Karte verkaufen:</b> QR-Code der Karte scannen → „Neu vergeben“ (Käufer, Für, Wert/Leistung, Rechnung eintragen) oder „Mit vorhandenem Gutschein verknüpfen“ (z. B. aus einer Papierkram-Rechnung) – der Gutschein übernimmt Nummer und QR-Code der Karte. Erst danach gilt die Karte beim Prüfen als gültig.',
            '<b>Übersicht:</b> verkauft und berechnet, nur ausgegeben, eingelöst, Restwert, Ablaufdatum. Aus Papierkram importierte Gutscheine werden nicht neu erzeugt.',
            '<b>Einlösen:</b> QR-Code scannen oder Code eingeben.')
 story += AREA_HEAD('care', 'Nachbetreuung', 'Bewertung, Hochzeitstag, Folge-Shooting')

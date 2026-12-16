@@ -2320,8 +2320,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.56.0',APPV='v'+VERSION;
+const VERSION='2.57.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.57.0','Gutscheine im neuen Design (fünf Fotos, Logo, Felder Für/Von/Gilt für; Rückseite mit Einlöse-Hinweis und QR-Code). Neu: Druckserie mit QR-Codes – die App reserviert fortlaufende Kartennummern (K-001 …) mit Prüfcode und erzeugt das Druck-PDF; beim Verkauf die Karte scannen und neu vergeben oder einem vorhandenen Gutschein zuordnen. Diese Nummern bekommt nie ein digitaler Gutschein. „Gültig bis“ steht nicht mehr auf der Karte'],
  ['2.56.0','Sync & Geräte: „Verbindung prüfen“ geht nach einem Ausfall alle Stationen durch (Internet, Adresse, Tailscale, Sync-Server, Token, gesperrter Ordner) und sagt genau, was zu tun ist; findet den Server auch unter einem anderen Port und stellt die Adresse mit einem Tipp um'],
  ['2.55.3','Einstellungen → Paar-Portal: Website-Adresse sauber als eigenes Feld, Hinweis nennt jetzt „Kundenportal“'],
  ['2.55.2','Paar-Portal: Einladungsmail erklärt die Registrierung Schritt für Schritt (Passwort wird beim ersten Mal selbst festgelegt)'],
@@ -2871,7 +2872,7 @@ body.addEventListener('click',async e=>{
       else x[l].push(l==='timeline'?{t:'',title:'',pl:'',addr:'',note:''}:l==='contacts'?{role:'',name:'',tel:''}:l==='places'?{id:uid(),type:'location',name:'',addr:''}:{t:'',done:false});
       await saveWed(x);wRe();if(wa.dataset.wa==='add'){const ins=body.querySelectorAll(`[data-wl^="${l}.${x[l].length-1}."]`);const f=[...ins].find(i=>i.type==='text')||ins[0];if(f)f.focus()}return}}
   const b=e.target.closest('[data-og]');if(!b)return;const a=b.dataset.og;
-  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='segnw'){S.nwQ='';return renderNet()}if(a==='belabw'){BEL.f='abw';return renderBelege()}if(a==='care')return renderCare(b.dataset.id);if(a==='bkenc')return backup(true);if(a==='calset')return renderSettings('cal');if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
+  if(a==='segov'||a==='back')return renderOrga();if(a==='segsh')return renderShoots();if(a==='segwd')return renderWeds();if(a==='segms')return renderFairs();if(a==='segtk')return renderTasks();if(a==='seggs')return renderGs();if(a==='segnw'){S.nwQ='';return renderNet()}if(a==='belabw'){BEL.f='abw';return renderBelege()}if(a==='care')return renderCare(b.dataset.id);if(a==='bkenc')return backup(true);if(a==='calset')return renderSettings('cal');if(a==='rev')return renderRev();if(a==='gsv')return renderGsEdit(b.dataset.id);if(a==='newgs')return newGs();if(a==='pkgs')return gsPkImport();if(a==='gscheck')return renderGsCheck();if(a==='gsscan')return gsScan();if(a==='gsserie')return renderGsSerie();if(a==='task')return renderTaskEdit(b.dataset.id);if(a==='fair')return renderFair(b.dataset.id);
   if(a==='wed')return renderWed(b.dataset.id);if(a==='wnach')return renderWedNach(b.dataset.id);if(a==='wedit')return renderWedEdit(S.wedId);if(a==='wdone')return renderWed(S.wedId);if(a==='shoot')return renderShoot(b.dataset.id);
   if(a==='newshoot')return renderShootEdit(null);
   if(a==='newwed'){const x={id:uid(),couple:'',date:'',time:'',status:'anfrage',venue:'',ceremony:'',spots:[],timeline:[],todos:[],groups:[],contacts:[],notes:'',created:Date.now()};await saveWed(x);return renderWedEdit(x.id)}
@@ -3953,26 +3954,27 @@ const gsGet=id=>S.gs.find(v=>v.id===id);
 async function saveGs(v){await DB.put('vouchers',v);if(!S.gs.includes(v))S.gs.push(v)}
 ENT.g={get:gsGet,save:saveGs,show:id=>renderGsEdit(id),lab:'Gutschein',idk:'gsId'};
 const GSB=[['rg','Rechnung'],['offen','Nicht berechnet'],['frei','Geschenkt']];
-const GSST={storno:['storniert','#8a919c'],offen:['offen','#2f8f6a'],teil:['teilweise eingelöst','#d9822b'],ein:['eingelöst','#5b8def'],verf:['abgelaufen','#8a919c']};
+const GSST={blanko:['Karte frei','#8a919c'],storno:['storniert','#8a919c'],offen:['offen','#2f8f6a'],teil:['teilweise eingelöst','#d9822b'],ein:['eingelöst','#5b8def'],verf:['abgelaufen','#8a919c']};
 const gsExp=d=>`${(+String(d||todayISO()).slice(0,4)||new Date().getFullYear())+3}-12-31`;
 const gsUsed=v=>(v.red||[]).reduce((a,r)=>a+num(r.a),0);
 const gsStorno=v=>!!v.storno||(v.bill==='rg'&&gsInv(v).length>0&&gsInv(v).every(i=>i.state==='canceled'||pkIsStorno(i)));
 const gsRest=v=>v.done||gsStorno(v)?0:Math.max(0,r2(num(v.value)-gsUsed(v)));
-const gsState=v=>gsStorno(v)?'storno':v.done||(num(v.value)>0&&gsRest(v)<=0.004)?'ein':v.exp&&v.exp<todayISO()?'verf':(v.red||[]).length?'teil':'offen';
+const gsState=v=>v.blanko?'blanko':gsStorno(v)?'storno':v.done||(num(v.value)>0&&gsRest(v)<=0.004)?'ein':v.exp&&v.exp<todayISO()?'verf':(v.red||[]).length?'teil':'offen';
 const gsInv=v=>(v.pk&&v.pk.inv)||[];
 const gsPaidAmt=v=>{const P=gsInv(v).filter(i=>i.state==='paid'&&!pkIsStorno(i)&&num(i.total)>0).reduce((a,i)=>a+num(i.total),0);return P||(v.invPaid?num(v.invAmt)||num(v.value):0)};
 const gsInvNo=v=>{const L=gsInv(v).filter(i=>!pkIsStorno(i)),A=L.filter(i=>i.state!=='canceled');return (A.length?A:L).map(i=>i.no).filter(Boolean).join(', ')||v.invNo||''};
 function gsNextNo(){const y=new Date().getFullYear(),n=Math.max(0,...S.gs.map(v=>{const m=String(v.no||'').match(new RegExp(`^G-${y}-(\\d+)$`));return m?+m[1]:0}));return `G-${y}-${String(n+1).padStart(3,'0')}`}
 function gsBillTxt(v){if(gsStorno(v))return `Rechnung${gsInvNo(v)?' '+gsInvNo(v):''} storniert`;if(v.bill==='frei')return 'geschenkt – kein Umsatz';if(v.bill!=='rg')return 'noch nicht berechnet';const no=gsInvNo(v),pd=gsPaidAmt(v);return `Rechnung${no?' '+no:''} · ${pd?'bezahlt':'offen'}`}
-function gsRow(v){const st=gsState(v),[sl,sc]=GSST[st],n=v.exp?days(v.exp):null,soon=st!=='ein'&&st!=='verf'&&n!=null&&n<=90;
+function gsRow(v){if(v.blanko)return `<button type="button" class="belr" data-og="gsv" data-id="${v.id}" style="--c:#8a919c"><div class="belm"><b>${esc(v.no)}</b><small>gedruckte Karte · Code ${esc(gsCodeFmt(v.code))}</small></div><div class="belv"><i>frei</i></div></button>`;const st=gsState(v),[sl,sc]=GSST[st],n=v.exp?days(v.exp):null,soon=st!=='ein'&&st!=='verf'&&n!=null&&n<=90;
   return `<button type="button" class="belr" data-og="gsv" data-id="${v.id}" style="--c:${soon?'#d64545':sc}"><div class="belm"><b>${esc(v.no||'Gutschein')}${v.buyer?' · '+esc(v.buyer):''}</b><small>${[v.to?'für '+esc(v.to):'',esc(v.what||'')].filter(Boolean).join(' · ')||'&nbsp;'}</small><small class="belw">${gsBillTxt(v)}${v.exp&&st!=='storno'?` · ${st==='verf'?'abgelaufen am':'gültig bis'} ${fmtD(v.exp)}${soon?` (noch ${n} Tage)`:''}`:''}</small></div><div class="belv"><b>${eurV(st==='ein'?num(v.value):gsRest(v))}</b><i>${soon?'läuft bald ab':sl}</i></div></button>`}
 function renderGs(){S.view='gs';S.gsW=null;S.gsDirty=false;gsFix();const L=[...S.gs],by=k=>L.filter(v=>gsState(v)===k);
   const open=L.filter(v=>['offen','teil'].includes(gsState(v))).sort((a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999'));
-  const ein=by('ein').sort((a,b)=>(b.issued||'').localeCompare(a.issued||'')),verf=by('verf'),sto=by('storno');
+  const ein=by('ein').sort((a,b)=>(b.issued||'').localeCompare(a.issued||'')),verf=by('verf'),sto=by('storno'),bl=by('blanko').sort((a,b)=>String(a.no).localeCompare(String(b.no),'de',{numeric:true}));
   const rest=open.reduce((a,v)=>a+gsRest(v),0),fut=open.filter(v=>v.bill==='offen').reduce((a,v)=>a+gsRest(v),0),soon=open.filter(v=>v.exp&&days(v.exp)<=90).length,unpaid=L.filter(v=>v.bill==='rg'&&!gsStorno(v)&&!gsPaidAmt(v)).length;
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Gutscheine')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>${orgSeg('gs')}
    <div class="tiles"><div><b>${eur(rest)}</b><small>Restwert ${open.length} offene</small></div><div><b>${eur(fut)}</b><small>kommt noch als Umsatz (nicht berechnet)</small></div><div><b${soon?' style="color:#d64545"':''}>${soon}</b><small>laufen in 90 Tagen ab</small></div></div>
    <div class="pkbtn"><button type="button" class="btn acc" data-og="gsscan">${ic('qr')} QR scannen</button><button type="button" class="btn" data-og="gscheck">${ic('check')} Prüfen / einlösen</button></div>
+   <div class="pkbtn"><button type="button" class="btn" data-og="gsserie">${ic('qr')} Druckserie mit QR-Codes${bl.length?` · ${bl.length} ${bl.length===1?'Karte':'Karten'} frei`:''}</button></div>
    ${pkOn()?`<div class="pkbtn"><button type="button" class="btn" data-og="pkgs">${ic('list')} Bestehende Gutscheine aus Papierkram laden</button></div>`:''}
    ${unpaid?`<p class="ex">⚠️ ${unpaid} Gutschein-Rechnung${unpaid===1?'':'en'} noch nicht bezahlt.</p>`:''}
    ${!L.length?`<div class="empty static">${ic('gift')}<b>Noch keine Gutscheine</b><span>Erfasse verkaufte und verschenkte Gutscheine – mit Rechnung, Ablaufdatum und Einlösungen. So siehst du, wo noch Umsatz kommt.</span></div>`:''}
@@ -3980,6 +3982,7 @@ function renderGs(){S.view='gs';S.gsW=null;S.gsDirty=false;gsFix();const L=[...S
    ${verf.length?`<h3>Abgelaufen, nicht eingelöst <span class="sum">${verf.length}</span></h3><div class="bell">${verf.map(gsRow).join('')}</div>`:''}
    ${ein.length?`<h3>Eingelöst <span class="sum">${ein.length}</span></h3><div class="bell">${ein.map(gsRow).join('')}</div>`:''}
    ${sto.length?`<h3>Storniert – nicht einlösen <span class="sum">${sto.length}</span></h3><div class="bell">${sto.map(gsRow).join('')}</div>`:''}
+   ${bl.length?`<details class="gsbl"><summary><h3 style="display:inline">Gedruckte Karten, noch frei <span class="sum">${bl.length}</span></h3></summary><p class="ex">Beim Verkauf den QR-Code auf der Rückseite scannen und die Karte einem Auftrag zuordnen.</p><div class="bell">${bl.map(gsRow).join('')}</div></details>`:''}
    ${ogFab('data-og="newgs"','Neuer Gutschein','#2f8f6a')}`,true)}
 async function newGs(){const t=Date.now(),d=todayISO(),v={id:uid(),no:gsNextNo(),code:gsNewCode(),buyer:'',from:'',to:'',msg:'',what:'Wertgutschein',value:'',issued:d,exp:gsExp(d),bill:'rg',red:[],docs:[],notes:'',created:t,_new:true};S.gsW=v;S.gsDirty=false;S.gsId=v.id;renderGsEdit(v.id)}
 function gsRefOpts(sel){const L=[...S.weds.filter(w=>w.status!=='abgesagt').map(w=>['w:'+w.id,'💍 '+(w.couple||'Hochzeit'),w.date||'']),...S.shoots.filter(s=>!s.wedDay&&shootStatus(s)!=='abgesagt').map(s=>['s:'+s.id,'📷 '+(s.name||'Shooting'),s.date||''])].sort((a,b)=>b[2].localeCompare(a[2]));
@@ -3991,11 +3994,12 @@ const gsCur=()=>S.gsW&&S.gsW.id===S.gsId?S.gsW:gsGet(S.gsId);
 function gsEditStart(v,addRed){S.gsW=structuredClone(v);S.gsW._new=false;if(addRed)S.gsW.red=(S.gsW.red||[]).concat({d:todayISO(),a:gsRest(v)||'',ref:''});S.gsDirty=!!addRed;renderGsEdit(v.id);if(addRed)setTimeout(()=>{const el=body.querySelector('.gsred:last-of-type');if(el)el.scrollIntoView({block:'center'})},50)}
 async function gsEditSave(){const W=S.gsW;if(!W)return;if(!String(W.no||'').trim())return toast('Bitte eine Gutschein-Nr. eintragen');
   if(S.gs.some(v=>v.id!==W.id&&String(v.no||'').trim().toLowerCase()===String(W.no).trim().toLowerCase()))return toast(`Die Nummer ${W.no} gibt es schon`);
+  const asg=!!W.blanko;if(asg){if(!num(W.value)&&!String(W.what||'').trim())return toast('Bitte Wert oder Leistung eintragen');W.blanko=false;W.card=true;W.cardAt=Date.now();delete W.serie}
   const isNew=W._new;delete W._new;const o=gsGet(W.id);if(o){for(const k of Object.keys(o))if(!(k in W))delete o[k];Object.assign(o,W);await saveGs(o)}else await saveGs(W);
-  S.gsW=null;S.gsDirty=false;renderGsEdit(W.id);toast(isNew?'Gutschein angelegt':'Gespeichert')}
+  S.gsW=null;S.gsDirty=false;renderGsEdit(W.id);toast(asg?`Karte ${W.no} vergeben`:isNew?'Gutschein angelegt':'Gespeichert')}
 function gsEditCancel(){const W=S.gsW;if(!W)return;if(S.gsDirty&&!confirm(W._new?'Neuen Gutschein verwerfen?':'Änderungen verwerfen?'))return;const nw=W._new;S.gsW=null;S.gsDirty=false;return nw?renderGs():renderGsEdit(W.id)}
 function renderGsEdit(id){if(S.gsW&&S.gsW.id!==id){S.gsW=null;S.gsDirty=false}S.gsId=id;const v=gsCur();if(!v)return renderGs();S.view='gsv';return S.gsW?renderGsForm(v):renderGsView(v)}
-function renderGsView(v){const b=v.bill||'rg',kv=(l,x)=>x?`<div class="kv"><span>${l}</span><b>${x}</b></div>`:'';
+function renderGsView(v){if(v.blanko)return renderGsBlanko(v);const b=v.bill||'rg',kv=(l,x)=>x?`<div class="kv"><span>${l}</span><b>${x}</b></div>`:'';
   const inv=gsInv(v).map(i=>`<div class="pkinv ${i.state}"><div><b>Rechnung${i.no?' · '+esc(i.no):''}</b><span>${eurV(num(i.total))} · <i class="pkst">${PKINVST[i.state]||esc(i.state||'')}</i>${i.paid?' am '+fmtD(i.paid):''}</span></div><span class="vdb">${i.state==='draft'?`<button class="mini mapb" data-gsa="final" data-id="${i.id}">Abschließen</button><button class="mini" data-gsa="pkopen" data-id="${i.id}">Papierkram</button>`:''}<button class="mini mapb" data-gsa="pdf" data-id="${i.id}">PDF</button><button class="mini" data-gsa="unlink" data-id="${i.id}" aria-label="Verknüpfung lösen">${ic('x')}</button></span></div>`).join('');
   const man=!gsInv(v).length&&(v.invNo||v.invAmt||v.invDate||v.invPaid)?`<div class="kvs">${kv('Rechnungs-Nr.',esc(v.invNo||''))}${kv('Betrag',num(v.invAmt)?eurV(num(v.invAmt)):'')}${kv('Rechnungsdatum',v.invDate?fmtD(v.invDate):'')}${kv('Bezahlt',v.invPaid?'am '+fmtD(v.invPaid):'noch offen')}</div>`:'';
   const docs=(v.docs||[]).map((d,i)=>`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>hochgeladen am ${fmtD(d.at)}</span></div><span class="vdb"><button class="mini mapb" data-gd="open" data-i="${i}">Öffnen</button><button class="mini" data-gd="share" data-i="${i}" aria-label="Teilen">${ic('share')}</button><button class="mini" data-gd="del" data-i="${i}" aria-label="Entfernen">${ic('x')}</button></span></div>`).join('');
@@ -4023,7 +4027,7 @@ function renderGsForm(v){const b=v.bill||'rg',ex=gsExp(v.issued);
   const F=(l,k,type='text',ph='')=>`<label>${l}<input type="${type}" data-gk="${k}" value="${esc(v[k]??'')}" placeholder="${esc(ph)}" ${type==='number'?'inputmode="decimal"':''}></label>`;
   const red=(v.red||[]).map((r,i)=>`<div class="card gsred"><div class="two"><label>Eingelöst am<input type="date" data-gr="${i}.d" value="${esc(r.d||'')}"></label><label>Betrag €<input type="text" inputmode="decimal" data-gr="${i}.a" value="${esc(String(r.a??'').replace('.',','))}"></label></div><label>Bei Termin<select data-gr="${i}.ref">${gsRefOpts(r.ref||'')}</select></label><div class="vadd"><button type="button" class="lnk dng" data-gsa="rdel" data-i="${i}">Einlösung entfernen</button></div></div>`).join('');
   showSheet(`<div class="tke f gse"><div class="hd tkeh"><button type="button" class="ib pback" data-gsa="cancel">${ic('x')}<span>Abbrechen</span></button><div style="flex:1"></div><button type="button" class="btn acc sm" data-gsa="save">Speichern</button></div>
-   <h2 style="margin:4px 0 2px">${v._new?'Neuer Gutschein':'Gutschein bearbeiten'}</h2><p class="ex" id="gsHead">${gsHead(v)}</p>
+   <h2 style="margin:4px 0 2px">${v.blanko?`Karte ${esc(v.no)} vergeben`:v._new?'Neuer Gutschein':'Gutschein bearbeiten'}</h2>${v.blanko?'<p class="ex">Nummer und QR-Code sind auf die Karte gedruckt. Trag ein, wer sie gekauft hat und wofür sie gilt.</p>':''}<p class="ex" id="gsHead">${gsHead(v)}</p>
    <div class="two">${F('Gutschein-Nr.','no')}${F('Wert in €','value','text','z. B. 250')}</div>
    ${F('Leistung','what','text','Wertgutschein oder z. B. Paarshooting 60 Min.')}
    <div class="two">${F('Gekauft von','buyer','text','Name')}${F('Für (beschenkt)','to','text','Name')}</div>
@@ -4101,36 +4105,38 @@ let _gsImg={};function gsImg(n){return _gsImg[n]||(_gsImg[n]=new Promise((res,re
 const GS_FONT='"Helvetica Neue",Helvetica,Arial,sans-serif';
 function gsFit(x,t,maxW,size,weight='500',style=''){let s=size;do{x.font=`${style} ${weight} ${s}px ${GS_FONT}`.trim();if(x.measureText(t).width<=maxW)break;s-=2}while(s>26);return s}
 function gsWrap(x,t,maxW){const out=[];for(const para of String(t).split(/\n/)){let line='';for(const w of para.split(/\s+/).filter(Boolean)){const tr=line?line+' '+w:w;if(x.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr}out.push(line)}return out}
+/* Lage der Felder in den Vorlagen gs-front.jpg / gs-back.jpg (1772×2503 px, A5 mit 1 mm Beschnitt) */
+const GSL={x0:405,x1:1625,y:[1972,2106,2240],qx:1223,qy:1889,qs:350,cy:2292,ny:2354,mt:1171,mb:1850};
+function gsQr(y,v,qx,qy,qs){const q=qrcode(0,'M');q.addData(gsUrl(v));q.make();const n=q.getModuleCount(),m=qs/(n+4);
+  y.fillStyle='#fff';y.fillRect(qx,qy,qs,qs);y.fillStyle='#2b2b2b';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))y.fillRect(Math.floor(qx+(c+2)*m),Math.floor(qy+(r+2)*m),Math.ceil(m),Math.ceil(m))}
+function gsBack(y,bi,v,W){y.drawImage(bi,0,0,W,bi.height*W/bi.width);y.textBaseline='alphabetic';gsQr(y,v,GSL.qx,GSL.qy,GSL.qs);
+  const cx=GSL.qx+GSL.qs/2;y.textAlign='center';y.fillStyle='#4a4a47';y.font=`600 32px ${GS_FONT}`;y.fillText(gsCodeFmt(v.code),cx,GSL.cy);
+  y.fillStyle='#6d6d6a';y.font=`600 30px ${GS_FONT}`;y.fillText(`Nr. ${v.no||''}`,cx,GSL.ny);
+  if(String(v.msg||'').trim()){y.fillStyle='#4a4a47';y.font=`italic 400 48px ${GS_FONT}`;const L=gsWrap(y,v.msg.trim(),1300).slice(0,3);let ty=(GSL.mt+GSL.mb)/2-(L.length-1)*31+16;for(const l of L){y.fillText(l,W/2,ty);ty+=62}}}
 async function gsRender(v){const [fi,bi]=await Promise.all([gsImg('front'),gsImg('back')]),W=1772,H=2503;
   const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
   /* Vorderseite: Felder wie in der Vorlage */
   const f=mk(),x=f.getContext('2d');x.drawImage(fi,0,0,W,H);x.fillStyle='#3b3b3b';x.textBaseline='middle';
-  const val=[gsEurTxt(v.value),v.what&&!/^wertgutschein$/i.test(v.what.trim())?v.what.trim():''].filter(Boolean).join(' · ');
-  for(const [t,x0,cy] of [[v.to,575,1055],[v.from||v.buyer,575,1260],[val,765,1471],[v.issued?deDate(v.issued):'',935,1677]]){if(!t)continue;gsFit(x,String(t),1335-x0,56);x.fillText(String(t),x0,cy+3)}
+  const val=[gsEurTxt(v.value),v.what&&!/^wertgutschein$/i.test(v.what.trim())?v.what.trim():''].filter(Boolean).join(' · ')||(/^wertgutschein$/i.test(String(v.what||'').trim())?'Wertgutschein':'');
+  if(!v.blanko)for(const [t,cy] of [[v.to,GSL.y[0]],[v.from||v.buyer,GSL.y[1]],[val,GSL.y[2]]]){if(!t)continue;gsFit(x,String(t),GSL.x1-GSL.x0,56);x.fillText(String(t),GSL.x0,cy)}
   /* Rückseite: Nachricht, Nummer, Prüfcode, QR */
-  const b=mk(),y=b.getContext('2d');y.drawImage(bi,0,0,W,H);y.textBaseline='alphabetic';
-  const q=qrcode(0,'M');q.addData(gsUrl(v));q.make();const n=q.getModuleCount(),qs=330,qx=1262,qy=1790,m=qs/(n+4);
-  y.fillStyle='#fff';y.fillRect(qx,qy,qs,qs);y.fillStyle='#2b2b2b';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))y.fillRect(Math.floor(qx+(c+2)*m),Math.floor(qy+(r+2)*m),Math.ceil(m),Math.ceil(m));
-  y.fillStyle='#4a4a47';y.font=`600 32px ${GS_FONT}`;y.textAlign='center';y.fillText(gsCodeFmt(v.code),qx+qs/2,qy+qs+46);
-  let ty=2262;if(String(v.msg||'').trim()){y.fillStyle='#4a4a47';y.font=`italic 400 46px ${GS_FONT}`;const L=gsWrap(y,v.msg.trim(),1300).slice(0,3);for(const l of L){y.fillText(l,W/2,ty);ty+=60}ty+=10}else ty=2330;
-  y.fillStyle='#6d6d6a';y.font=`600 34px ${GS_FONT}`;y.fillText(`Gutschein-Nr. ${v.no||''}`,W/2,ty);
-  y.font=`400 32px ${GS_FONT}`;y.fillText(`gültig bis ${v.exp?deDate(v.exp):'–'}`,W/2,ty+48);
+  const b=mk();gsBack(b.getContext('2d'),bi,v,W);
   return [f,b]}
 /* Digitale Version: eine einzige Seite – Vorderseite plus Leiste mit Nachricht, Nummer, Gültigkeit und QR-Code */
 async function gsRenderDigital(v){const [f]=await gsRender(v),W=f.width,SH=560,c=document.createElement('canvas');c.width=W;c.height=f.height+SH;const x=c.getContext('2d');
-  x.drawImage(f,0,0);x.fillStyle='#eaebe5';x.fillRect(0,f.height,W,SH);x.fillStyle='#d6d4cc';x.fillRect(0,f.height,W,4);
+  x.drawImage(f,0,0);x.fillStyle='#F1EBE1';x.fillRect(0,f.height,W,SH);x.fillStyle='#d9d1c4';x.fillRect(0,f.height,W,4);
   const q=qrcode(0,'M');q.addData(gsUrl(v));q.make();const n=q.getModuleCount(),qs=360,qx=W-qs-110,qy=f.height+70,m=qs/(n+4);
   x.fillStyle='#fff';x.fillRect(qx,qy,qs,qs);x.fillStyle='#2b2b2b';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(Math.floor(qx+(k+2)*m),Math.floor(qy+(r+2)*m),Math.ceil(m),Math.ceil(m));
   x.fillStyle='#4a4a47';x.font=`600 32px ${GS_FONT}`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(gsCodeFmt(v.code),qx+qs/2,qy+qs+50);
   x.textAlign='left';const lx=110,mw=qx-lx-80;let ty=f.height+130;
   if(String(v.msg||'').trim()){x.fillStyle='#4a4a47';x.font=`italic 400 46px ${GS_FONT}`;for(const l of gsWrap(x,v.msg.trim(),mw).slice(0,4)){x.fillText(l,lx,ty);ty+=60}ty+=30}else ty+=40;
   x.fillStyle='#3b3b3b';x.font=`600 40px ${GS_FONT}`;x.fillText(`Gutschein-Nr. ${v.no||''}`,lx,ty);
-  x.fillStyle='#6d6d6a';x.font=`400 34px ${GS_FONT}`;x.fillText(`gültig bis ${v.exp?deDate(v.exp):'–'}`,lx,ty+52);
-  x.font=`400 28px ${GS_FONT}`;x.fillText('QR-Code scannen, um den Gutschein zu prüfen.',lx,ty+100);
+  x.fillStyle='#6d6d6a';x.font=`400 30px ${GS_FONT}`;x.fillText('Einlösen: kontakt@zweistilfotografie.com · 0152 26602602',lx,ty+52);
+  x.font=`400 28px ${GS_FONT}`;x.fillText('QR-Code scannen, um den Gutschein zu prüfen.',lx,ty+98);
   return c}
 const gsJpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.9));
 function gsFile(v,ext,s=''){return `Gutschein_${(v.no||'Zweistil').replace(/[^\w-]+/g,'_')}${v.to?'_'+v.to.replace(/[^\wäöüÄÖÜß-]+/g,'_'):''}${s}.${ext}`}
-async function gsMake(v,fmt){if(gsImp(v))return toast('Aus Papierkram übernommen – für einen neuen Gutschein bitte einen neuen Vorgang anlegen');if(gsStorno(v))return toast('Die Rechnung zu diesem Gutschein ist storniert – kein Gutschein erzeugen');if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
+async function gsMake(v,fmt){if(v.blanko)return toast('Das ist eine gedruckte Blanko-Karte – erst einem Auftrag zuordnen');if(gsImp(v))return toast('Aus Papierkram übernommen – für einen neuen Gutschein bitte einen neuen Vorgang anlegen');if(gsStorno(v))return toast('Die Rechnung zu diesem Gutschein ist storniert – kein Gutschein erzeugen');if(!num(v.value)&&!String(v.what||'').trim())return toast('Erst Wert oder Leistung eintragen');if(!v.no)return toast('Erst eine Gutschein-Nr. eintragen');
   if(S.gs.some(o=>o!==v&&o.no===v.no))return toast(`Die Nummer ${v.no} gibt es schon zweimal – bitte erst ändern`);
   if(!gsPaidOk(v)&&!confirm(v.bill==='rg'?'Die Rechnung ist noch nicht als bezahlt erfasst. Gutschein trotzdem schon erzeugen?':'Für diesen Gutschein ist keine Rechnung hinterlegt. Trotzdem erzeugen?'))return;
   if(!v.code)v.code=gsNewCode();busy(true);
@@ -4143,6 +4149,48 @@ async function gsMake(v,fmt){if(gsImp(v))return toast('Aus Papierkram übernomme
       for(const fl of F)await deliver(fl,fl.name)}}
   catch(e){toast('Gutschein: '+e.message)}finally{busy(false)}}
 async function gsLog(v,fmt){v.out=(v.out||[]).concat({at:Date.now(),fmt});await saveGs(v);if(S.view==='gsv'&&S.gsId===v.id){const sc=body.scrollTop;renderGsEdit(v.id);body.scrollTop=sc}}
+/* Druckserie: vorgedruckte Karten mit QR-Code, die erst beim Verkauf per Scan einem Auftrag zugeordnet werden */
+const gsLastK=()=>Math.max(0,...S.gs.map(v=>{const m=String(v.no||'').match(/^K-(\d+)$/);return m?+m[1]:0}));
+function gsAssign(id){const v=gsGet(id);if(!v)return;const d=todayISO();S.gsW=Object.assign(structuredClone(v),{issued:d,exp:gsExp(d),bill:'rg',what:v.what||'Wertgutschein'});S.gsW._new=false;S.gsDirty=true;S.gsId=v.id;S.view='gsv';renderGsEdit(v.id)}
+function renderGsBlanko(v){showSheet(`<div class="tke f gse"><div class="hd tkeh"><button type="button" class="ib pback" data-gsa="back">${ic('back')}<span>Gutscheine</span></button><div style="flex:1"></div></div>
+   <h2 style="margin:4px 0 2px">Karte ${esc(v.no)}</h2><p class="ex">Gedruckte Blanko-Karte${v.serie?' aus der Serie vom '+fmtD(v.serie):''} – noch keinem Auftrag zugeordnet. Digitale Gutscheine bekommen diese Nummer nie.</p>
+   <div class="card kvs"><div class="kv"><span>Nummer</span><b>${esc(v.no)}</b></div><div class="kv"><span>Prüfcode</span><b style="font-family:ui-monospace,monospace;letter-spacing:.06em">${esc(gsCodeFmt(v.code))}</b></div></div>
+   <div class="vadd"><button type="button" class="btn acc" data-gsc2="assign">${ic('plus')} Neu vergeben</button><button type="button" class="btn" data-gsc2="cardlink">${ic('list')} Mit vorhandenem Gutschein verknüpfen</button></div>
+   <div class="vadd"><button type="button" class="btn" data-gsc2="pdf">${ic('share')} Druck-PDF dieser Karte</button></div>
+   <button type="button" class="lnk dng tkdel" data-gsa="del">${ic('trash')} Karte löschen (z. B. verdruckt)</button></div>`,true)}
+body.addEventListener('click',e=>{if(S.view!=='gsv')return;const b=e.target.closest('[data-gsc2]');if(!b)return;const v=gsGet(S.gsId);if(!v||!v.blanko)return;const a=b.dataset.gsc2;
+  if(a==='assign')return gsAssign(v.id);if(a==='cardlink')return renderGsCardLink(v.id);if(a==='pdf')return gsSeriePdf([v])});
+function renderGsCardLink(id){const c=gsGet(id);if(!c)return renderGs();S.view='gscl';S.gsId=id;
+  const L=S.gs.filter(v=>!v.blanko&&!v.card&&['offen','teil'].includes(gsState(v))).sort((a,b)=>(b.issued||'').localeCompare(a.issued||''));
+  showSheet(`<div class="tke f gse"><div class="hd tkeh"><button type="button" class="ib pback" data-gcl="back">${ic('back')}<span>Zurück</span></button><div style="flex:1"></div></div>
+   <h2 style="margin:4px 0 2px">Karte ${esc(c.no)} zuordnen</h2><p class="ex">Wähle den Gutschein-Vorgang, zu dem diese gedruckte Karte gehört. Er übernimmt Nummer und QR-Code der Karte.</p>
+   ${L.length?`<div class="bell">${L.map(v=>`<button type="button" class="belr" data-gcl="pick" data-id="${v.id}" style="--c:#2f8f6a"><div class="belm"><b>${esc(v.no||'Gutschein')}${v.buyer?' · '+esc(v.buyer):''}</b><small>${[v.to?'für '+esc(v.to):'',esc(v.what||''),num(v.value)?eurV(num(v.value)):''].filter(Boolean).join(' · ')||'&nbsp;'}</small></div><div class="belv"><i>wählen</i></div></button>`).join('')}</div>`:'<p class="ex">Es gibt keinen offenen Gutschein ohne Karte. Über „Neu vergeben“ legst du ihn direkt mit der Karte an.</p>'}
+   <div class="vadd"><button type="button" class="btn acc" data-gcl="new">${ic('plus')} Neu vergeben</button></div></div>`,true)}
+body.addEventListener('click',async e=>{if(S.view!=='gscl')return;const b=e.target.closest('[data-gcl]');if(!b)return;const c=gsGet(S.gsId);if(!c)return renderGs();const a=b.dataset.gcl;
+  if(a==='back')return renderGsEdit(c.id);if(a==='new')return gsAssign(c.id);
+  if(a==='pick'){const t=gsGet(b.dataset.id);if(!t)return;if(!confirm(`Karte ${c.no} mit ${t.no||'Gutschein'}${t.buyer?' ('+t.buyer+')':''} verknüpfen?\n\nDer Gutschein bekommt Nummer und QR-Code der Karte.${(t.out||[]).length||(t.sent||[]).length?' Schon erzeugte oder verschickte PDFs/Bilder mit der alten Nummer gelten dann nicht mehr.':''}`))return;
+    if(t.no&&t.no!==c.no)t.oldNo=t.no;t.no=c.no;t.code=c.code;t.card=true;t.cardAt=Date.now();await saveGs(t);await DB.del('vouchers',c.id);S.gs=S.gs.filter(q=>q!==c);renderGsEdit(t.id);toast(`Karte ${c.no} ist jetzt ${t.buyer?'der Gutschein von '+t.buyer:'zugeordnet'}`)}});
+function renderGsSerie(){S.view='gsserie';const bl=S.gs.filter(v=>v.blanko).sort((a,b)=>String(a.no).localeCompare(String(b.no),'de',{numeric:true})),nx=gsLastK()+1;
+  showSheet(`<div class="tke f gse"><div class="hd tkeh"><button type="button" class="ib pback" data-gss2="back">${ic('back')}<span>Gutscheine</span></button><div style="flex:1"></div></div>
+   <h2 style="margin:4px 0 2px">Druckserie mit QR-Codes</h2><p class="ex">Für gedruckte Gutscheinkarten auf Vorrat: Die App reserviert fortlaufende Nummern (K-…) mit eigenem Prüfcode und erzeugt ein Druck-PDF – Vorderseite neutral, Rückseite mit QR-Code, Code und Nummer. Diese Nummern bekommt nie ein digitaler Gutschein. Beim Verkauf die Karte scannen und dem Auftrag zuordnen.</p>
+   <div class="card"><div class="two"><label>Anzahl Karten<input id="gsSerN" type="number" inputmode="numeric" min="1" max="200" value="50"></label><label>Erste Nummer<input value="K-${String(nx).padStart(3,'0')}" disabled></label></div>
+   <div class="vadd"><button type="button" class="btn acc" data-gss2="make">${ic('plus')} Serie anlegen &amp; Druck-PDF</button></div></div>
+   ${bl.length?`<h3>Noch freie Karten <span class="sum">${bl.length}</span></h3><div class="card"><p class="ex" style="margin:0 0 8px">${esc(bl[0].no)} bis ${esc(bl[bl.length-1].no)}</p><div class="vadd"><button type="button" class="btn" data-gss2="pdf">${ic('share')} Druck-PDF der freien Karten</button></div></div>`:''}
+   <p class="ex">Das PDF ist A5 mit 1 mm Beschnitt in RGB, je Karte Vorder- und Rückseite. Die meisten Druckereien wandeln die Farben selbst um.</p></div>`,true)}
+body.addEventListener('click',async e=>{if(S.view!=='gsserie')return;const b=e.target.closest('[data-gss2]');if(!b)return;const a=b.dataset.gss2;
+  if(a==='back')return renderGs();
+  if(a==='pdf')return gsSeriePdf(S.gs.filter(v=>v.blanko));
+  if(a==='make'){const n=Math.round(num(($('#gsSerN')||{}).value));if(!(n>=1&&n<=200))return toast('Bitte 1 bis 200 Karten');const st=gsLastK()+1;
+    if(!confirm(`${n} Karten K-${String(st).padStart(3,'0')} bis K-${String(st+n-1).padStart(3,'0')} anlegen und das Druck-PDF erzeugen?`))return;
+    const d=todayISO(),L=[];for(let i=0;i<n;i++){const v={id:uid(),no:'K-'+String(st+i).padStart(3,'0'),code:gsNewCode(),blanko:true,serie:d,buyer:'',from:'',to:'',msg:'',what:'',value:'',issued:'',exp:'',bill:'offen',red:[],docs:[],notes:'',created:Date.now()};await saveGs(v);L.push(v)}
+    renderGsSerie();return gsSeriePdf(L)}});
+async function gsSeriePdf(L){L=[...L].sort((a,b)=>String(a.no).localeCompare(String(b.no),'de',{numeric:true}));if(!L.length)return toast('Keine freien Karten');busy(true);
+  try{const [fi,bi]=await Promise.all([gsImg('front'),gsImg('back')]),W=1772,H=2503,{PDFDocument}=await loadPdfLib(),d=await PDFDocument.create();d.setTitle(`Zweistil Gutscheinkarten ${L[0].no}–${L[L.length-1].no}`);d.setAuthor('Zweistil Fotografie');d.setCreator('Zweistil-App');
+    const fc=document.createElement('canvas');fc.width=W;fc.height=H;fc.getContext('2d').drawImage(fi,0,0,W,H);const fim=await d.embedJpg(await (await gsJpg(fc)).arrayBuffer());
+    const bc=document.createElement('canvas');bc.width=W;bc.height=H;const y=bc.getContext('2d');
+    for(const v of L){const p1=d.addPage([425.28,600.72]);p1.drawImage(fim,{x:0,y:0,width:425.28,height:600.72});y.clearRect(0,0,W,H);gsBack(y,bi,v,W);const bim=await d.embedJpg(await (await gsJpg(bc)).arrayBuffer()),p2=d.addPage([425.28,600.72]);p2.drawImage(bim,{x:0,y:0,width:425.28,height:600.72})}
+    busy(false);await deliver(new Blob([await d.save()],{type:'application/pdf'}),`Zweistil_Gutscheinkarten_${L[0].no}${L.length>1?'_bis_'+L[L.length-1].no:''}.pdf`)}
+  catch(e){toast('Druckserie: '+e.message)}finally{busy(false)}}
 function gsOutTxt(v){const o=v.out||[];if(!o.length)return 'Noch nicht erzeugt.';const l=o[o.length-1];return `${o.length}× erzeugt, zuletzt ${l.fmt} am ${new Date(l.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}`}
 /* Prüfen: Nummer + Prüfcode gegen das eigene Register */
 function gsFind(no,code){no=String(no||'').trim().toUpperCase();const byNo=no?S.gs.filter(v=>String(v.no||'').trim().toUpperCase()===no):[],byCode=code?S.gs.filter(v=>gsCodeEq(v.code,code)):[];
@@ -4150,7 +4198,9 @@ function gsFind(no,code){no=String(no||'').trim().toUpperCase();const byNo=no?S.
 async function renderGsCheck(no='',code=''){S.view='gsc';S.gsChk={no,code};const asked=!!(no||code),{hit,byNo,byCode}=gsFind(no,code);
   if(hit&&pkOn()&&gsInv(hit).some(i=>i.state!=='canceled'&&!pkIsStorno(i))&&!S.gsChkRef&&Date.now()-(S.gsChkAt||0)>6e4){S.gsChkRef=1;S.gsChkAt=Date.now();hit.pk.at=0;gsInv(hit).forEach(i=>i.chk=0);gsRefresh().then(()=>{S.gsChkRef=0;if(S.view==='gsc')renderGsCheck(no,code)})}
   const L=(ok,t,s)=>`<div class="gsck ${ok===true?'ok':ok===false?'no':'mid'}"><b>${ok===true?'✓':ok===false?'✕':'!'}</b><div><strong>${t}</strong>${s?`<span>${s}</span>`:''}</div></div>`;let res='';
-  if(asked&&hit){const v=hit,st=gsState(v),pd=gsPaidAmt(v),last=ls.get('syncLast',0);
+  if(asked&&hit&&hit.blanko){res=`<div class="card">${L(true,'Echt',`Gedruckte Karte ${esc(hit.no)} aus eurer Druckserie.`)}${L(null,'Noch nicht vergeben','Diese Karte ist noch keinem Auftrag zugeordnet – erst zuordnen, dann ist sie gültig.')}
+      <div class="vadd"><button type="button" class="btn acc" data-gsc="assign" data-id="${hit.id}">${ic('plus')} Neu vergeben</button><button type="button" class="btn" data-gsc="cardlink" data-id="${hit.id}">${ic('list')} Mit vorhandenem Gutschein verknüpfen</button></div></div>`}
+  else if(asked&&hit){const v=hit,st=gsState(v),pd=gsPaidAmt(v),last=ls.get('syncLast',0);
     res=`<div class="card">${L(true,'Echt',`${esc(v.no)} steht in eurem Register, Prüfcode stimmt.`)}
       ${st==='storno'?L(false,'Storniert – nicht einlösen',`Die Rechnung zu diesem Gutschein wurde in Papierkram storniert${gsInv(v).length?' ('+esc(gsInv(v).map(i=>i.no).filter(Boolean).join(', '))+')':''}.`):v.bill==='frei'?L(true,'Verschenkt','kein Zahlungseingang nötig'):v.bill==='rg'?(pd?L(true,'Bezahlt',`${eurV(pd)}${gsInvNo(v)?' · Rechnung '+esc(gsInvNo(v)):''}${gsInv(v).find(i=>i.paid)?' · am '+fmtD(gsInv(v).find(i=>i.paid).paid):v.invPaid?' · am '+fmtD(v.invPaid):''}`):L(false,'Nicht bezahlt',gsInvNo(v)?'Rechnung '+esc(gsInvNo(v))+' ist noch offen':'keine Rechnung erfasst')):L(null,'Nicht berechnet','wird erst bei Einlösung abgerechnet')}
       ${st==='storno'?'':st==='verf'?L(false,'Abgelaufen',`seit ${fmtD(v.exp)}`):st==='ein'?L(false,'Schon eingelöst',(v.red||[]).map(r=>fmtD(r.d)).filter(Boolean).join(', ')):L(true,'Gültig',`bis ${v.exp?fmtD(v.exp):'–'} · Restwert <b>${eurV(gsRest(v))}</b>${(v.red||[]).length?' (teilweise eingelöst)':''}`)}
@@ -4169,6 +4219,8 @@ body.addEventListener('click',async e=>{if(S.view!=='gsc')return;const b=e.targe
   if(a==='go')return renderGsCheck(($('#gscNo')||{}).value||'',($('#gscCode')||{}).value||'');
   if(a==='sync'){await syncNow(true);return renderGsCheck(($('#gscNo')||{}).value||'',($('#gscCode')||{}).value||'')}
   if(a==='open')return renderGsEdit(b.dataset.id);
+  if(a==='assign')return gsAssign(b.dataset.id);
+  if(a==='cardlink')return renderGsCardLink(b.dataset.id);
   if(a==='red'){const v=gsGet(b.dataset.id);if(!v)return;S.gsId=v.id;S.view='gsv';gsEditStart(v,true)}});
 body.addEventListener('keydown',e=>{if(S.view==='gsc'&&e.key==='Enter'&&e.target.closest('#gscNo,#gscCode'))renderGsCheck(($('#gscNo')||{}).value||'',($('#gscCode')||{}).value||'')});
 function gsHashOpen(){const m=location.hash.match(/^#gs=(.+)\.([A-Za-z0-9]{6,12})$/);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);renderGsCheck(decodeURIComponent(m[1]),m[2]);return true}
@@ -4393,7 +4445,7 @@ function revItems(){const out=[],offers=[],y=d=>(d||'').slice(0,4)||'–';
     if(st==='anfrage'){offers.push({k:'s',id:s.id,y:y(s.date),t:'📷 '+(s.name||'Shooting'),d:s.date||'',T,st:'Anfrage'});continue}
     const bs={k:'s',id:s.id,t:'📷 '+(s.name||'Shooting')},V=revInv(s,bs,s.date||'');if(V.parts.length){out.push(...V.parts);const rem=Math.max(0,T-V.billed);if(rem>0)out.push({...bs,y:y(s.date),d:s.date||'',T:rem,paid:0,dep:0,billed:0,part:'noch zu berechnen'});continue}
     out.push({...bs,y:y(s.date),d:s.date||'',T,...revBill(s,T,()=>s.paid?{b:T,p:T,d:0}:{b:0,p:0,d:0})})}
-  for(const v of S.gs){if(v.bill==='frei')continue;const st=gsState(v);if(st==='storno')continue;
+  for(const v of S.gs){if(v.bill==='frei'||v.blanko)continue;const st=gsState(v);if(st==='storno')continue;
     if(v.bill==='rg'){const L=gsInv(v).filter(i=>i.state!=='canceled'&&!pkIsStorno(i)),T=L.reduce((a,i)=>a+num(i.total),0)||num(v.invAmt)||num(v.value);if(!T)continue;const p=Math.min(gsPaidAmt(v),T),b=L.filter(i=>i.state!=='draft').reduce((a,i)=>a+num(i.total),0)||(v.invNo?T:p);const gd=(L.find(i=>i.date)||{}).date||v.invDate||v.issued;out.push({k:'g',id:v.id,y:y(gd),t:'🎁 Gutschein '+(v.no||'')+(v.buyer?' · '+v.buyer:''),d:gd||'',T,billed:Math.min(b,T),paid:p,dep:0})}
     else if(st==='offen'||st==='teil'){const T=gsRest(v);if(T)out.push({k:'g',id:v.id,y:'Gutscheine',t:'🎁 Gutschein '+(v.no||'')+(v.to?' · für '+v.to:''),d:v.exp||'',T,billed:0,paid:0,dep:0,gs:1})}}
   return {R:out,O:offers}}
