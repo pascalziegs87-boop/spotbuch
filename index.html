@@ -725,7 +725,7 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 .cpt{grid-area:t;min-width:0}.cpt b{display:block;font-size:15.5px;font-weight:600}.cpt small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cpsel{grid-area:s;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
 .cpfr{grid-area:r;display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute)}.cpfr input{width:19px;height:19px;margin:0;accent-color:#2f4536}
-.cpsto{padding:10px 14px 12px}.cpsto small{color:var(--mute);font-size:12.5px}.cpsto textarea{width:100%;box-sizing:border-box;margin-top:4px;font-size:14px}
+.cpsto{padding:10px 14px 12px}.cpsto small{color:var(--mute);font-size:12.5px}.cpsto textarea{width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
 .cpform .cp3,.cpform .cp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cpform .cp3>*,.cpform .cp2>*{min-width:0}
 .cpform input,.cpform select{width:100%;box-sizing:border-box}
 .cpck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding-top:22px}.cpck input{width:20px!important;height:20px;margin:0;accent-color:#2f4536}
@@ -2374,8 +2374,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.58.0',APPV='v'+VERSION;
+const VERSION='2.58.1',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.58.1','Content: Story-Felder unter jeder Woche im Dunkelmodus lesbar (dunkler Hintergrund, helle Schrift)'],
  ['2.58.0','Neu: Bereich „Content“ für Instagram. Redaktionsplan mit Wochen, Format, Säule, Status und Freigabe, Skript und Caption zum Kopieren (Hinweis ab mehr als 5 Hashtags), Speicherungen und DMs pro Post, Stories pro Woche und Ziele-Tracker für Anfragen, Gutscheine und Paarshootings. Am Rechner mit Seitenleiste und Bearbeiten daneben. Der Plan Januar bis April 2027 ist schon drin, der HTML-Planer lässt sich übernehmen. Wird über den NAS-Sync mit Dennis geteilt'],
  ['2.57.0','Gutscheine im neuen Design (fünf Fotos, Logo, Felder Für/Von/Gilt für; Rückseite mit Einlöse-Hinweis und QR-Code). Neu: Druckserie mit QR-Codes – die App reserviert fortlaufende Kartennummern (K-001 …) mit Prüfcode und erzeugt das Druck-PDF; beim Verkauf die Karte scannen und neu vergeben oder einem vorhandenen Gutschein zuordnen. Diese Nummern bekommt nie ein digitaler Gutschein. „Gültig bis“ steht nicht mehr auf der Karte'],
  ['2.56.0','Sync & Geräte: „Verbindung prüfen“ geht nach einem Ausfall alle Stationen durch (Internet, Adresse, Tailscale, Sync-Server, Token, gesperrter Ordner) und sagt genau, was zu tun ist; findet den Server auch unter einem anderen Port und stellt die Adresse mit einem Tipp um'],
