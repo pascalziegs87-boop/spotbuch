@@ -28,14 +28,15 @@ def font(name, f):
 if not (font('Z', 'Inter-Regular.otf') and font('ZB', 'Inter-Bold.otf') and font('ZM', 'Inter-SemiBold.otf') and font('ZI', 'Inter-Italic.otf')):
     DJ = '/usr/share/fonts/truetype/dejavu/'
     for n, f in (('Z', 'DejaVuSans.ttf'), ('ZB', 'DejaVuSans-Bold.ttf'), ('ZM', 'DejaVuSans-Bold.ttf'), ('ZI', 'DejaVuSans-Oblique.ttf')):
-        pdfmetrics.registerFont(TTFont(n, DJ + f))
+        import os
+        pdfmetrics.registerFont(TTFont(n, DJ + (f if os.path.exists(DJ + f) else 'DejaVuSans.ttf')))
 from reportlab.lib.fonts import addMapping
 addMapping('Z', 0, 0, 'Z'); addMapping('Z', 1, 0, 'ZB'); addMapping('Z', 0, 1, 'ZI'); addMapping('Z', 1, 1, 'ZB')
 
 SAND = colors.HexColor('#C5B1A0'); SAND_D = colors.HexColor('#8C7460'); CREAM = colors.HexColor('#F6F1EA')
 INK = colors.HexColor('#2B2B2B'); MUTE = colors.HexColor('#6B6560'); LINE = colors.HexColor('#E4DCD2')
 AREA = {'weds': '#C2417A', 'shoots': '#D9822B', 'tasks': '#3A7BD5', 'fairs': '#7A5AB8', 'spots': '#2F8F6A', 'poses': '#A0627A',
-        'studio': '#7D6B5A', 'gs': '#B8862E', 'rev': '#3F6FB5', 'buero': '#7A5CC2', 'belege': '#2B8A8A', 'card': '#444444', 'nw': '#0F8B8D', 'care': '#C2417A'}
+        'studio': '#7D6B5A', 'gs': '#B8862E', 'rev': '#3F6FB5', 'buero': '#7A5CC2', 'belege': '#2B8A8A', 'card': '#444444', 'nw': '#0F8B8D', 'content': '#2F4536', 'care': '#C2417A'}
 
 st = {}
 st['h1'] = ParagraphStyle('h1', fontName='ZB', fontSize=22, leading=27, textColor=INK, spaceBefore=0, spaceAfter=10)
@@ -173,6 +174,13 @@ story += L('<b>Locations</b> mit Ansprechpartner, Adresse und Location-Wissen: L
            '<b>Dienstleister</b> wie DJ, Floristik, Planung, Trauredner:in, Catering, Haare & Make-up – mit Kontakt, Website, Instagram, Notizen und Empfehlung (1–3 Sterne).',
            '<b>In der Hochzeit:</b> Unter <b>Planung</b> ordnest du Dienstleister zu. Eine Location aus dem Netzwerk wird am Namen des Ortes automatisch erkannt; ihr Location-Wissen steht dann direkt in der Planung.',
            '<b>Zusammen bei:</b> Jeder Eintrag zeigt, bei welchen Hochzeiten ihr zusammengearbeitet habt – praktisch für Empfehlungen. Das Netzwerk wird über den NAS-Sync mit Dennis geteilt und ist in der globalen Suche.')
+story += AREA_HEAD('content', 'Content', 'Instagram-Redaktionsplan und Ziele')
+story += L('<b>Redaktionsplan:</b> alle Posts nach Kalenderwoche, mit Datum, Uhrzeit, Format (Reel, Carousel, Einzelbild, Stories), Säule und Status von „Idee“ bis „Gepostet“. Das Häkchen „Freigabe“ setzt ihr, wenn ein Post so raus darf.',
+           '<b>Post öffnen:</b> Skript oder Slides und Caption mit „Kopieren“-Knopf, dazu Speicherungen und DMs etwa eine Woche nach dem Posten. Hat eine Caption mehr als 5 Hashtags, warnt die App, denn Instagram nimmt höchstens 5.',
+           '<b>Stories:</b> unter jeder Woche ein Feld für die Story-Ideen von Montag, Mittwoch und Freitag.',
+           '<b>Ziele:</b> jede Hochzeitsanfrage, jeden Gutschein und jedes Paarshooting mit Quelle eintragen. Die Karten zeigen den Stand zum Jahresziel (20, 10, 5), die Tabelle, welche Säulen die meisten Speicherungen bringen.',
+           '<b>Am Rechner:</b> links Monat, Filter, Überblick und Ziele, in der Mitte die Wochen, rechts daneben der geöffnete Post.',
+           '<b>Gemeinsam:</b> Der Plan wird über den NAS-Sync mit Dennis geteilt. Unter „Ich bin“ stellt ihr ein, wer gerade arbeitet; jeder Post zeigt, wer ihn zuletzt geändert hat. Mit „Aus HTML-Planer übernehmen“ holt ihr den Stand aus der Datei zweistil-content-daten.json.')
 story += AREA_HEAD('rev', 'Umsatz', 'Was schon da ist und was noch kommt')
 story += [P('Pro Jahr und Monat: berechnet, noch zu berechnen und potenziell. Regeln: Mit Vertrag zählt die Anzahlung im Monat der Vertragsunterschrift, der Rest im Monat der Hochzeit. Gibt es eine Rechnung, zählt ihr Rechnungsdatum. Angenommene Angebote ohne Vertrag zählen mit dem Angebotsbetrag, offene Angebote als „potenziell“.')]
 story += L('<b>Kommt noch:</b> ganz oben die Liste der Aufträge, aus denen der offene Umsatz noch kommt – sortiert nach Fälligkeit, mit Hinweis, wenn eine Rechnung schon raus, aber noch nicht bezahlt ist. Ein Tipp auf einen Auftrag öffnet ihn.', '<b>Direkt hinspringen:</b> Die Umsatz-Kachel und „Kommt noch aus gebuchten Aufträgen“ in der Umsatz-Übersicht der Startseite führen direkt zu dieser Liste. Am Desktop zeigt schon das Darüberfahren mit der Maus die wichtigsten offenen Aufträge.')
