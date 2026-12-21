@@ -218,6 +218,17 @@ story += N('Auf dem Mac mini im Terminal: <b>bash ~/Library/Mobile\\ Documents/c
            'Abgefragt werden: Sync-Adresse und Sync-Schlüssel (aus der App), die „Geheime Adresse im iCal-Format“ der Google-Kalender Zweistil und Radotage sowie Apple-ID und ein App-spezifisches Passwort (appleid.apple.com).',
            'Die Einrichtung macht einen Testlauf und startet den Abgleich. Status: Einstellungen → Kalender-Abgleich in der App.')
 story += [TIP('Termine, die sich nicht mit der Shooting-Zeit überschneiden (±1 Stunde Anfahrt), erscheinen nur als Hinweis. Läuft der Abgleich zwei Tage nicht, meldet sich die App unter „Zu beachten“.')]
+story += [CondPageBreak(80 * mm), H2('Push-Benachrichtigungen (ntfy)')]
+story += [P('Wichtiges meldet sich als Push aufs Handy – auch wenn die App zu ist: Aufgaben und Fristen, eigene Erinnerungen, Termine, Anzahlungen, Gutscheine, Zahlungseingänge, überfällige Rechnungen, zu zahlende Belege, neue Einträge im Paar-Portal und ein Ausfall des Sync-Servers. Ein kleiner Dienst auf der NAS („Zweistil-Benachrichtiger“) liest dazu eure Einstellungen aus dem Sync und schickt über den eigenen ntfy-Server auf der NAS. Pascal und Dennis haben je ein eigenes Thema und eigene Regeln.')]
+story += N('Einmalig auf der NAS: Ordner <b>zweistil-notify</b> aus dem Repo nach /volume1/docker kopieren, im Container Manager als Projekt starten (Anleitung LIESMICH.md im Ordner).',
+           'iPhone: App <b>ntfy</b> installieren. In der Zweistil-App: Einstellungen → <b>Benachrichtigungen</b> → ntfy-Adresse eintragen, „Pascal“ oder „Dennis“ wählen, Thema erzeugen und kopieren.',
+           'In der ntfy-App „+“ → Thema einfügen → bei „Anderen Server verwenden“ die ntfy-Adresse eintragen. Dann „Test senden“.')
+story += L('<b>Wann:</b> je Anlass beliebig viele Zeitpunkte, z. B. „3 Tage vorher um 18:00“, „2 Stunden vorher“, „1 Tag nach Fälligkeit“ – oder sofort.',
+           '<b>Wiederholen:</b> solange offen, alle X Stunden/Tage zu einer Uhrzeit, mit Höchstzahl.',
+           '<b>Filter:</b> Mindest-Priorität bzw. nur wichtige Hinweise, Wochentage, Dringlichkeit (leise bis dringend), Ruhezeit durchbrechen.',
+           '<b>Ruhezeit, Pause, Tageszusammenfassung und Wochenvorschau</b> je Person. Was in die Ruhezeit fällt, kommt am Ende der Ruhezeit.',
+           '<b>Eigene Erinnerung</b> an einer Aufgabe: im Aufgaben-Editor unter „Erinnerungen“ Datum und Uhrzeit hinzufügen.')
+story += [TIP('Die Inhalte der Meldungen bleiben auf eurer NAS; Apple bekommt nur ein „es gibt etwas Neues“. Damit die Meldung aufs iPhone geladen wird, muss Tailscale an sein. Den Status („zuletzt gesendet“, Fehler) zeigt Einstellungen → Benachrichtigungen.', 'Datenschutz', colors.HexColor('#2f7d57'))]
 story += [PageBreak(), H1('5 · Datenschutz')]
 story += L('Kundendaten liegen auf euren Geräten und eurem NAS – nicht bei fremden Cloud-Diensten.', 'Zugriff von unterwegs nur über das eigene VPN; Dennis erreicht über das VPN nur den Sync.', 'Papierkram-Zugang nur auf dem NAS; die App legt dort ausschließlich Entwürfe an.', 'Freigaben fürs Portfolio werden je Hochzeit dokumentiert und können widerrufen werden.')
 
@@ -231,7 +242,8 @@ story += TABLE([['Was', 'Wo', 'Wirkung'],
                 ['Aufgaben-Ansicht', 'Aufgaben', 'Sortierung und Filter bleiben gespeichert'],
                 ['Kartenansicht', 'Spots & Karte', 'Kartenstil und Sortierung bleiben gespeichert'],
                 ['Backup-Passwort', 'Einstellungen', 'Auf dem Gerät merken oder vergessen'],
-                ['Papierkram', 'Einstellungen', 'Verbindung; die zuletzt genutzte Kategorie wird vorgeschlagen']], [38, 50, 82])
+                ['Papierkram', 'Einstellungen', 'Verbindung; die zuletzt genutzte Kategorie wird vorgeschlagen'],
+                ['Benachrichtigungen', 'Einstellungen → Benachrichtigungen', 'Je Person und Anlass: Zeitpunkte, Wiederholung, Ruhezeit, Dringlichkeit, Zusammenfassungen']], [38, 50, 82])
 
 story += [CondPageBreak(80 * mm), Spacer(1, 10), H1('7 · Was ist neu')]
 story += [Paragraph(f'Die letzten Versionen bis {VERSION}. Die vollständige Liste steht in der App unter Einstellungen → Hilfe & Info → „Version · Was ist neu“.', st['lead'])]

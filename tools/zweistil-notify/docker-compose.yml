@@ -1,0 +1,45 @@
+# Zweistil-Benachrichtiger – ntfy-Server + Regel-Dienst auf der Synology
+# Ordner: /volume1/docker/zweistil-notify  ·  Anleitung: LIESMICH.md
+# KEINE echten Token in dieses Repo! Platzhalter nur auf der NAS ersetzen.
+services:
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: zweistil-ntfy
+    command: serve
+    network_mode: host
+    environment:
+      TZ: Europe/Berlin
+      NTFY_LISTEN_HTTP: "127.0.0.1:8090"          # nur lokal – nach außen über tailscale serve (HTTPS 8445)
+      NTFY_BASE_URL: "https://synolozgs.tail012e8f.ts.net:8445"
+      NTFY_UPSTREAM_BASE_URL: "https://ntfy.sh"     # nur für sofortige iPhone-Pushes; Inhalte bleiben auf der NAS
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_CACHE_DURATION: "72h"
+      NTFY_ENABLE_SIGNUP: "false"
+      NTFY_ENABLE_LOGIN: "false"
+    volumes:
+      - ./ntfy-cache:/var/cache/ntfy
+    restart: unless-stopped
+
+  notify:
+    image: python:3.12-alpine
+    container_name: zweistil-notify
+    network_mode: host
+    depends_on: [ntfy]
+    environment:
+      TZ: Europe/Berlin
+      SYNC_URL: "https://127.0.0.1:8787"
+      SYNC_TOKEN: "HIER_SYNC_TOKEN_EINTRAGEN"       # derselbe Token wie im Container zweistil-sync (Variable TOKEN)
+      SYNC_INSECURE: "1"                            # lokal über 127.0.0.1 – Zertifikat lautet auf den ts.net-Namen
+      NTFY_URL: "http://127.0.0.1:8090"
+      APP_URL: "https://pascalziegs87-boop.github.io/spotbuch/"
+      PORTAL_URL: "https://www.zweistilfotografie.com"
+      PORTAL_KEY: ""                                # optional: Portal-Schlüssel für Meldungen aus dem Paar-Portal
+      STATE_FILE: /data/state.json
+      LOOP_SECONDS: "60"
+      DRY_RUN: "0"                                  # 1 = nichts senden, nur ins Protokoll schreiben
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+    command: sh -c "pip install -q --disable-pip-version-check --root-user-action=ignore tzdata && python -u /app/notify.py"
+    restart: unless-stopped
