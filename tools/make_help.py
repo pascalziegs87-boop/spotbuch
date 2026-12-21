@@ -85,13 +85,14 @@ story += [toc, PageBreak()]
 story += [H1('1 · So funktioniert die App')]
 story += [Paragraph('Die Zweistil-App ist euer gemeinsames Werkzeug für alles rund um Zweistil Fotografie: Anfragen und Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine, Umsatz und Büro – dazu eure Foto-Spots, Posen und Studio-Setups.', st['lead'])]
 story += [H2('Aufbau'), P('Die App ist eine Web-App, die ihr wie eine normale App auf dem Home-Bildschirm startet. Sie funktioniert auch offline; die Daten liegen auf dem Gerät und werden über euer NAS zwischen Pascal und Dennis abgeglichen.')]
-story += L('<b>Startseite:</b> Begrüßung, Wetter und goldene Stunde, darunter die Kacheln für alle Bereiche und eine Umsatz-Übersicht. Ganz oben: <b>Suche</b> (Lupe) und <b>Einstellungen</b> (Zahnrad) – in sechs Gruppen zum Aufklappen: Sync & Geräte, Papierkram, Paar-Portal, Kalender-Abgleich, Backup & Export, Hilfe & Info. Jede Gruppe zeigt ihren Status schon im zugeklappten Zustand.',
+story += L('<b>Leiste unten (Handy & Tablet):</b> fünf feste Einstiege – <b>Heute</b> (Startseite), <b>Orga</b> (Hochzeiten, Shootings, Messen, Aufgaben, Gutscheine, Netzwerk), <b>Geld</b> (Umsatz, Offene Posten, Belege, Büro), <b>Kreativ</b> (Spots & Karte, Posen, Studio, Content, Visitenkarte) und <b>Suche</b>. Rote Zahlen zeigen, wo etwas ansteht. Zurück führt in den Bereich, aus dem du kamst; beim Tippen blendet sich die Leiste aus.',
+           '<b>Heute:</b> Begrüßung, Wetter und goldene Stunde, „Zu beachten“ (die vier wichtigsten Hinweise, „Alle anzeigen“ für den Rest), darunter nur deine angepinnten Bereiche – alles andere unter „Alle Bereiche“. Anpinnen unter „Startseite anpassen“ (höchstens 6). Oben rechts: <b>Einstellungen</b> (Zahnrad) – in sechs Gruppen zum Aufklappen: Sync & Geräte, Papierkram, Paar-Portal, Kalender-Abgleich, Backup & Export, Hilfe & Info. Jede Gruppe zeigt ihren Status schon im zugeklappten Zustand.',
            '<b>Orga:</b> Hochzeiten, Shootings, Messen, Aufgaben, Gutscheine und das Netzwerk teilen sich eine Kopfzeile, über die du zwischen den Bereichen wechselst. Die Zahl an jedem Symbol zeigt, wie viel dort ansteht.',
            '<b>Zu beachten:</b> Wichtige Hinweise (fällige Aufgaben, offene Datensicherung, fälliges Backup, Terminkonflikte) erscheinen gesammelt in der Übersicht.',
            '<b>Zurück:</b> Oben links bzw. rechts führt der Pfeil eine Ebene zurück; auf dem iPhone geht auch Wischen vom linken Rand.')
-story += [H2('Am Rechner: Werkbank'), P('Ab einer Fensterbreite von 1100 px zeigt die App links eine dunkle Leiste mit großen Symbolen für alle Bereiche. Ab 1200 px stehen bei Hochzeiten, Shootings, Messen und im Netzwerk Liste und Detail nebeneinander: links suchen, filtern (Anstehend, Erledigt, Alle) und mit „Neu“ anlegen, rechts das geöffnete Element. Auf dem Handy bleibt alles wie gewohnt.')]
-story += [H2('Globale Suche'), P('Die Lupe auf der Startseite durchsucht alles auf einmal: Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine und Spots – auch nach Orten, E-Mail, Telefon, Notizen sowie Rechnungs- und Angebotsnummern. Am Rechner öffnest du sie mit <b>⌘K</b> oder <b>/</b>, wählst mit den Pfeiltasten und öffnest mit Enter.')]
-story += [H2('Am Rechner (Desktop-Ansicht)'), P('Ab einer Fensterbreite von 1100 Pixeln zeigt die App links eine feste Seitenleiste mit allen Bereichen und der Suche. Der Inhalt wird breiter, die Startkacheln stehen in vier Spalten. Auf dem Handy bleibt alles wie gewohnt.')]
+story += [H2('Am Rechner: Werkbank'), P('Ab einer Fensterbreite von 1100 px zeigt die App links eine dunkle Leiste mit großen Symbolen für alle Bereiche. Ab 1200 px stehen bei Hochzeiten, Shootings, Messen und im Netzwerk Liste und Detail nebeneinander: links suchen, filtern (Anstehend, Erledigt, Alle) und mit „Neu“ anlegen, rechts das geöffnete Element. Auf dem Handy und Tablet gibt es stattdessen die Leiste unten.')]
+story += [H2('Globale Suche'), P('Die Suche (Leiste unten bzw. Lupe am Rechner) durchsucht alles auf einmal: Hochzeiten, Shootings, Aufgaben, Messen, Gutscheine und Spots – auch nach Orten, E-Mail, Telefon, Notizen sowie Rechnungs- und Angebotsnummern. Am Rechner öffnest du sie mit <b>⌘K</b> oder <b>/</b>, wählst mit den Pfeiltasten und öffnest mit Enter.')]
+story += [H2('Am Rechner (Desktop-Ansicht)'), P('Ab einer Fensterbreite von 1100 Pixeln zeigt die App links eine feste Seitenleiste mit allen Bereichen und der Suche. Der Inhalt wird breiter, die Startkacheln stehen in vier Spalten. Auf dem Handy und Tablet gibt es stattdessen die Leiste unten.')]
 story += [TIP('Alle Änderungen landen sofort auf dem Gerät. Ist der NAS-Sync eingerichtet, sieht der andere sie nach wenigen Sekunden – auch unterwegs über das VPN.')]
 
 story += [PageBreak(), H1('2 · Ersteinrichtung')]
@@ -109,7 +110,7 @@ story += [TIP('QR-Code und Code enthalten den Sync-Schlüssel. Sie verschwinden 
 story += [H2('Papierkram verbinden')]
 story += [P('Angebote und Rechnungen kommen aus Papierkram. Der Zugang liegt ausschließlich auf dem NAS – nie auf dem Handy. Nach eingerichtetem Sync: Einstellungen → <b>Papierkram</b>. Die App legt dort nur Entwürfe an; abschließen und versenden machst du selbst.')]
 story += [H2('Weitere Grunddaten')]
-story += L('<b>Büro:</b> Heimatadresse (für Fahrtkosten), Arbeitszeiten, Steuersatz und Kilometerpauschale im Bereich Büro hinterlegen.', '<b>Startseite:</b> Kacheln sortieren und ausblenden (Kapitel 6).', '<b>Google-Bewertungslink</b> für die Bewertungsanfrage nach der Lieferung.')
+story += L('<b>Büro:</b> Heimatadresse (für Fahrtkosten), Arbeitszeiten, Steuersatz und Kilometerpauschale im Bereich Büro hinterlegen.', '<b>Startseite:</b> Bereiche anpinnen, Kacheln sortieren und ausblenden (Kapitel 6).', '<b>Google-Bewertungslink</b> für die Bewertungsanfrage nach der Lieferung.')
 
 story += [PageBreak(), H1('3 · Die Bereiche im Einzelnen')]
 story += AREA_HEAD('weds', 'Hochzeiten', 'Vom ersten Kontakt bis zur fertigen Galerie')
@@ -234,7 +235,7 @@ story += L('Kundendaten liegen auf euren Geräten und eurem NAS – nicht bei fr
 
 story += [H1('6 · Individuell einstellbar')]
 story += TABLE([['Was', 'Wo', 'Wirkung'],
-                ['Startseite', 'Startseite → Reihenfolge anpassen', 'Kacheln sortieren und ausblenden'],
+                ['Startseite', 'Heute → Startseite anpassen', 'Bereiche anpinnen (Handy), Kacheln sortieren und ausblenden'],
                 ['Hell / Dunkel', 'iPhone-Einstellungen', 'Die App folgt automatisch dem Erscheinungsbild'],
                 ['Wer bin ich', 'bei der QR-Einrichtung', 'Pascal oder Dennis – für Verfügbarkeit und Nacharbeit'],
                 ['Google-Bewertungslink', 'Bewertungsanfrage', 'Link und Text für die Nachricht ans Paar'],
