@@ -1899,6 +1899,7 @@ function renderShoots(){if(dlWide()&&!S.dlAll){const f=dlFirst('s');if(f)return 
 
 /* Anlegen / Bearbeiten */
 function renderShootEdit(id,pre={}){S.view='shootEdit';const x=shoot(id)||{type:'paar',date:'',time:'',duration:60,spots:pre.spot?[pre.spot]:[],clients:'',notes:'',name:''};
+  if(!Array.isArray(x.spots))x.spots=[];
   const sp=[...S.spots].sort((a,b)=>(x.spots.includes(b.id)-x.spots.includes(a.id))||a.name.localeCompare(b.name,'de'));
   showSheet(`<form class="f" id="sf" data-id="${id||''}" autocomplete="off"><div class="hd"><h2>${id?'Shooting bearbeiten':'Neues Shooting'}</h2></div>
    <section class="grp"><label>Name<input type="text" name="name" value="${esc(x.name)}" placeholder="z. B. Paarshooting Lisa & Tom"></label>
@@ -2422,7 +2423,7 @@ addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 /* ---------- Bildschirm-Diagnose ---------- */
 const VERSION='2.63.0',APPV='v'+VERSION;
 const CHANGELOG=[
- ['2.63.0','Neu: Bereich „Bildfreigaben“ unter Kreativ. Pro Paar legt ihr die freigegebenen Bilder und die schriftliche Freigabe ab (Screenshot, Foto, PDF oder kopierter Text) und stellt ein, ob die Freigabe für alle oder nur für ausgewählte Bilder gilt. Dazu ein fertiger Text zum Anfragen der Freigabe. „Alle Bilder“ zeigt eine Galerie über alle Paare, aus der ihr mehrere Bilder auf einmal teilen oder sichern könnt. Auch Paare ohne Auftrag in der App lassen sich anlegen. Alles läuft über den NAS-Sync und ist im Backup enthalten.'],
+ ['2.63.0','Neu: Bereich „Bildfreigaben“ unter Kreativ. Pro Paar legt ihr die freigegebenen Bilder und die schriftliche Freigabe ab (Screenshot, Foto, PDF oder kopierter Text) und stellt ein, ob die Freigabe für alle oder nur für ausgewählte Bilder gilt. Dazu ein fertiger Text zum Anfragen der Freigabe. „Alle Bilder“ zeigt eine Galerie über alle Paare, aus der ihr mehrere Bilder auf einmal teilen oder sichern könnt. Auch Paare ohne Auftrag in der App lassen sich anlegen. Alles läuft über den NAS-Sync und ist im Backup enthalten. Behoben: Shootings ohne zugeordneten Spot ließen sich nicht bearbeiten.'],
  ['2.62.2','Content: die vier Sonntage im Januar (10., 17., 24. und 31.1.) sind jetzt Themen-Karussells statt Einzelbildern (nicht fotogen, First Look, Paarshooting, Valentinstag), mit neuen Captions. Beim Jahresabschluss (29.12.) steht jetzt die aktuelle Videodatei. Posts, die ihr schon selbst geändert habt, bleiben unverändert.'],
  ['2.62.1','Content: die fertigen Reels stehen jetzt mit Caption und Hashtags im Plan – Weihnachtsgruß (24.12.), Jahresabschluss (29.12.), „Frisch verlobt?“ (5.1.), „Zwei Fotografen, ein Moment“ (12.1.) und „Regen? Kein Drama.“ (19.1.). Drei neue Reel-Ideen liegen im Ideen-Speicher. Posts, die ihr schon selbst geändert habt, bleiben unverändert.'],
  ['2.62.0','Content erweitert: pro Post jetzt Reichweite, Likes, Kommentare, Geteilt, Speicherungen, neue Follower und DMs. Neuer Reiter „Auswertung“ mit Monatszahlen, Format- und Wochentag-Vergleich, Top-Posts und Empfehlungen. „Ideen“ als Speicher für spontane Einfälle, mit einem Tipp in den Plan übernehmen. „Schreiben“ mit eigener Hook-Sammlung, eurem Profil und Schreib-Vorlagen, die Thema und Stimme fertig an Claude übergeben.'],
