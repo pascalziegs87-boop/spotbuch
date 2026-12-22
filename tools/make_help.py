@@ -35,7 +35,7 @@ addMapping('Z', 0, 0, 'Z'); addMapping('Z', 1, 0, 'ZB'); addMapping('Z', 0, 1, '
 
 SAND = colors.HexColor('#C5B1A0'); SAND_D = colors.HexColor('#8C7460'); CREAM = colors.HexColor('#F6F1EA')
 INK = colors.HexColor('#2B2B2B'); MUTE = colors.HexColor('#6B6560'); LINE = colors.HexColor('#E4DCD2')
-AREA = {'weds': '#C2417A', 'shoots': '#D9822B', 'tasks': '#3A7BD5', 'fairs': '#7A5AB8', 'spots': '#2F8F6A', 'poses': '#A0627A',
+AREA = {'frei': '#2b8a8a', 'weds': '#C2417A', 'shoots': '#D9822B', 'tasks': '#3A7BD5', 'fairs': '#7A5AB8', 'spots': '#2F8F6A', 'poses': '#A0627A',
         'studio': '#7D6B5A', 'gs': '#B8862E', 'rev': '#3F6FB5', 'buero': '#7A5CC2', 'belege': '#2B8A8A', 'card': '#444444', 'nw': '#0F8B8D', 'content': '#2F4536', 'care': '#C2417A'}
 
 st = {}
@@ -175,6 +175,13 @@ story += L('<b>Locations</b> mit Ansprechpartner, Adresse und Location-Wissen: L
            '<b>Dienstleister</b> wie DJ, Floristik, Planung, Trauredner:in, Catering, Haare & Make-up – mit Kontakt, Website, Instagram, Notizen und Empfehlung (1–3 Sterne).',
            '<b>In der Hochzeit:</b> Unter <b>Planung</b> ordnest du Dienstleister zu. Eine Location aus dem Netzwerk wird am Namen des Ortes automatisch erkannt; ihr Location-Wissen steht dann direkt in der Planung.',
            '<b>Zusammen bei:</b> Jeder Eintrag zeigt, bei welchen Hochzeiten ihr zusammengearbeitet habt – praktisch für Empfehlungen. Das Netzwerk wird über den NAS-Sync mit Dennis geteilt und ist in der globalen Suche.')
+story += AREA_HEAD('frei', 'Bildfreigaben', 'Freigegebene Bilder und schriftliche Freigabe pro Paar')
+story += L('<b>Übersicht:</b> alle Hochzeiten und Shootings mit Stand der Freigabe, Anzahl abgelegter Bilder und Hinweis, ob ein Nachweis da ist. Filter: Freigegeben, Nur ausgewählte, Nicht geklärt, Nachweis fehlt, Gesperrt.',
+           '<b>Bilder ablegen:</b> Paar öffnen, „Bilder hinzufügen“, mehrere auf einmal sind möglich. Gespeichert wird eine Kopie mit bis zu 3000 Pixeln; die Originale bleiben, wo sie sind. Bild antippen zum Ansehen und Teilen.',
+           '<b>Bilder wiederfinden:</b> „Alle Bilder“ zeigt die Galerie nach Paaren sortiert, mit Suche und Filter. Über „Mehrere auswählen“ teilt oder sichert ihr mehrere Bilder auf einmal, zum Beispiel für ein Karussell. Gesperrte Bilder sind ausgegraut und nicht auswählbar. Ein Tipp auf den Namen öffnet das Paar mit dem Nachweis.',
+           '<b>Schriftliche Freigabe:</b> Screenshot, Foto oder PDF ablegen oder die Nachricht des Paares als Text einfügen. „Anfrage-Text kopieren“ legt eine fertige Nachricht in die Zwischenablage, mit der ihr das Paar fragen könnt.',
+           '<b>Veröffentlichung:</b> pro Zweck (Website, Instagram, Blog, Dienstleister, Werbung) antippen und wählen, ob das für alle oder nur für die ausgewählten Bilder gilt. Dieselbe Karte steht im Auftrag unter „Bilder“.',
+           '<b>Paar anlegen:</b> für Paare, zu denen es in der App keinen Auftrag gibt. Bilder und Nachweise werden mit dem NAS abgeglichen und sind im Backup enthalten.')
 story += AREA_HEAD('content', 'Content', 'Redaktionsplan, Ideen, Schreiben, Auswertung und Ziele')
 story += L('<b>Redaktionsplan:</b> alle Posts nach Kalenderwoche, mit Datum, Uhrzeit, Format (Reel, Carousel, Einzelbild, Stories), Säule und Status von „Idee“ bis „Gepostet“. Das Häkchen „Freigabe“ setzt ihr, wenn ein Post so raus darf.',
            '<b>Post öffnen:</b> Skript oder Slides und Caption mit „Kopieren“-Knopf, dazu etwa eine Woche nach dem Posten die Zahlen aus Instagram: Reichweite, Likes, Kommentare, Geteilt, Speicherungen, neue Follower und DMs. Hat eine Caption mehr als 5 Hashtags, warnt die App, denn Instagram nimmt höchstens 5.',
