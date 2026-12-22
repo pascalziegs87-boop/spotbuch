@@ -26,8 +26,10 @@ jobs:
           OLD=$(git show HEAD~1:index.html 2>/dev/null | grep -o "VERSION='[0-9.]*'" | head -1 | grep -o "[0-9][0-9.]*" || echo "$NEW")
           echo "Version $OLD -> $NEW"
           if [ "${NEW%.*}" != "${OLD%.*}" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "full=1" >> $GITHUB_OUTPUT; fi
-      - name: Smoke-Test (alle Bildschirme durchklicken)
-        if: steps.v.outputs.full == '1'
+      - name: Formular-Prüfung (Felder und Beschriftungen auf allen Bildschirmen)
         run: |
           pip install playwright==1.* && python -m playwright install --with-deps chromium
-          python tests/smoke.py --full
+          python tests/smoke.py --formulare
+      - name: Smoke-Test (alle Bildschirme durchklicken)
+        if: steps.v.outputs.full == '1'
+        run: python tests/smoke.py --full

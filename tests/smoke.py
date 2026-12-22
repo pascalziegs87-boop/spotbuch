@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 # Smoke-Test der Zweistil-App: öffnet alle Hauptbildschirme mit Testdaten, klickt alle ungefährlichen Buttons,
-# sammelt JS-Fehler und prüft, ob etwas seitlich aus dem Bildschirm ragt.  python3 tests/smoke.py [--full]
+# sammelt JS-Fehler und prüft, ob etwas seitlich aus dem Bildschirm ragt und ob Formularfelder ohne App-Design erscheinen.  python3 tests/smoke.py [--full | --formulare]
+# --formulare: Schnellprüfung ohne Klicks (hell + dunkel) – vor jeder neuen Funktion laufen lassen. RUN=dark:360 = nur dieser eine Durchlauf.
 import asyncio, subprocess, time, sys, json, re
 from playwright.async_api import async_playwright
 import os
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));FIX=os.path.join(ROOT,'tests','fixtures')
 PORT=os.environ.get('PORT','8811');RUNS=[('light',390),('dark',360),('light',1024)] if '--full' in sys.argv else [('light',390)]
+FORMS='--formulare' in sys.argv
+if FORMS: RUNS=[('light',390),('dark',360)]
+if os.environ.get('RUN'): RUNS=[(os.environ['RUN'].split(':')[0],int(os.environ['RUN'].split(':')[1]))]
 SHOTS=os.environ.get('SHOTS')  # Ordner: nur Screenshots je Bildschirm, keine Klicks (z.B. SHOTS=/tmp/s W=1440)
 if SHOTS: RUNS=[(os.environ.get('SCHEME','light'),int(os.environ.get('W','1440')))]
 srv=subprocess.Popen([sys.executable,'-m','http.server',PORT,'--directory',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -13,6 +17,17 @@ time.sleep(1)
 EST={'id':77,'estimate_no':'A-00038','name':'Eure Hochzeit am 09.10.2027','state':'sent','total_gross':2109.75,'document_date':'2026-11-26','customer':{'id':9,'name':'Sina Fetting'},'line_items':[{'name':'Hochzeit Medium Solo','price':1549,'quantity':1,'description':'- 8 Stunden'},{'name':'Drohne','price':249,'quantity':1,'optional':True}]}
 INV={'id':901,'invoice_no':'R-00120','state':'paid','total_gross':630,'document_date':'2026-11-25','paid_at_date':'2026-11-28','customer':{'id':9,'name':'Sina Fetting'}}
 problems=[]
+# Felder im Browser-Standardlook (Formular-Rahmen .f vergessen) und Beschriftungen, die neben statt über dem Feld stehen
+RAWFORM="""()=>{const out=[],P=['backgroundColor','borderTopWidth','borderTopStyle','borderTopColor','borderTopLeftRadius','paddingTop','paddingLeft'];
+  const look=e=>{const c=getComputedStyle(e);return P.map(k=>c[k]).join('|')};
+  for(const e of document.querySelectorAll('input,select,textarea')){
+    if(e.offsetParent===null||/^(checkbox|radio|range|color|file|hidden|button|submit)$/.test(e.type))continue;
+    const n=((e.closest('label')||{}).innerText||e.placeholder||e.getAttribute('aria-label')||e.name||e.className||e.tagName).trim().split('\\n')[0].slice(0,30);
+    const old=e.getAttribute('style'),a=look(e);e.style.setProperty('transition','none','important');for(const k of ['background','border','border-radius','padding'])e.style.setProperty(k,'revert','important');
+    const b=look(e);if(old===null)e.removeAttribute('style');else e.setAttribute('style',old);
+    if(a===b)out.push('ohne Design: '+n);
+    const l=e.closest('label');if(l&&getComputedStyle(l).display==='inline'&&l.innerText.trim())out.push('Beschriftung neben Feld: '+n)}
+  return out.slice(0,6)}"""
 async def run(p,SCHEME,W):
     exe=os.environ.get('CHROME');b=await (p.chromium.launch(executable_path=exe,args=['--no-sandbox']) if exe else p.chromium.launch(args=['--no-sandbox']))
     ctx=await b.new_context(viewport={'width':W,'height':int(os.environ.get('H',0)) or (900 if W>=1200 else 844)},device_scale_factor=1,locale='de-DE',color_scheme=SCHEME,accept_downloads=True)
@@ -86,8 +101,11 @@ async def run(p,SCHEME,W):
         for(const e of document.querySelectorAll('#sheet:not([hidden]) *')){const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;if(r.right>W+2&&!inScroll(e)){out.push((e.className||e.tagName)+':'+(e.innerText||'').slice(0,30)+' r='+Math.round(r.right))}}
         return out.slice(0,6)}""")
       if ov: problems.append((sc,'OVERFLOW',' | '.join(ov)))
+      rf=await E(RAWFORM)
+      if rf: problems.append((f'{SCHEME} {W}px: '+sc,'FORMULAR',' | '.join(rf)))
       if SHOTS:
         os.makedirs(SHOTS,exist_ok=True);await pg.screenshot(path=f'{SHOTS}/{SCREENS.index(sc):02d}.png');continue
+      if FORMS: continue
       cands=await E("""()=>{const r=document.querySelector('#sheet:not([hidden])')||document.body;const L=[...r.querySelectorAll('button,[data-act],[data-og],[data-vt],[data-tk],[data-gsa],summary,a[href^="#"]')].filter(e=>e.offsetParent!==null&&!e.disabled);return L.map((e,i)=>({i,t:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,40),a:[...e.attributes].map(a=>a.name+'='+a.value).join(' ').slice(0,120)}))}""")
       stats[sc]=len(cands);n=0
       for c in cands:
@@ -99,6 +117,8 @@ async def run(p,SCHEME,W):
           cur['s']=f"{sc} › {c['t'] or c['a'][:50]}"
           ok=await E("(i)=>{const r=document.querySelector('#sheet:not([hidden])')||document.body;const L=[...r.querySelectorAll('button,[data-act],[data-og],[data-vt],[data-tk],[data-gsa],summary,a[href^=\"#\"]')].filter(e=>e.offsetParent!==null&&!e.disabled);const e=L[i];if(!e)return false;e.click();return true}",c['i'])
           await pg.wait_for_timeout(350)
+          rf=await E(RAWFORM)
+          if rf: problems.append((f"{SCHEME} {W}px: {cur['s']}",'FORMULAR',' | '.join(rf)))
           await E("()=>{const f=document.querySelector('.belfull');if(f)f.remove()}")
         except Exception as ex: errs.append((cur['s'],'CLICK',str(ex)[:200]))
       cur['s']=sc
