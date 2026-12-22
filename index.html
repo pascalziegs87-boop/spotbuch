@@ -734,6 +734,38 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 .cptags{margin:-4px 0 6px}
 .cpdel{color:#c0392b;margin-top:6px}
 .cpeh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.cpeh b{flex:1;font-size:18px}
+.cpseg{overflow-x:auto;scrollbar-width:none}.cpseg::-webkit-scrollbar{display:none}
+.cpseg button{white-space:nowrap;flex:1 0 auto}
+@media (max-width:430px){.cpseg{gap:2px}.cpseg button{padding:9px 7px;font-size:13.5px}}
+.cpmh{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
+.cpmet{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.cpmet>*{min-width:0}.cpmet label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute)}
+.cpmet input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.cpwb{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin:4px 0 8px}
+.cpwbi{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+.cpwbi b{flex:1 1 90px;font-size:14px}
+.cpiadd #cpiT,.cphadd #cphT{grid-column:1/-1}
+.cphadd{grid-template-columns:1fr auto}.cphadd #cphT{grid-column:auto}.cphadd .btn{grid-column:auto}
+.cpil,.cphl{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.cpic,.cph{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+.cpic>div,.cph>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.cpic small,.cph small{font-size:12px;color:var(--mute)}
+.cph small{text-transform:uppercase;letter-spacing:.6px;font-size:11px}
+.cph.own{border-color:#706638}
+.cpbf{display:flex;flex-direction:column;gap:8px}.cpbf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.cpbf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.cpkpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.cpkpi .card{padding:12px;min-width:0}.cpkpi small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute)}
+.cpkpi b{font-size:24px;font-weight:700}
+.cptips{margin:4px 0 10px;padding-left:20px;line-height:1.45}.cptips li{margin:4px 0}
+.cpgrid2{display:grid;grid-template-columns:1fr;gap:6px}.cpgrid2>*{min-width:0}
+.cpbars{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}
+.cpb{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:8px;font-size:13.5px}
+.cpb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpb b{text-align:right;font-variant-numeric:tabular-nums}
+.cpb i{display:block;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.cpb u{display:block;height:100%;background:#2f4536;border-radius:6px;text-decoration:none}
+@media (prefers-color-scheme:dark){.cpb u{background:#8fae8f}}
+@media (min-width:700px){.cpiadd{grid-template-columns:1fr 1fr 1fr auto}.cpiadd .btn{grid-column:auto;padding-left:22px;padding-right:22px}.cpkpi{grid-template-columns:repeat(4,1fr)}.cpgrid2{grid-template-columns:1fr 1fr;gap:24px}}
 .cpgc{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:6px}.cpgc small{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)}
 .cpbig{font-size:34px;font-weight:700;color:#2f4536;margin:2px 0}.cpbig span{font-size:16px;font-weight:500;color:var(--mute)}
 .cpadd{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cpadd>*{min-width:0;box-sizing:border-box}.cpadd #cpgN{grid-column:1/-1}.cpadd .btn{grid-column:1/-1}
@@ -952,7 +984,7 @@ const DB={db:null,
     r.onupgradeneeded=()=>{const d=r.result,h=n=>d.objectStoreNames.contains(n);if(!h('shots'))d.createObjectStore('shots',{keyPath:'id'});if(!h('weddings'))d.createObjectStore('weddings',{keyPath:'id'});if(!h('fairs'))d.createObjectStore('fairs',{keyPath:'id'});if(!h('tasks'))d.createObjectStore('tasks',{keyPath:'id'});if(!h('kv'))d.createObjectStore('kv',{keyPath:'k'});if(!h('spots'))d.createObjectStore('spots',{keyPath:'id'});if(!h('photos'))d.createObjectStore('photos',{keyPath:'id'}).createIndex('spot','spotId');if(!h('poses'))d.createObjectStore('poses',{keyPath:'id'});if(!h('shoots'))d.createObjectStore('shoots',{keyPath:'id'});if(!h('setups'))d.createObjectStore('setups',{keyPath:'id'});if(!h('vouchers'))d.createObjectStore('vouchers',{keyPath:'id'})};
     r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
   st(n,m='readonly'){return this.db.transaction(n,m).objectStore(n)},
-  all(n){return rq(this.st(n).getAll())},put(n,v,keep){if(!keep&&(n!=='kv'||v.k==='gear'||/^(vnd|cp|cpw|cpl|ntf)_/.test(String(v.k)))){v.updated=Date.now();bumpChanges();tombSet(n+'/'+(n==='kv'?v.k:v.id),0);scheduleSync()}if(typeof updateAlerts==='function')updateAlerts();return rq(this.st(n,'readwrite').put(v))},del(n,id,keep){if(!keep){tombSet(n+'/'+id,Date.now());bumpChanges();scheduleSync()}return rq(this.st(n,'readwrite').delete(id))}
+  all(n){return rq(this.st(n).getAll())},put(n,v,keep){if(!keep&&(n!=='kv'||v.k==='gear'||/^(vnd|cp|cpw|cpl|cpi|cph|cpb|ntf)_/.test(String(v.k)))){v.updated=Date.now();bumpChanges();tombSet(n+'/'+(n==='kv'?v.k:v.id),0);scheduleSync()}if(typeof updateAlerts==='function')updateAlerts();return rq(this.st(n,'readwrite').put(v))},del(n,id,keep){if(!keep){tombSet(n+'/'+id,Date.now());bumpChanges();scheduleSync()}return rq(this.st(n,'readwrite').delete(id))}
 };
 
 /* ---------- Zustand ---------- */
@@ -2382,8 +2414,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.61.0',APPV='v'+VERSION;
+const VERSION='2.62.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.62.0','Content erweitert: pro Post jetzt Reichweite, Likes, Kommentare, Geteilt, Speicherungen, neue Follower und DMs. Neuer Reiter „Auswertung“ mit Monatszahlen, Format- und Wochentag-Vergleich, Top-Posts und Empfehlungen. „Ideen“ als Speicher für spontane Einfälle, mit einem Tipp in den Plan übernehmen. „Schreiben“ mit eigener Hook-Sammlung, eurem Profil und Schreib-Vorlagen, die Thema und Stimme fertig an Claude übergeben.'],
  ['2.61.0','Neues Menü auf Handy und Tablet: feste Leiste unten mit Heute, Orga, Geld, Kreativ und Suche – die Bereiche sind dort sortiert statt 13 gleichwertiger Kacheln. „Heute“ zeigt oben, was ansteht, darunter nur deine angepinnten Bereiche (Startseite anpassen → Angepinnt); der Rest liegt unter „Alle Bereiche“. Zurück führt in den Bereich, aus dem du kamst. Beim Tippen blendet sich die Leiste aus'],
  ['2.60.0','Benachrichtigungen per Push (ntfy): eigener ntfy-Server auf der NAS, getrennt für Pascal und Dennis; je Anlass (Aufgaben, Termine, Anzahlung, Gutscheine, Hinweise, Zahlungseingang, überfällige Rechnungen, zu zahlende Belege, Entwürfe, Kundenportal, NAS-Ausfall) frei einstellbar: beliebig viele Zeitpunkte vorher/danach, Wiederholung, Wochentage, Wichtigkeit, Ruhezeit, Pause, Tagesüberblick und Wochenvorschau; eigene Erinnerungen direkt in jeder Aufgabe; Tipp auf die Nachricht öffnet die passende Stelle in der App'],
  ['2.59.0','Büro → Offene Posten: offene und überfällige Rechnungen aus Papierkram mit Tagen Verzug, Summen, noch zu zahlende Belege und nicht versendete Entwürfe; direkt zum Auftrag oder nach Papierkram springen, Zahlungserinnerung mit einem Tipp'],
@@ -2691,7 +2724,7 @@ function scheduleSync(ms=15000){if(!SY.on)return;clearTimeout(SY.t);SY.t=setTime
 async function syncNow(manual){if(!SY.on)return;if(SY.busy){SY.again=true;return}SY.busy=true;clearTimeout(SY.t);SY.t=null;syShow('Synchronisiere …');let up=0,down=0;
   try{SY.bytes=0;const m=await syGet('/manifest','json',90000),have=new Set(m.blobs||[]),recs=m.recs||{};
     const local=new Map();
-    for(const st of SYNC_STORES)for(const r of await DB.all(st)){if(st==='kv'&&!['gear','biz','cal'].includes(r.k)&&!/^(vnd|cp|cpw|cpl)_/.test(String(r.k)))continue;local.set(st+'/'+(st==='kv'?r.k:r.id),{st,id:st==='kv'?r.k:r.id,u:r.updated||r.created||1,r,ro:st==='kv'&&r.k==='cal'})}
+    for(const st of SYNC_STORES)for(const r of await DB.all(st)){if(st==='kv'&&!['gear','biz','cal'].includes(r.k)&&!/^(vnd|cp|cpw|cpl|cpi|cph|cpb)_/.test(String(r.k)))continue;local.set(st+'/'+(st==='kv'?r.k:r.id),{st,id:st==='kv'?r.k:r.id,u:r.updated||r.created||1,r,ro:st==='kv'&&r.k==='cal'})}
     const tomb=ls.get('tomb',{});for(const [k,u] of Object.entries(tomb))if(!local.has(k)){const [st,id]=k.split('/');local.set(k,{st,id,u,del:true})}
     for(const [k,L] of local){const R=recs[k];if(R&&R.u>=L.u)continue;if(L.ro)continue;
       if(L.del){await syApi(`/rec/${L.st}/${L.id}`,{method:'PUT',body:JSON.stringify({u:L.u,del:true})});up++;continue}
@@ -5150,7 +5183,7 @@ body.addEventListener('click',async e=>{const b=e.target.closest('[data-cr]');if
 const VTY=[['location','Location','#b5651d'],['plan','Hochzeitsplanung','#c2417a'],['red','Trauredner:in','#3a7bd5'],['dj','DJ / Musik','#7a5ab8'],['flor','Floristik','#2f8f6a'],['deko','Deko & Verleih','#2f8f6a'],['cat','Catering','#d9822b'],['kond','Konditorei','#d9822b'],['visa','Haare & Make-up','#c2417a'],['video','Video','#6e7681'],['foto','Fotografie','#6e7681'],['other','Sonstiges','#6e7681']];
 const vty=k=>VTY.find(v=>v[0]===k)||VTY[VTY.length-1];
 const VLOC=[['light','Licht & Tageszeit','Wo steht die Sonne, wann ist es wo schön, dunkle Räume …'],['spots','Gute Spots','Treppe im Innenhof, Allee hinterm Haus …'],['rain','Regenplan','Überdachter Bereich, Wintergarten, Scheune …'],['rules','Regeln vor Ort','Blitz, Drohne, Kirche/Standesamt, Zeiten, Ruhezonen …'],['park','Anfahrt & Parken','Wo parken, Ladezone, Zufahrt …']];
-async function loadVnd(){try{const a=await DB.all('kv');S.vnd=a.filter(r=>String(r.k).startsWith('vnd_'));S.cp=a.filter(r=>String(r.k).startsWith('cp_'));S.cpw=a.filter(r=>String(r.k).startsWith('cpw_'));S.cpl=a.filter(r=>String(r.k).startsWith('cpl_'))}catch(e){S.vnd=[];S.cp=[];S.cpw=[];S.cpl=[]}}
+async function loadVnd(){try{const a=await DB.all('kv');S.vnd=a.filter(r=>String(r.k).startsWith('vnd_'));S.cp=a.filter(r=>String(r.k).startsWith('cp_'));S.cpw=a.filter(r=>String(r.k).startsWith('cpw_'));S.cpl=a.filter(r=>String(r.k).startsWith('cpl_'));S.cpi=a.filter(r=>String(r.k).startsWith('cpi_'));S.cph=a.filter(r=>String(r.k).startsWith('cph_'));S.cpb=a.filter(r=>String(r.k).startsWith('cpb_'))}catch(e){S.vnd=[];S.cp=[];S.cpw=[];S.cpl=[];S.cpi=[];S.cph=[];S.cpb=[]}}
 const vnd=id=>(S.vnd||[]).find(v=>v.id===id);
 async function saveVnd(v){v.k='vnd_'+v.id;await DB.put('kv',v);if(!S.vnd.includes(v))S.vnd.push(v)}
 const vNrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9äöüß]+/g,' ').trim();
@@ -5626,11 +5659,85 @@ function cpEditor(p,inline){const o=(a,v)=>a.map(s=>`<option ${s===v?'selected':
    <label><span class="cplab">Inhalt, Skript oder Slides<button type="button" class="btn sm" data-cp="copy" data-f="inhalt">${ic('copy')} Kopieren</button></span><textarea class="cpta" data-cpk="inhalt" placeholder="Skript, Slides oder Bildidee">${esc(p.inhalt||'')}</textarea></label>
    <label><span class="cplab">Caption<button type="button" class="btn sm" data-cp="copy" data-f="caption">${ic('copy')} Kopieren</button></span><textarea class="cpta" data-cpk="caption" placeholder="Text für Instagram, höchstens 5 Hashtags">${esc(p.caption||'')}</textarea></label>
    <p class="ex cptags">${cpTagInfo(p.caption)}</p>
-   <div class="cp2"><label>Speicherungen<input type="number" min="0" inputmode="numeric" data-cpk="saves" value="${p.saves??''}"></label><label>DMs / Anfragen<input type="number" min="0" inputmode="numeric" data-cpk="dms" value="${p.dms??''}"></label></div>
+   <h4 class="cpmh">Zahlen nach etwa einer Woche</h4>${cpMetrics(p)}<h4 class="cpmh">Mit Claude schreiben</h4>${cpWriteBtns(p)}
    <label>Notiz<textarea class="ag" rows="2" data-cpk="notiz">${esc(p.notiz||'')}</textarea></label>
    <p class="ex">${p.updated?`Zuletzt geändert von ${esc(p.by||'?')} am ${new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}`:''}</p>
    <button type="button" class="btn sm cpdel" data-cp="del">${ic('trash')} Post löschen</button></div>`}
 function cpTagInfo(c){const n=(String(c||'').match(/(^|\s)#[^\s#]+/g)||[]).length;return n>5?`<b style="color:#c0392b">${n} Hashtags – Instagram nimmt höchstens 5.</b>`:`${n} von 5 Hashtags`}
+/* ----- Content: Kennzahlen, Auswertung, Ideen, Schreiben ----- */
+const CP_MET=[['reach','Reichweite'],['likes','Likes'],['comments','Kommentare'],['shares','Geteilt'],['saves','Speicherungen'],['follows','Neue Follower'],['dms','DMs / Anfragen']];
+const CP_TABS=[['plan','Plan'],['ideen','Ideen'],['schreiben','Schreiben'],['auswertung','Auswertung'],['ziele','Ziele']];
+const CP_HOOKS=[
+ ['Fehler','Der häufigste Fehler bei [Thema]? [Fehler]. Und so geht es besser.'],
+ ['Fehler','[Zahl] Dinge, die wir bei fast jeder Hochzeit sehen und die euch Fotos kosten.'],
+ ['Fehler','Bitte nicht: [typischer Fehler]. Kein Drama, hier ist die Lösung.'],
+ ['Duo','Gleicher Moment, zwei völlig verschiedene Bilder.'],
+ ['Duo','Während einer von uns [Moment A] fotografiert, ist der andere schon bei [Moment B].'],
+ ['Duo','Was zwei Fotografen aus einem einzigen Moment machen.'],
+ ['Planung','Frisch verlobt? Das ist euer erster Schritt.'],
+ ['Planung','Euer Zeitplan, rückwärts gedacht: Wir fangen beim Sonnenuntergang an.'],
+ ['Planung','Speichert euch das für euer nächstes Planungstreffen.'],
+ ['Planung','Wie viel Zeit braucht eigentlich [Programmpunkt]? Ehrliche Antwort: [Zeit].'],
+ ['Location','Heiraten auf einer Burg? Im Sauerland geht das.'],
+ ['Location','Unser Lieblingsspot in [Ort], und zu welcher Uhrzeit das Licht am schönsten ist.'],
+ ['Location','[Location] in 15 Sekunden: Das solltet ihr vorher wissen.'],
+ ['Echte Hochzeit','Den ganzen Tag war es grau. Und dann, kurz vor dem Paarshooting, …'],
+ ['Echte Hochzeit','[Vornamen] haben uns erlaubt, euch das zu zeigen.'],
+ ['Echte Hochzeit','So entsteht ein Bild, das bleibt.'],
+ ['Angebot','Valentinstag ist in [Zahl] Tagen. Und Blumen sind nach fünf Tagen welk.'],
+ ['Angebot','Kein Anlass? Doch: ihr zwei.'],
+ ['Angebot','Ihr habt ein Datum im Kopf? Wir sagen euch ehrlich, ob es noch passt.'],
+ ['Messe','Wir sind am [Datum] auf der [Messe]. Ratet mal, was wir mitbringen.'],
+ ['Frage','Paarshooting vor oder nach der Trauung? Was würdet ihr wählen?'],
+ ['Frage','Blickwinkel 1 oder 2? Schreibt es in die Kommentare.']];
+const CP_BRAND_DEF={ziel:'Verlobte Paare und Brautpaare in der Planung, Sauerland, Märkischer Kreis, Ruhrgebiet bis Bonn.',problem:'Sie wissen nicht, wie sie den Tag zeitlich planen, welche Fehler sie vermeiden sollten und welche Orte sich für Fotos eignen.',wunsch:'Ein entspannter Hochzeitstag und echte Bilder, ohne steife Posen und ohne etwas zu verpassen.',loesung:'Zweistil fotografiert als Duo: zwei Blickwinkel, ein Herzschlag. Nah dran, aber nie im Weg. Ehrliche Beratung zum Zeitplan.',stimme:'Wir sprechen als Duo (wir), duzen die Paare, kurze Sätze, warm und ehrlich, keine Superlative. Wendungen wie „Kein Drama.“ und „Ehrliche Antworten“ passen. Instagram: Hook in der ersten Zeile, sparsam mit Emojis, höchstens 5 Hashtags am Ende, gern mit regionalem Bezug.'};
+const cpBrand=()=>{const r=(S.cpb||[]).find(x=>x.k==='cpb_brand');return Object.assign({},CP_BRAND_DEF,r||{})};
+function cpPrompt(kind,p){const b=cpBrand(),T={hook:'Schreib 10 Hooks (erste Zeile, höchstens 12 Wörter) für einen Instagram-Post.',reel:'Schreib ein Reel-Skript (15 bis 20 Sekunden) mit Szenen, Texteinblendungen und Sekundenangaben, dazu ein Cover-Text. Wir sprechen nicht direkt in die Kamera, Szenen also mit Bildern, Clips und Text.',carousel:'Schreib die Texte für ein Instagram-Carousel mit 6 bis 8 Slides: Cover mit Hook und Unterzeile, kurze Inhalts-Slides, letzte Slide mit Aufforderung zum Speichern.',caption:'Schreib eine Instagram-Caption: Hook in der ersten Zeile, 3 bis 5 kurze Absätze, konkreter nächster Schritt am Ende, höchstens 5 Hashtags.'}[kind];
+  return `Du schreibst Instagram-Content für Zweistil Fotografie, ein Hochzeitsfotografen-Duo aus Lüdenscheid.\n\nZielgruppe: ${b.ziel}\nIhr Problem: ${b.problem}\nIhr Wunsch: ${b.wunsch}\nUnsere Lösung: ${b.loesung}\nStimme: ${b.stimme}\n\nAufgabe: ${T}\n${p?`\nThema: ${p.thema||''}\nFormat: ${p.format||''}\nSäule: ${p.saeule||''}${p.inhalt&&kind!=='reel'&&kind!=='carousel'?`\nInhalt bisher:\n${p.inhalt}`:''}`:''}\n\nKeine Namen von Kund:innen erfinden. Platzhalter in eckigen Klammern lassen.`}
+const cpClaudeUrl=t=>'https://claude.ai/new?q='+encodeURIComponent(t);
+function cpWriteBtns(p){return `<div class="cpwb">${[['hook','Hooks'],['reel','Reel-Skript'],['carousel','Carousel'],['caption','Caption']].map(([k,l])=>`<span class="cpwbi"><b>${l}</b><button type="button" class="btn sm" data-cp="pcopy" data-k="${k}">${ic('copy')} Kopieren</button><button type="button" class="btn sm" data-cp="pclaude" data-k="${k}">${ic('send')} In Claude</button></span>`).join('')}</div>`}
+function cpMetrics(p){return `<div class="cpmet">${CP_MET.map(([k,l])=>`<label>${l}<input type="number" min="0" inputmode="numeric" data-cpk="${k}" value="${p[k]??''}"></label>`).join('')}</div>`}
+function cpIdeen(){const L=(S.cpi||[]).slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+  return `<p class="ex">Alles, was euch einfällt: Fragen aus Stories, Momente von Hochzeiten, Kundenfragen. Mit „In den Plan“ wird daraus ein Post.</p>
+   <div class="f cpadd cpiadd"><input type="text" id="cpiT" placeholder="Idee, z. B. „Regenplan auf Burg Altena“"><select id="cpiS">${CP_SAE.map(s=>`<option>${s}</option>`).join('')}</select><select id="cpiF">${CP_FMT.map(s=>`<option>${s}</option>`).join('')}</select><select id="cpiQ">${['Eigene Idee','Story-Frage','Kundenfrage','Hochzeit','Messe'].map(s=>`<option>${s}</option>`).join('')}</select><button class="btn acc sm" data-cp="iadd">Merken</button></div>
+   ${L.length?`<div class="cpil">${L.map(x=>`<div class="cpic"><div><b>${esc(x.t)}</b><small>${esc([x.saeule,x.format,x.quelle,x.by].filter(Boolean).join(' · '))}</small></div><button class="btn sm" data-cp="iplan" data-id="${esc(x.k)}">In den Plan</button><button class="ib" data-cp="idel" data-id="${esc(x.k)}" aria-label="Idee entfernen">${ic('trash')}</button></div>`).join('')}</div>`:`<div class="empty static">${ic('star')}<b>Noch keine Ideen</b><span>Tragt hier ein, was euch unterwegs einfällt.</span></div>`}`}
+function cpSchreiben(){const b=cpBrand(),own=(S.cph||[]).slice().sort((a,c)=>(c.updated||0)-(a.updated||0)),cats=[...new Set(CP_HOOKS.map(h=>h[0]))],hc=S.cpHC||'';
+  const F=(k,l)=>`<label>${l}<textarea class="ag" rows="2" data-cpb="${k}">${esc(b[k])}</textarea></label>`;
+  return `<h3>Schreib-Vorlagen für Claude</h3><p class="ex">Kopiert einen fertigen Auftrag mit eurem Profil und eurer Stimme. In einem Post sind Thema und Format schon eingesetzt.</p>${cpWriteBtns(null)}
+   <h3>Hook-Sammlung</h3><div class="belt cpm"><button class="chip ${hc?'':'on'}" data-cp="hc" data-k="">Alle</button>${cats.map(c=>`<button class="chip ${hc===c?'on':''}" data-cp="hc" data-k="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip ${hc==='eigene'?'on':''}" data-cp="hc" data-k="eigene">Eigene</button></div>
+   <div class="cphl">${(hc==='eigene'?[]:CP_HOOKS.filter(h=>!hc||h[0]===hc)).map((h,i)=>`<div class="cph"><span><small>${esc(h[0])}</small>${esc(h[1])}</span><button class="ib" data-cp="hcopy" data-t="${esc(h[1])}" aria-label="Hook kopieren">${ic('copy')}</button></div>`).join('')}
+   ${(!hc||hc==='eigene')?own.map(h=>`<div class="cph own"><span><small>Eigene · ${esc(h.by||'')}</small>${esc(h.t)}</span><button class="ib" data-cp="hcopy" data-t="${esc(h.t)}" aria-label="Hook kopieren">${ic('copy')}</button><button class="ib" data-cp="hdel" data-id="${esc(h.k)}" aria-label="Hook entfernen">${ic('trash')}</button></div>`).join(''):''}</div>
+   <div class="f cpadd cphadd"><input type="text" id="cphT" placeholder="Eigener Hook, der gut lief"><button class="btn acc sm" data-cp="hadd">Hinzufügen</button></div>
+   <h3>Euer Profil</h3><p class="ex">Fließt in jede Schreib-Vorlage ein. Änderungen werden mit Dennis geteilt.</p><div class="f cpbf">${F('ziel','Zielgruppe')}${F('problem','Ihr Problem')}${F('wunsch','Ihr Wunsch')}${F('loesung','Eure Lösung')}${F('stimme','Stimme und Regeln')}</div>`}
+function cpAusw(){const all=cpLive(),ms=[...new Set(all.filter(p=>p.status==='Gepostet').map(p=>p.date.slice(0,7)))].sort();const M=S.cpAM&&(S.cpAM==='alle'||ms.includes(S.cpAM))?S.cpAM:(ms[ms.length-1]||'alle');
+  const P=all.filter(p=>p.status==='Gepostet'&&(M==='alle'||p.date.startsWith(M))),n=v=>+v||0,sum=k=>P.reduce((a,p)=>a+n(p[k]),0),withM=P.filter(p=>CP_MET.some(([k])=>p[k]!=null&&p[k]!==''));
+  const score=p=>n(p.saves)*2+n(p.shares)*2+n(p.dms)*5+n(p.comments)+n(p.follows)*3;
+  const grp=(f,keys)=>keys.map(k=>{const g=withM.filter(p=>f(p)===k);return {k,c:g.length,r:g.length?g.reduce((a,p)=>a+n(p.reach),0)/g.length:0,s:g.length?g.reduce((a,p)=>a+score(p),0)/g.length:0}});
+  const wd=['Mo','Di','Mi','Do','Fr','Sa','So'],byWd=grp(p=>wd[(new Date(p.date+'T12:00').getDay()+6)%7],wd),byF=grp(p=>p.format,CP_FMT),byS=grp(p=>p.saeule,CP_SAE);
+  const bars=(G,key,lab)=>{const mx=Math.max(1,...G.map(g=>g[key]));return `<div class="cpbars">${G.map(g=>`<div class="cpb"><span>${esc(g.k)}</span><i><u style="width:${g[key]/mx*100}%"></u></i><b>${g.c?Math.round(g[key]).toLocaleString('de-DE'):'–'}</b></div>`).join('')}</div><p class="ex">${lab}</p>`};
+  const best=(G,key)=>{const g=G.filter(x=>x.c).sort((a,b)=>b[key]-a[key])[0];return g?g.k:''};
+  const tips=[];if(!P.length)tips.push('Noch keine geposteten Beiträge in diesem Zeitraum. Setzt den Status auf „Gepostet“ und tragt etwa eine Woche später die Zahlen ein.');
+  else{if(withM.length<P.length)tips.push(`${P.length-withM.length===1?'Ein geposteter Beitrag hat':P.length-withM.length+' gepostete Beiträge haben'} noch keine Zahlen. Je vollständiger, desto ehrlicher die Auswertung.`);
+   const bf=best(byF,'s'),bw=best(byWd,'r'),bs=best(byS,'s');if(bf)tips.push(`Am meisten Wirkung (Speicherungen, Geteilt, DMs) bringt gerade das Format „${bf}“. Plant davon eher mehr ein.`);if(bw)tips.push(`Die höchste Reichweite habt ihr am ${{Mo:'Montag',Di:'Dienstag',Mi:'Mittwoch',Do:'Donnerstag',Fr:'Freitag',Sa:'Samstag',So:'Sonntag'}[bw]}. Wenn möglich, wichtige Posts auf diesen Tag legen.`);if(bs)tips.push(`Die Säule „${bs}“ wirkt am stärksten. Daraus lohnt sich eine kleine Serie.`);
+   if(sum('dms')===0)tips.push('Noch keine DMs über Posts. Ein klarer nächster Schritt in der Caption hilft, z. B. „Schreibt uns euer Datum“.')}
+  const top=P.slice().sort((a,b)=>score(b)-score(a)).slice(0,5);
+  return `<div class="belt cpm"><button class="chip ${M==='alle'?'on':''}" data-cp="am" data-k="alle">Alle</button>${ms.map(m=>`<button class="chip ${M===m?'on':''}" data-cp="am" data-k="${m}">${CP_MON[+m.slice(5)-1]} ${m.slice(0,4)}</button>`).join('')}</div>
+   <div class="cpkpi">${[['Gepostet',P.length],['Reichweite',sum('reach')],['Ø Reichweite',withM.length?Math.round(sum('reach')/withM.length):0],['Speicherungen',sum('saves')],['Geteilt',sum('shares')],['Neue Follower',sum('follows')],['DMs / Anfragen',sum('dms')],['Kommentare',sum('comments')]].map(([l,v])=>`<div class="card"><small>${l}</small><b>${Number(v).toLocaleString('de-DE')}</b></div>`).join('')}</div>
+   <h3>Empfehlungen</h3><ul class="cptips">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+   <div class="cpgrid2"><div><h3>Format im Vergleich</h3>${bars(byF,'s','Wirkung je Post: Speicherungen und Geteilt doppelt, Follower dreifach, DMs fünffach gezählt.')}</div><div><h3>Wochentage</h3>${bars(byWd,'r','Durchschnittliche Reichweite je Post.')}</div></div>
+   <h3>Säulen</h3>${bars(byS,'s','Wirkung je Post.')}
+   <h3>Top-Posts</h3>${top.length?`<div class="wrows">${top.map(p=>`<button class="wrow" data-cp="open" data-id="${esc(p.id)}"><span class="wrt"><b>${esc(p.thema)}</b><small>${esc([fmtD(p.date),p.format,p.reach!=null?`${Number(p.reach).toLocaleString('de-DE')} Reichweite`:'',p.saves!=null?`${p.saves} gespeichert`:'',p.dms?`${p.dms} DMs`:''].filter(Boolean).join(' · '))}</small></span><span class="chv">${ic('chev')}</span></button>`).join('')}</div>`:'<p class="ex">Noch keine.</p>'}`}
+async function cpAct(a,b){
+  if(a==='iadd'){const t=$('#cpiT').value.trim();if(!t)return toast('Bitte erst die Idee eintragen');const r={k:'cpi_'+uid(),t,saeule:$('#cpiS').value,format:$('#cpiF').value,quelle:$('#cpiQ').value};S.cpi.push(r);await cpSave(r);toast('Idee gemerkt');return renderContent()}
+  if(a==='idel'){const r=(S.cpi||[]).find(x=>x.k===b.dataset.id);if(!r||!confirm(`Idee „${r.t}“ entfernen?`))return;await DB.del('kv',r.k);S.cpi=S.cpi.filter(x=>x!==r);return renderContent()}
+  if(a==='iplan'){const r=(S.cpi||[]).find(x=>x.k===b.dataset.id);if(!r)return;const id=uid(),p={k:'cp_'+id,id,date:todayISO(),time:r.format==='Carousel'?'19:00':r.format==='Einzelbild'?'10:00':'18:30',format:r.format,saeule:r.saeule,thema:r.t,status:'Idee',frei:false,notiz:r.quelle&&r.quelle!=='Eigene Idee'?'Aus '+r.quelle:'',inhalt:'',caption:''};S.cp.push(p);await cpSave(p);await DB.del('kv',r.k);S.cpi=S.cpi.filter(x=>x!==r);S.cpTab='plan';S.cpM=p.date.slice(0,7);toast('In den Plan übernommen. Datum noch anpassen');return renderCpPost(id)}
+  if(a==='hc'){S.cpHC=b.dataset.k;return renderContent()}
+  if(a==='hcopy'){try{await navigator.clipboard.writeText(b.dataset.t||'');toast('Hook kopiert')}catch(e){toast('Kopieren nicht möglich')}return}
+  if(a==='hadd'){const t=$('#cphT').value.trim();if(!t)return;const r={k:'cph_'+uid(),t};S.cph.push(r);await cpSave(r);S.cpHC='eigene';return renderContent()}
+  if(a==='hdel'){const r=(S.cph||[]).find(x=>x.k===b.dataset.id);if(!r||!confirm('Hook entfernen?'))return;await DB.del('kv',r.k);S.cph=S.cph.filter(x=>x!==r);return renderContent()}
+  if(a==='am'){S.cpAM=b.dataset.k;return renderContent()}
+  if(a==='pcopy'||a==='pclaude'){const p=S.view==='cpPost'?cpPost(S.cpId):(S.cpTab==='plan'||!S.cpTab)?cpPost(S.cpSel):null,t=cpPrompt(b.dataset.k,p);if(a==='pclaude'){window.open(cpClaudeUrl(t),'_blank','noopener');return}try{await navigator.clipboard.writeText(t);toast('Auftrag kopiert. In Claude einfügen')}catch(e){toast('Kopieren nicht möglich')}return}}
+function cpBrandInput(el){const k=el.dataset.cpb;let r=(S.cpb||[]).find(x=>x.k==='cpb_brand');if(!r){r=Object.assign({k:'cpb_brand'},CP_BRAND_DEF);S.cpb.push(r)}r[k]=el.value;cpSaveSoon(r)}
 function renderContent(){S.view='content';const tab=S.cpTab||'plan';if(!S.cpSeeding&&!(S.cp||[]).length&&!ls.get('cpSeed',0)){S.cpSeeding=true;cpSeed().then(()=>{S.cpSeeding=false;if(S.view==='content')renderContent()});}
   const all=cpLive(),months=[...new Set(all.map(p=>p.date.slice(0,7)))].sort();
   if(!S.cpM){const cur=todayISO().slice(0,7);S.cpM=months.includes(cur)?cur:(months.find(m=>m>cur)||'alle')}
@@ -5651,10 +5758,10 @@ function renderContent(){S.view='content';const tab=S.cpTab||'plan';if(!S.cpSeed
    :`<div class="empty static">${ic('insta')}<b>${all.length?'Nichts in dieser Auswahl':'Noch keine Posts'}</b><span>${all.length?'Filter oder Monat ändern.':'Lege mit „Neu“ den ersten Post an.'}</span></div>`;
   const plan=`<div class="cpl ${sel?'sel':''}"><aside class="cpside">${chips}${wide?`<div class="cpmore">${more}</div>`:`<details class="cpmore" ${S.cpOpen?'open':''}><summary>Filter, Überblick und Ziele</summary>${more}</details>`}</aside>
    <div class="cplist">${list}</div>${sel?`<section class="cped">${cpEditor(sel,true)}</section>`:''}</div>`;
-  const ziele=cpZiele();
+  const ziele=tab==='ziele'?cpZiele():'';
   showSheet(`<div class="hd"><div style="flex:1">${LOGO('Content')}</div><button class="ib" data-act="close" aria-label="Schließen">${ic('x')}</button></div>
-   <div class="cpseg"><button class="${tab==='plan'?'on':''}" data-cp="tab" data-k="plan">Redaktionsplan</button><button class="${tab==='ziele'?'on':''}" data-cp="tab" data-k="ziele">Ziele</button></div>
-   ${tab==='plan'?plan:ziele}${tab==='plan'?ogFab('data-cp="new"','Neuer Post','#2f4536'):''}`,true)}
+   <div class="cpseg">${CP_TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-cp="tab" data-k="${k}">${l}</button>`).join('')}</div>
+   ${tab==='plan'?plan:tab==='ideen'?cpIdeen():tab==='schreiben'?cpSchreiben():tab==='auswertung'?cpAusw():ziele}${tab==='plan'?ogFab('data-cp="new"','Neuer Post','#2f4536'):''}`,true)}
 function cpZiele(){const log=(S.cpl||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));const by={};for(const p of cpLive()){const s=by[p.saeule]||(by[p.saeule]={n:0,g:0,sv:0,dm:0});s.n++;if(p.status==='Gepostet')s.g++;s.sv+=+p.saves||0;s.dm+=+p.dms||0}
   return `<div class="cpgc">${CP_GOAL.map(([t,l,z])=>{const n=cpGoalCnt(t);return `<div class="card"><small>${l}</small><div class="cpbig">${n} <span>von ${z}</span></div><i class="cpbar"><u style="width:${Math.min(100,n/z*100)}%"></u></i></div>`}).join('')}</div>
    <h3>Eingang erfassen</h3><div class="f cpadd"><input type="date" id="cpgD" value="${todayISO()}"><select id="cpgT">${CP_GOAL.map(g=>`<option value="${g[0]}">${g[1].replace(/n$/,'')}</option>`).join('')}</select><select id="cpgQ">${CP_SRC.map(s=>`<option>${s}</option>`).join('')}</select><input type="text" id="cpgN" placeholder="Notiz, z. B. Name oder Post"><button class="btn acc sm" data-cp="gadd">Hinzufügen</button></div>
@@ -5663,7 +5770,7 @@ function cpZiele(){const log=(S.cpl||[]).slice().sort((a,b)=>String(b.date).loca
 function renderCpPost(id){const p=cpPost(id);if(!p)return renderContent();if(cpWide()){S.cpSel=id;return renderContent()}S.view='cpPost';S.cpId=id;
   showSheet(`<div class="hd"><button class="ib pback" data-cp="back">${ic('back')}<span>Content</span></button><div style="flex:1"></div><button class="btn acc sm" data-cp="back">Fertig</button></div><h2 style="margin:4px 0 8px">${esc(p.thema||'Neuer Post')}</h2>${cpEditor(p,false)}`,true)}
 function cpRe(){const sc=body.scrollTop;if(S.view==='content')renderContent();else if(S.view==='cpPost')renderCpPost(S.cpId);body.scrollTop=sc}
-function cpBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('.cped,.cpform,.cpsto')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
+function cpBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('.cped,.cpform,.cpsto,.cpbf,.cpadd')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
 async function cpImport(file){try{const d=JSON.parse(await file.text());if(!Array.isArray(d.posts))throw new Error('keine Planer-Datei');let n=0;
    for(const x of d.posts){const u=Date.parse(x.updatedAt||'')||1,ex=cpPost(x.id);if(ex&&(ex.updated||0)>=u)continue;
      if(x.deleted){if(ex){await DB.del('kv',ex.k);S.cp=S.cp.filter(q=>q!==ex);n++}continue}
@@ -5674,6 +5781,7 @@ async function cpImport(file){try{const d=JSON.parse(await file.text());if(!Arra
    ls.set('cpSeed',1);scheduleSync(2000);toast(n?`${n} Einträge aus dem HTML-Planer übernommen`:'Alles schon aktuell');cpRe()}catch(e){toast('Übernehmen hat nicht geklappt: '+e.message,null,null,6000)}}
 body.addEventListener('click',async e=>{if(S.view!=='content'&&S.view!=='cpPost')return;const b=e.target.closest('[data-cp]');if(!b)return;const a=b.dataset.cp;
   if(a==='st'||a==='fr'||a==='fs'||a==='ff'||a==='fo'||a==='who')return;
+  if(['iadd','idel','iplan','hc','hcopy','hadd','hdel','am','pcopy','pclaude'].includes(a))return cpAct(a,b);
   if(a==='open'){if(e.target.closest('select,input,label'))return;return renderCpPost(b.dataset.id)}
   if(a==='tab'){S.cpTab=b.dataset.k;return renderContent()}
   if(a==='m'){S.cpM=b.dataset.k;return cpRe()}
@@ -5691,6 +5799,7 @@ body.addEventListener('change',async e=>{if(S.view!=='content'&&S.view!=='cpPost
   if(a==='who'){ls.set('cpWho',el.value);return}
   const k=el.dataset.cpk;if(k&&['date','time','format','saeule','status','frei'].includes(k)){const p=cpPost(S.view==='cpPost'?S.cpId:S.cpSel);if(!p)return;p[k]=el.type==='checkbox'?el.checked:el.value;clearTimeout(cpT[p.k]);await cpSave(p);if(S.view==='content'){const sc=body.scrollTop;renderContent();body.scrollTop=sc}}});
 body.addEventListener('input',e=>{if(S.view!=='content'&&S.view!=='cpPost')return;const el=e.target;
+  if(el.dataset.cpb)return cpBrandInput(el);
   if(el.dataset.cpw){const k='cpw_'+el.dataset.cpw;let r=(S.cpw||[]).find(x=>x.k===k);if(!r){r={k,stories:''};S.cpw.push(r)}r.stories=el.value;return cpSaveSoon(r)}
   const k=el.dataset.cpk;if(!k||['date','time','format','saeule','status','frei'].includes(k))return;const p=cpPost(S.view==='cpPost'?S.cpId:S.cpSel);if(!p)return;
   p[k]=el.type==='number'?(el.value===''?null:+el.value):el.value;if(k==='caption'){const t=el.closest('.cpform').querySelector('.cptags');if(t)t.innerHTML=cpTagInfo(p.caption)}
