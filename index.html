@@ -173,6 +173,9 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wr
 .note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute)}
 .busy{position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-weight:600}
 .busy[hidden]{display:none}
+.bkdlg{position:fixed;inset:0;z-index:955;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
+.bkdlg>div{background:var(--panel);color:var(--ink);border-radius:20px;padding:20px;width:100%;max-width:380px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.bkdlg h3{margin:0;font-size:19px;color:var(--ink)}.bkdlg p{margin:0;font-size:14.5px;overflow-wrap:anywhere}.bkdlg .btn{width:100%;justify-content:center}
 /* ---- Design v2 ---- */
 .search,.ib,.chip,.menu{background:color-mix(in srgb,var(--panel) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
 .chip[aria-pressed=true]{background:var(--ink)}
@@ -1429,7 +1432,7 @@ function renderWelcome(){S.view='welcome';showSheet(`<div class="welcome"><butto
 async function renderSettings(open){S.view='settings';await loadNtf();const OP=S.stgOpen||(S.stgOpen=new Set());if(open)OP.add(open);let est='';try{const e=await navigator.storage.estimate();est=`${(e.usage/1048576).toFixed(1).replace('.',',')} MB belegt`}catch(x){}
   let pers=false;try{pers=await navigator.storage.persisted()}catch(x){}
   const n=[...S.photos.values()].reduce((a,b)=>a+b.length,0);
-  const lb=ls.get('lastEncBk',0),cal=S.cal,G=(k,icn,col,title,sub,body,warn)=>`<details class="stg" data-stg="${k}" ${OP.has(k)?'open':''}><summary><span class="mi" style="--mc:${col}">${ic(icn)}</span><span class="stgt"><b>${title}</b><small${warn?' class="stgw"':''}>${sub}</small></span><span class="stgc">›</span></summary><div class="sb">${body}</div></details>`;
+  const lb=ls.get('encBkOk',0),cal=S.cal,G=(k,icn,col,title,sub,body,warn)=>`<details class="stg" data-stg="${k}" ${OP.has(k)?'open':''}><summary><span class="mi" style="--mc:${col}">${ic(icn)}</span><span class="stgt"><b>${title}</b><small${warn?' class="stgw"':''}>${sub}</small></span><span class="stgc">›</span></summary><div class="sb">${body}</div></details>`;
   showSheet(`<div class="hd"><div style="flex:1"><h2>Einstellungen</h2></div><button class="ib" data-act="close" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
    <p class="note">${S.spots.length} Spots · ${n} Referenzfotos${est?' · '+est:''}${pers?'':' · <b>Speicher noch nicht dauerhaft</b>'}</p>
    <div class="stgs">
@@ -1455,9 +1458,21 @@ const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.re
 async function deliver(blob,name){const file=new File([blob],name,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){toast(`${name} ist fertig`,'Sichern',()=>navigator.share({files:[file]}).catch(()=>{}),20000);return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+/* Große Dateien (Backup): iOS öffnet „Teilen“ nur direkt nach einem Tipp. Nach dem Verschlüsseln ist der erste Tipp zu lange her,
+   deshalb ein eigenes Fenster mit Knopf. Liefert erst dann true, wenn die Datei wirklich übergeben wurde. */
+function deliverAsk(blob,name,info){const file=new File([blob],name,{type:blob.type});
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)};
+  let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+  if(!can){dl();return Promise.resolve(true)}
+  return new Promise(res=>{const d=document.createElement('div');d.className='bkdlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Backup sichern');
+    d.innerHTML=`<div><h3>Backup ist bereit</h3><p>${esc(info)}</p><p class="ex" data-bkd="msg">Noch nicht gespeichert. Tippe auf „Jetzt sichern“ und wähle „In Dateien sichern“.</p><button type="button" class="btn pri" data-bkd="save">Jetzt sichern</button><button type="button" class="btn" data-bkd="no">Verwerfen</button></div>`;
+    document.body.appendChild(d);const end=v=>{d.remove();res(v)};
+    d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bkd==='no')return end(false);
+      try{await navigator.share({files:[file]});end(true)}
+      catch(err){if(err.name==='AbortError'){d.querySelector('[data-bkd=msg]').textContent='Abgebrochen – das Backup ist noch nicht gespeichert.';return}dl();end(true)}})})}
 const stamp=()=>todayISO();
 const BK_STORES=['spots','photos','poses','shoots','setups','shots','weddings','fairs','tasks','vouchers','kv'];
-const BK_LSKEEP=['care_ann','care_off','care_nudge','lastEncBk','homeCfg','gReviewUrl','revTpl','userName','nachWho','tkSort','tkPF','tkDF','tkXF','sort','layer','pkLastCat','syncUrl'];
+const BK_LSKEEP=['care_ann','care_off','care_nudge','encBkOk','homeCfg','gReviewUrl','revTpl','userName','nachWho','tkSort','tkPF','tkDF','tkXF','sort','layer','pkLastCat','syncUrl'];
 const BK_LAB={spots:'Spots',photos:'Spot-Fotos',poses:'Posen',shoots:'Shootings',setups:'Setups',shots:'Shotlist-Fotos',weddings:'Hochzeiten',fairs:'Messen',tasks:'Aufgaben',vouchers:'Gutscheine',kv:'Einstellungen/Ausrüstung'};
 /* Verschlüsseltes Backup: AES-256-GCM, Schlüssel per PBKDF2-SHA256 (600.000 Runden) aus dem Passwort */
 const BK_MAGIC=new TextEncoder().encode('ZWBK1');
@@ -1468,19 +1483,21 @@ async function bkDecrypt(file,pw){const b=new Uint8Array(await file.arrayBuffer(
   try{return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv},key,b.slice(33))],{type:'application/json'})}catch(e){throw new Error('Passwort falsch oder Datei beschädigt')}}
 function bkPw(){let pw=ls.get('bkPw','');if(pw)return pw;pw=prompt('Passwort für verschlüsselte Backups festlegen (mind. 10 Zeichen).\n\nOhne dieses Passwort lässt sich das Backup NICHT wiederherstellen – bitte sicher notieren (z. B. im Passwort-Manager).');if(!pw)return '';
   if(pw.length<10){toast('Bitte mindestens 10 Zeichen');return ''}if(prompt('Passwort zur Kontrolle nochmal eingeben:')!==pw){toast('Die Passwörter stimmen nicht überein');return ''}ls.set('bkPw',pw);return pw}
-async function backup(enc){let pw='';if(enc){pw=bkPw();if(!pw)return}busy(true);try{const blobs=[],seen=new Map(),cnt={};
+async function backup(enc){let pw='';if(enc){const had=!!ls.get('bkPw','');pw=bkPw();if(!pw){if(!had&&!$('#toast').classList.contains('on'))toast('Ohne Passwort kein verschlüsseltes Backup');return}}$('#busy').textContent='Backup wird erstellt …';busy(true);try{const blobs=[],seen=new Map(),cnt={};
   const strip=v=>{if(v instanceof Blob){if(!seen.has(v)){seen.set(v,blobs.length);blobs.push(v)}return {$bk:seen.get(v)}}if(Array.isArray(v))return v.map(strip);if(v&&typeof v==='object'&&!(v instanceof Date)){const o={};for(const k of Object.keys(v))o[k]=strip(v[k]);return o}return v};
   const stores={};for(const n of BK_STORES){try{const L=await DB.all(n);stores[n]=L.map(strip);cnt[n]=L.length}catch(e){stores[n]=[];cnt[n]=0}}
   const lsd={};for(const k of BK_LSKEEP){const v=localStorage.getItem('sb_'+k);if(v!=null)lsd[k]=v}
   const head={app:'spotbuch',version:6,exported:new Date().toISOString(),appVersion:VERSION,counts:cnt,files:blobs.length,ls:lsd,stores};
   const parts=[JSON.stringify(head).slice(0,-1),',"blobs":['];let bytes=0;
-  for(const [i,b] of blobs.entries()){const d=await blobToData(b);bytes+=b.size;parts.push((i?',':'')+'{"t":'+JSON.stringify(b.type||'')+',"d":"');parts.push(d.slice(d.indexOf(',')+1));parts.push('"}')}
+  for(const [i,b] of blobs.entries()){const d=await blobToData(b);bytes+=b.size;parts.push(new Blob([(i?',':'')+'{"t":'+JSON.stringify(b.type||'')+',"d":"',d.slice(d.indexOf(',')+1),'"}']))}
   parts.push(']}');let out=new Blob(parts,{type:'application/json'});
-  if(enc){out=await bkEncrypt(out,pw);ls.set('lastEncBk',Date.now())}
-  await deliver(out,`zweistil-backup-${stamp()}${enc?'.zwbk':'.json'}`);ls.set('lastBackup',Date.now());ls.set('chg',0);
-  const sum=['weddings','shoots','tasks','vouchers','fairs','spots'].filter(k=>cnt[k]).map(k=>`${cnt[k]} ${BK_LAB[k]}`).join(', ');
-  toast(`${enc?'Verschlüsseltes ':''}Backup: ${sum}${blobs.length?`, ${blobs.length} Dateien/Fotos`:''} · ${(out.size/1048576).toFixed(1).replace('.',',')} MB`,null,null,8000)}
- catch(e){toast('Backup fehlgeschlagen: '+e.message)}finally{busy(false)}}
+  if(enc)out=await bkEncrypt(out,pw);
+  const sum=['weddings','shoots','tasks','vouchers','fairs','spots'].filter(k=>cnt[k]).map(k=>`${cnt[k]} ${BK_LAB[k]}`).join(', '),info=`${sum}${blobs.length?`, ${blobs.length} Dateien/Fotos`:''} · ${(out.size/1048576).toFixed(1).replace('.',',')} MB`;
+  busy(false);
+  if(!await deliverAsk(out,`zweistil-backup-${stamp()}${enc?'.zwbk':'.json'}`,info)){toast('Backup verworfen – nichts gespeichert');return}
+  if(enc)ls.set('encBkOk',Date.now());ls.set('lastBackup',Date.now());ls.set('chg',0);
+  toast(`${enc?'Verschlüsseltes ':''}Backup: ${info}`,null,null,8000);if(S.view==='home')renderHome();else if(S.view==='settings')renderSettings()}
+ catch(e){toast('Backup fehlgeschlagen: '+e.message,null,null,12000)}finally{busy(false);$('#busy').textContent='Bilder werden verarbeitet …'}}
 async function restoreV6(d){const B=d.blobs||[],cache=new Map();
   const toBlob=async i=>{if(cache.has(i))return cache.get(i);const q=B[i];const b=q?await (await fetch(`data:${q.t||'application/octet-stream'};base64,${q.d}`)).blob():null;cache.set(i,b);return b};
   const un=async v=>{if(v&&typeof v==='object'){if(Array.isArray(v))return Promise.all(v.map(un));if('$bk' in v&&Object.keys(v).length===1)return toBlob(v.$bk);const o={};for(const k of Object.keys(v))o[k]=await un(v[k]);return o}return v};
@@ -2418,7 +2435,7 @@ addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 /* ---------- Bildschirm-Diagnose ---------- */
 const VERSION='2.62.2',APPV='v'+VERSION;
 const CHANGELOG=[
- ['2.62.2','Formulare repariert: „Neu im Netzwerk“ zeigt Beschriftungen wieder über den Feldern, und eingetippter Text ist im Dunkelmodus lesbar. Alle Eingabefelder der App haben jetzt ein gemeinsames Grund-Design, auch in Einstellungen, Aufgaben, Büro, Packliste und Gutscheinen. Eine neue automatische Prüfung findet solche Darstellungsfehler vor jeder Änderung.'],
+ ['2.62.2','Formulare repariert: „Neu im Netzwerk“ zeigt Beschriftungen wieder über den Feldern, und eingetippter Text ist im Dunkelmodus lesbar. Alle Eingabefelder der App haben jetzt ein gemeinsames Grund-Design, auch in Einstellungen, Aufgaben, Büro, Packliste und Gutscheinen. Eine neue automatische Prüfung findet solche Darstellungsfehler vor jeder Änderung. Backup repariert: Auf dem iPhone meldete die App ein fertiges Backup, obwohl nichts gespeichert wurde. Jetzt erscheint ein Fenster mit „Jetzt sichern“, und das Backup gilt erst als erledigt, wenn die Datei übergeben ist. Weil das letzte Datum falsch sein kann, erinnert die App einmal neu.'],
  ['2.62.1','Content: die fertigen Reels stehen jetzt mit Caption und Hashtags im Plan – Weihnachtsgruß (24.12.), Jahresabschluss (29.12.), „Frisch verlobt?“ (5.1.), „Zwei Fotografen, ein Moment“ (12.1.) und „Regen? Kein Drama.“ (19.1.). Drei neue Reel-Ideen liegen im Ideen-Speicher. Posts, die ihr schon selbst geändert habt, bleiben unverändert.'],
  ['2.62.0','Content erweitert: pro Post jetzt Reichweite, Likes, Kommentare, Geteilt, Speicherungen, neue Follower und DMs. Neuer Reiter „Auswertung“ mit Monatszahlen, Format- und Wochentag-Vergleich, Top-Posts und Empfehlungen. „Ideen“ als Speicher für spontane Einfälle, mit einem Tipp in den Plan übernehmen. „Schreiben“ mit eigener Hook-Sammlung, eurem Profil und Schreib-Vorlagen, die Thema und Stimme fertig an Claude übergeben.'],
  ['2.61.0','Neues Menü auf Handy und Tablet: feste Leiste unten mit Heute, Orga, Geld, Kreativ und Suche – die Bereiche sind dort sortiert statt 13 gleichwertiger Kacheln. „Heute“ zeigt oben, was ansteht, darunter nur deine angepinnten Bereiche (Startseite anpassen → Angepinnt); der Rest liegt unter „Alle Bereiche“. Zurück führt in den Bereich, aus dem du kamst. Beim Tippen blendet sich die Leiste aus'],
@@ -5105,7 +5122,7 @@ function orgAlerts(){const t=todayISO(),out=[],dd=d=>days(d),when=n=>n===0?'Heut
   for(const w of S.weds)if(w.portal&&w.portal.coupleAt&&w.portal.coupleAt>(w.portal.seen||0))out.push({hi:false,n:0,txt:`📝 Neue Eingaben im Paar-Portal: ${w.couple||'Hochzeit'}`,og:'wed',id:w.id});
   {const n=typeof belDev==='function'?belDev():0;if(n)out.push({hi:false,n:0,txt:`🧾 ${n} Beleg${n===1?'':'e'} weich${n===1?'t':'en'} von früheren Buchungen ab – prüfen`,og:'belabw',id:''})}
   for(const x of S.tasks)due([x],tcat(x.cat)[1],'task',x.id);
-  {const lb=ls.get('lastEncBk',0),dd2=lb?Math.floor((Date.now()-lb)/864e5):null;if((S.weds.length||S.tasks.length)&&(dd2==null||dd2>=7))out.push({hi:dd2!=null&&dd2>=14,n:-2,txt:dd2==null?'🔒 Noch kein verschlüsseltes Backup in der Cloud – jetzt sichern':`🔒 Letztes verschlüsseltes Backup vor ${dd2} Tagen – jetzt sichern`,og:'bkenc',id:''})}
+  {const lb=ls.get('encBkOk',0),dd2=lb?Math.floor((Date.now()-lb)/864e5):null;if((S.weds.length||S.tasks.length)&&(dd2==null||dd2>=7))out.push({hi:dd2!=null&&dd2>=14,n:-2,txt:dd2==null?'🔒 Noch kein verschlüsseltes Backup in der Cloud – jetzt sichern':`🔒 Letztes verschlüsseltes Backup vor ${dd2} Tagen – jetzt sichern`,og:'bkenc',id:''})}
   if(S.cal&&S.cal.gen&&Date.now()-S.cal.gen>2*864e5)out.push({hi:false,n:-1,txt:`🗓 Kalender-Abgleich vom Mac mini seit ${Math.floor((Date.now()-S.cal.gen)/864e5)} Tagen nicht gelaufen`,og:'calset',id:''});
   for(const w of S.weds)if(bkNeed(w))out.push({hi:true,n:-1,txt:`💾 Bilder von ${w.couple||'der Hochzeit'} noch nicht doppelt gesichert`,og:'wed',id:w.id});
   for(const s of S.shoots)if(!s.wedDay&&bkNeed(s))out.push({hi:true,n:-1,txt:`💾 Bilder vom Shooting ${s.name||''} noch nicht doppelt gesichert`,og:'shoot',id:s.id});
