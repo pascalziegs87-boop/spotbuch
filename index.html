@@ -173,6 +173,8 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wr
 .note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute)}
 .busy{position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-weight:600}
 .busy[hidden]{display:none}
+.csd{display:grid;gap:6px;justify-items:start}.csd>b{font-size:13.5px}.csd>.rl{width:100%}.csd .ex{margin:0}.pf{display:grid;gap:4px}.pf.no img{opacity:.35;filter:grayscale(1)}.pfb{width:100%;justify-content:center;padding:6px 8px;min-height:38px}.pfn{display:block;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfw{margin:0;padding:8px 10px;border-radius:10px;border:1px solid #e0a100;font-size:13.5px}
+.refg>.rf{min-width:0}
 .bkdlg{position:fixed;inset:0;z-index:955;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
 .bkdlg>div{background:var(--panel);color:var(--ink);border-radius:20px;padding:20px;width:100%;max-width:380px;display:grid;gap:12px;box-shadow:var(--shadow)}
 .bkdlg h3{margin:0;font-size:19px;color:var(--ink)}.bkdlg p{margin:0;font-size:14.5px;overflow-wrap:anywhere}.bkdlg .btn{width:100%;justify-content:center}
@@ -910,6 +912,8 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label{touch-a
 <input type="file" id="fSt" accept="image/*" multiple hidden>
 <input type="file" id="fShots" accept="image/*" multiple hidden>
 <input type="file" id="fRefs" accept="image/*" multiple hidden>
+<input type="file" id="fCsd" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="fPf" accept="image/*" multiple hidden>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" hidden></button></div>
 <div class="busy" id="busy" hidden>Bilder werden verarbeitet …</div>
 <input type="file" id="fPhotos" accept="image/*" multiple hidden>
@@ -1976,7 +1980,7 @@ function renderShoot(id,tb){const x=shoot(id);if(!x)return renderShoots();if(tb)
      ${s0&&x.date?`<h3>Wetter am Shooting-Tag</h3><div class="card wx" id="wxShoot"></div>`:''}
      ${S.bz&&x.date&&!x.wedDay?`<h3>Termin & Fahrt</h3>${bzAvailHTML(x.date,x.id,'Am Shooting-Tag',shRng(x))}${bzTripHTML('s',x)}`:''}`,
    geld:()=>`${shMoneyHTML(x)}`,
-   pics:()=>`${x.date&&x.date>todayISO()?`<p class="wpre">Dieser Bereich wird ab dem Shooting-Tag wichtig. Galerie-Link und Freigaben kannst du schon vorher eintragen.</p>`:''}${bkHTML('s',x)}${shGalHTML(x)}${csHTML('s',x)}`};
+   pics:()=>`${x.date&&x.date>todayISO()?`<p class="wpre">Dieser Bereich wird ab dem Shooting-Tag wichtig. Galerie-Link und Freigaben kannst du schon vorher eintragen.</p>`:''}${bkHTML('s',x)}${shGalHTML(x)}${csHTML('s',x)}${pfHTML('s',x)}`};
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.name)}</h2><div class="meta"><span class="tag">${esc(lab(STYPES,x.type))}</span><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(shootStatus(x),SSTAT)}</div></div><button class="ib" data-sh="edit" aria-label="Bearbeiten">${ic('edit')}</button>
     ${x.wedId&&wed(x.wedId)?`<button class="ib" data-og="wed" data-id="${x.wedId}" aria-label="Zurück zur Hochzeit">${ic('back')}</button>`:`<button class="ib" data-sh="list" aria-label="Zurück zu den Shootings">${ic('back')}</button>`}</div></div>
    ${x.wedDay||shootStatus(x)==='abgesagt'?'':stepHTML(SPH,shPhase(x))}
@@ -2433,8 +2437,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.62.2',APPV='v'+VERSION;
+const VERSION='2.63.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.63.0','Freigabe pro Foto: In jeder Hochzeit und jedem Shooting unter „Bilder“ Fotos hochladen und einzeln als frei oder gesperrt markieren. Unter Kreativ und im Büro zeigt „Freigegebene Fotos“ alles, was ihr verwenden dürft, nach Kanal filterbar (Website, Instagram, Blog, Dienstleister, Werbung). Gespeichert wird nur eine kleine Vorschau mit Dateiname. Die Freigabe des Paares lässt sich als Beleg ablegen: Screenshot, Foto oder PDF direkt unter „Veröffentlichung“.'],
  ['2.62.2','Formulare repariert: „Neu im Netzwerk“ zeigt Beschriftungen wieder über den Feldern, und eingetippter Text ist im Dunkelmodus lesbar. Alle Eingabefelder der App haben jetzt ein gemeinsames Grund-Design, auch in Einstellungen, Aufgaben, Büro, Packliste und Gutscheinen. Eine neue automatische Prüfung findet solche Darstellungsfehler vor jeder Änderung. Backup repariert: Auf dem iPhone meldete die App ein fertiges Backup, obwohl nichts gespeichert wurde. Jetzt erscheint ein Fenster mit „Jetzt sichern“, und das Backup gilt erst als erledigt, wenn die Datei übergeben ist. Weil das letzte Datum falsch sein kann, erinnert die App einmal neu.'],
  ['2.62.1','Content: die fertigen Reels stehen jetzt mit Caption und Hashtags im Plan – Weihnachtsgruß (24.12.), Jahresabschluss (29.12.), „Frisch verlobt?“ (5.1.), „Zwei Fotografen, ein Moment“ (12.1.) und „Regen? Kein Drama.“ (19.1.). Drei neue Reel-Ideen liegen im Ideen-Speicher. Posts, die ihr schon selbst geändert habt, bleiben unverändert.'],
  ['2.62.0','Content erweitert: pro Post jetzt Reichweite, Likes, Kommentare, Geteilt, Speicherungen, neue Follower und DMs. Neuer Reiter „Auswertung“ mit Monatszahlen, Format- und Wochentag-Vergleich, Top-Posts und Empfehlungen. „Ideen“ als Speicher für spontane Einfälle, mit einem Tipp in den Plan übernehmen. „Schreiben“ mit eigener Hook-Sammlung, eurem Profil und Schreib-Vorlagen, die Thema und Stimme fertig an Claude übergeben.'],
@@ -3052,7 +3057,7 @@ function renderWed(id,tb){const x=wed(id);if(!x)return renderOrga();if(tb)S.wedT
      ${groups.length?`<h3>Gruppenfotos <span class="sum">${groups.filter(r=>r.done).length} von ${groups.length}</span></h3><div class="card pack">${(x.groups||[]).map((r,i)=>r.t?`<label class="pk ${r.done?'on':''}"><input type="checkbox" data-wl="groups.${i}.done" ${r.done?'checked':''}><span>${esc(r.t)}</span></label>`:'').join('')}</div>`:''}
      ${linked.filter(s=>!s.wedDay).length?`<h3>Weitere Shootings</h3>${linked.filter(s=>!s.wedDay).map(s=>orgRow(orgItems().find(i=>i.k==='s'&&i.id===s.id))).join('')}`:''}
      ${[places,todos,contacts,groups,tl].every(a=>!a.length)&&!(S.bz&&x.date)?`<div class="empty static">${ic('cal')}<b>Noch nichts geplant</b><span>Orte, Ablauf, Kontakte, Aufgaben und Gruppenfotos trägst du unter „Bearbeiten“ ein.</span></div>`:''}`,
-   pics:()=>`${x.date&&x.date>t?`<p class="wpre">Dieser Bereich wird ab dem Hochzeitstag wichtig. Galerie-Link und Freigaben kannst du schon vorher eintragen.</p>`:''}${bkHTML('w',x)}${galHTML(x)}${careCard(x)}${csHTML('w',x)}${nachHTML(x)}`,
+   pics:()=>`${x.date&&x.date>t?`<p class="wpre">Dieser Bereich wird ab dem Hochzeitstag wichtig. Galerie-Link und Freigaben kannst du schon vorher eintragen.</p>`:''}${bkHTML('w',x)}${galHTML(x)}${careCard(x)}${csHTML('w',x)}${pfHTML('w',x)}${nachHTML(x)}`,
    docs:()=>`<h3>Dateien</h3>${(x.docs||[]).length?`<div class="card rl">${wDocsHTML(x)}</div>`:'<p class="ex">Noch keine Dateien. Angebote, Verträge und Rechnungen erscheinen hier automatisch.</p>'}<div class="vupb"><label class="btn sm">${ic('share')} Datei hochladen<input type="file" class="vdocin" data-kind="dok" accept="application/pdf,image/*,.doc,.docx" hidden></label></div>`};
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(x.couple||'Hochzeit ohne Namen')}</h2><div class="meta"><span>${x.date?fmtD(x.date)+' · '+cd(x.date):'Noch kein Datum'}</span>${stChip(x.status||'anfrage',WSTAT)}</div></div><button class="ib" data-og="wedit" aria-label="Bearbeiten">${ic('edit')}</button><button class="ib" data-og="back" aria-label="Zurück">${ic('back')}</button></div>
    ${wStepHTML(x)}
@@ -3451,6 +3456,7 @@ function csHTML(k,x){const c=csOf(x),[sl,sc]=csState(x);
    <div class="csl">${CS_USE.map(([u,l])=>{const v=c[u];return `<button type="button" class="csb ${v===true?'ok':v===false?'no':''}" data-cs="${u}" data-k="${k}" data-id="${x.id}" ${c.rev?'disabled':''}><i>${v===true?'✓':v===false?'✕':'?'}</i>${l}</button>`}).join('')}</div>
    <div class="tkirg"><label>Eingeholt per<select data-csf="via" data-k="${k}" data-id="${x.id}"><option value="">–</option>${CS_VIA.map(v=>`<option ${c.via===v?'selected':''}>${v}</option>`).join('')}</select></label><label>am<input type="date" data-csf="date" data-k="${k}" data-id="${x.id}" value="${c.date||''}"></label></div>
    <label class="csn">Einschränkungen / Notiz<input type="text" data-csf="note" data-k="${k}" data-id="${x.id}" value="${esc(c.note||'')}" placeholder="z. B. keine Kinder zeigen, Gesichter nur von hinten"></label>
+   <div class="csd"><b>Beleg der Freigabe</b>${(c.docs||[]).length?`<div class="rl">${c.docs.map(d=>`<div class="rp vdoc"><div><b>${esc(d.name)}</b><span>gespeichert am ${fmtD(d.at)}</span></div><span class="vdb"><button type="button" class="mini mapb" data-csd="open" data-d="${d.id}" data-k="${k}" data-id="${x.id}">Öffnen</button><button type="button" class="mini" data-csd="del" data-d="${d.id}" data-k="${k}" data-id="${x.id}" aria-label="Beleg entfernen">${ic('x')}</button></span></div>`).join('')}</div>`:'<p class="ex">Noch kein Beleg. Zum Beispiel Screenshot der WhatsApp, Mail als PDF oder unterschriebenes Formular.</p>'}<button type="button" class="btn sm" data-csd="add" data-k="${k}" data-id="${x.id}">${ic('plus')} Beleg hinzufügen</button></div>
    <div class="vadd">${c.rev?`<span class="ex">Widerrufen am ${fmtD(c.rev)} – Bilder entfernen.</span><button type="button" class="lnk" data-cs="unrev" data-k="${k}" data-id="${x.id}">Widerruf zurücknehmen</button>`:`<button type="button" class="lnk dng" data-cs="rev" data-k="${k}" data-id="${x.id}">Einwilligung widerrufen</button>`}</div></div>`}
 const BK_STEPS=[['read','Karten ausgelesen','Alle Speicherkarten auf den Rechner kopiert'],['copy2','Zweite Kopie','Auf externe SSD/Festplatte gesichert'],['nas','Auf dem NAS','Im Ordner der Hochzeit / des Shootings'],['check','Vollständig geprüft','Anzahl Dateien verglichen, Stichproben geöffnet'],['fmt','Karten formatiert','Erst wenn alles oben erledigt ist']];
 const bkOf=x=>x.bak||{};
@@ -3478,7 +3484,61 @@ body.addEventListener('change',async e=>{const t=e.target,f=t.dataset.csf||t.dat
   if(t.dataset.csf){x.consent=x.consent||{};x.consent[f]=t.value}else{x.bak=x.bak||{};x.bak[f]=t.value}await save(x)});
 function csOverviewHTML(){const L=[...S.weds.filter(w=>!['anfrage','angebot','abgesagt'].includes(w.status||'anfrage')).map(w=>['w',w,'💍 '+(w.couple||'Hochzeit')]),...S.shoots.filter(s=>!s.wedDay&&!['anfrage','abgesagt'].includes(shootStatus(s))).map(s=>['s',s,'📷 '+(s.name||'Shooting')])].sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''));
   if(!L.length)return '';const ok=L.filter(([,x])=>csState(x)[0]==='alles erlaubt').length;
-  return `<details class="bzs" data-bzs="cs" ${(S.bzOpen||{}).cs?'open':''}><summary><b>📣 Portfolio-Freigaben</b><small>${ok} von ${L.length} dürfen komplett gezeigt werden</small></summary><div class="bzb"><p class="ex">Vor dem Posten nachsehen: Was darf von welchem Paar wohin? Festgelegt wird es bei der jeweiligen Hochzeit bzw. dem Shooting.</p><div class="card rl">${L.map(([k,x,t])=>{const [sl,sc]=csState(x),c=csOf(x);return `<div class="rp"><div><b>${esc(t)}</b><span>${x.date?fmtD(x.date)+' · ':''}<span style="color:${sc}">${sl}</span>${c.note?' · '+esc(c.note):''}</span></div><span class="csmini">${CS_USE.map(([u,l])=>`<i class="${c.rev?'no':c[u]===true?'ok':c[u]===false?'no':''}" title="${l}">${{web:'W',social:'I',blog:'B',vendor:'D',print:'M'}[u]}</i>`).join('')}</span><button class="mini mapb" data-og="${k==='w'?'wed':'shoot'}" data-id="${x.id}">›</button></div>`}).join('')}</div></div></details>`}
+  return `<details class="bzs" data-bzs="cs" ${(S.bzOpen||{}).cs?'open':''}><summary><b>📣 Portfolio-Freigaben</b><small>${ok} von ${L.length} dürfen komplett gezeigt werden</small></summary><div class="bzb"><p class="ex">Vor dem Posten nachsehen: Was darf von welchem Paar wohin? Festgelegt wird es bei der jeweiligen Hochzeit bzw. dem Shooting.</p><button type="button" class="btn" data-pf="list" style="margin-bottom:8px">${ic('img')} Freigegebene Fotos ansehen</button><div class="card rl">${L.map(([k,x,t])=>{const [sl,sc]=csState(x),c=csOf(x);return `<div class="rp"><div><b>${esc(t)}</b><span>${x.date?fmtD(x.date)+' · ':''}<span style="color:${sc}">${sl}</span>${c.note?' · '+esc(c.note):''}</span></div><span class="csmini">${CS_USE.map(([u,l])=>`<i class="${c.rev?'no':c[u]===true?'ok':c[u]===false?'no':''}" title="${l}">${{web:'W',social:'I',blog:'B',vendor:'D',print:'M'}[u]}</i>`).join('')}</span><button class="mini mapb" data-og="${k==='w'?'wed':'shoot'}" data-id="${x.id}">›</button></div>`}).join('')}</div></div></details>`}
+
+/* ---------- Freigabe pro Foto: kleine Vorschaubilder je Hochzeit/Shooting (x.pf), Status ok = darf gezeigt werden, no = gesperrt, leer = offen ---------- */
+const PF_ST={ok:['Frei','✓'],no:['Gesperrt','✕'],'':['Offen','?']};
+const pfN=(x,s)=>(x.pf||[]).filter(p=>(p.st||'')===s).length;
+const pfChan=x=>{const c=csOf(x);return c.rev?[]:CS_USE.filter(([k])=>c[k]===true)};
+function pfHTML(k,x){const L=x.pf||[],F=S.pfF||'',at=`data-k="${k}" data-id="${x.id}"`,ch=pfChan(x),V=L.filter(p=>!F||(p.st||'offen')===F),n={ok:pfN(x,'ok'),no:pfN(x,'no'),offen:pfN(x,'')};
+  return `<div class="card csc"><div class="bzavh"><b>🖼 Welche Fotos dürft ihr zeigen?</b><span>${L.length?`${n.ok} von ${L.length} frei`:''}</span></div>
+   ${L.length?`<p class="ex" style="margin:2px 0 6px">Knopf unter dem Foto wechselt: offen → ✓ frei → ✕ gesperrt. Antippen des Fotos zeigt es groß.</p>
+   ${n.ok&&!ch.length?`<p class="pfw">${csOf(x).rev?'Die Einwilligung ist widerrufen – kein Foto verwenden.':'Oben unter „Veröffentlichung“ ist noch kein Kanal erlaubt. Bis dahin tauchen die Fotos nicht in der Übersicht auf.'}</p>`:''}
+   <div class="belt">${[['','Alle',L.length],['ok','Frei',n.ok],['no','Gesperrt',n.no],['offen','Offen',n.offen]].map(([f,l,c])=>`<button type="button" class="chip ${F===f?'on':''}" data-pf="f" data-f="${f}" ${at}>${l} <b>${c}</b></button>`).join('')}</div>
+   ${V.length?`<div class="refg pfg">${V.map(p=>{const [l,i]=PF_ST[p.st||''];return `<div class="rf pf ${p.st||''}"><button type="button" data-pf="open" data-p="${p.id}" ${at}><img src="${url(p,'f')}" alt="${esc(p.name||'Foto')}" loading="lazy"></button><button type="button" class="mini rfx" data-pf="del" data-p="${p.id}" ${at} aria-label="Foto entfernen">${ic('x')}</button><button type="button" class="csb pfb ${p.st||''}" data-pf="st" data-p="${p.id}" ${at}><i>${i}</i>${l}</button></div>`}).join('')}</div>`:'<p class="ex">Keine Fotos mit diesem Status.</p>'}
+   ${n.offen?`<div class="vadd"><button type="button" class="lnk" data-pf="all" ${at}>${n.offen===1?"Das offene Foto":`Alle ${n.offen} offenen`} freigeben</button></div>`:''}`
+   :'<p class="ex" style="margin:2px 0 6px">Lade die Bilder hoch, die fürs Portfolio infrage kommen, und markiere jedes als frei oder gesperrt. Gespeichert wird nur eine kleine Vorschau mit Dateiname, nicht das Original.</p>'}
+   <button type="button" class="btn" data-pf="add" ${at}>${ic('plus')} Fotos hinzufügen</button></div>`}
+/* Beleg der Paar-Freigabe: Datei bleibt im Original (nicht verkleinert), liegt in x.consent.docs und läuft mit Sync und Backup mit */
+$('#fCsd').onchange=async e=>{const fs=[...e.target.files],T=S.csT;e.target.value='';if(!T||!fs.length)return;const [x,save,show]=csEnt(T.k,T.id);if(!x)return;const add=[];
+  for(const f of fs){if(f.size>40e6){toast(`${f.name} ist zu groß (max. 40 MB)`);continue}add.push({id:uid(),name:f.name||'Beleg',mime:f.type||'application/octet-stream',blob:new Blob([await f.arrayBuffer()],{type:f.type}),at:todayISO()})}
+  if(!add.length)return;x.consent=x.consent||{};x.consent.docs=[...(x.consent.docs||[]),...add];await save(x);csRe(show);toast(add.length>1?`${add.length} Belege gespeichert`:'Beleg gespeichert')};
+body.addEventListener('click',async e=>{const b=e.target.closest('[data-csd]');if(!b)return;const [x,save,show]=csEnt(b.dataset.k,b.dataset.id);if(!x)return;const a=b.dataset.csd;
+  if(a==='add'){S.csT={k:b.dataset.k,id:x.id};return $('#fCsd').click()}
+  const D=(x.consent||{}).docs||[],d=D.find(q=>q.id===b.dataset.d);if(!d)return;
+  if(a==='open')return tkOpenFile(d);
+  if(a==='del'&&confirm(`Beleg „${d.name}“ entfernen?`)){x.consent.docs=D.filter(q=>q!==d);await save(x);csRe(show);toast('Beleg entfernt','Rückgängig',async()=>{x.consent.docs=[...(x.consent.docs||[]),d];await save(x);csRe(show)},6000)}});
+async function pfPrev(file){const u=URL.createObjectURL(file);try{const img=new Image();img.src=u;await img.decode();const r=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(res=>c.toBlob(res,'image/jpeg',.76))}catch(e){return null}finally{URL.revokeObjectURL(u)}}
+$('#fPf').onchange=async e=>{const fs=[...e.target.files],T=S.pfT;e.target.value='';if(!T||!fs.length)return;busy(true);let add=[],bad=0,dup=0;
+  try{const has=new Set(((csEnt(T.k,T.id)[0]||{}).pf||[]).map(p=>p.name+'|'+p.sz));
+    for(const f of fs){if(has.has(f.name+'|'+f.size)){dup++;continue}const b=await pfPrev(f);if(!b){bad++;continue}has.add(f.name+'|'+f.size);add.push({id:uid(),name:f.name,sz:f.size,blob:b,st:'',created:Date.now()})}
+    const [x,save,show]=csEnt(T.k,T.id);if(!x)return;
+    if(add.length){x.pf=[...(x.pf||[]),...add];await save(x);S.pfF='';csRe(show)}
+    toast([add.length?`${add.length} Foto${add.length===1?'':'s'} hinzugefügt`:'',dup?`${dup} schon vorhanden`:'',bad?`${bad} nicht lesbar`:''].filter(Boolean).join(' · '))}
+  catch(err){toast('Fotos konnten nicht gespeichert werden: '+err.message,null,null,8000)}finally{busy(false)}};
+body.addEventListener('click',async e=>{const b=e.target.closest('[data-pf]');if(!b)return;const a=b.dataset.pf;
+  if(a==='list'){S.pfBack=S.view;return renderPf()}
+  if(a==='back')return S.pfBack==='buero'?renderBuero():renderHub('kreativ');
+  if(a==='ch'){S.pfC=b.dataset.c;return csRe(renderPf)}
+  const [x,save,show]=csEnt(b.dataset.k,b.dataset.id);if(!x)return;
+  if(a==='go')return b.dataset.k==='w'?renderWed(x.id,'pics'):renderShoot(x.id,'pics');
+  if(a==='add'){S.pfT={k:b.dataset.k,id:x.id};return $('#fPf').click()}
+  if(a==='f'){S.pfF=b.dataset.f;return csRe(show)}
+  const L=x.pf||[],p=L.find(q=>q.id===b.dataset.p);
+  if(a==='open'){const V=S.view==='pf'?L.filter(q=>q.st==='ok'):L;return openLB(V.map(q=>({id:q.id,blob:q.blob,exif:{},caption:[q.name,PF_ST[q.st||''][0]].filter(Boolean).join(' · ')})),Math.max(0,V.indexOf(p)))}
+  if(a==='st'&&p)p.st=!p.st?'ok':p.st==='ok'?'no':'';
+  else if(a==='all')L.forEach(q=>{if(!q.st)q.st='ok'});
+  else if(a==='del'&&p){if(!confirm('Vorschau aus der Liste entfernen? Das Original bleibt unberührt.'))return;x.pf=L.filter(q=>q!==p);resetUrl(p.id)}
+  else return;
+  await save(x);csRe(show)});
+const pfAll=()=>[...S.weds.map(x=>['w',x,x.couple||'Hochzeit']),...S.shoots.map(x=>['s',x,x.name||'Shooting'])].filter(([,x])=>pfN(x,'ok')).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''));
+function renderPf(){S.view='pf';const C=S.pfC||'',A=pfAll(),L=A.filter(([,x])=>pfChan(x).some(([k])=>!C||k===C)),W=A.filter(([,x])=>!pfChan(x).length),n=L.reduce((s,[,x])=>s+pfN(x,'ok'),0);
+  showSheet(`<div class="hd"><div style="flex:1"><h2>Freigegebene Fotos</h2><div class="meta"><span>${n} Foto${n===1?'':'s'}${C?' für '+esc(CS_USE.find(u=>u[0]===C)[1]):''}</span></div></div><button class="ib" data-pf="back" aria-label="Zurück">${ic('back')}</button></div>
+   <p class="ex">Hier stehen nur Fotos, die ihr als „frei“ markiert habt und bei denen das Paar mindestens einen Kanal erlaubt hat.</p>
+   <div class="belt">${[['','Alle'],...CS_USE].map(([k,l])=>`<button type="button" class="chip ${C===k?'on':''}" data-pf="ch" data-c="${k}">${esc(l)}</button>`).join('')}</div>
+   ${L.map(([k,x,t])=>`<h3>${esc(t)}<button class="lnk h3l" data-pf="go" data-k="${k}" data-id="${x.id}">Öffnen ›</button></h3><p class="ex">Erlaubt: ${pfChan(x).map(([,l])=>esc(l)).join(', ')}${csOf(x).note?`<br><b>Beachten:</b> ${esc(csOf(x).note)}`:''}<br>${(csOf(x).docs||[]).length?'📎 Beleg gespeichert':'Kein Beleg gespeichert'}</p>
+    <div class="refg">${x.pf.filter(p=>p.st==='ok').map(p=>`<div class="rf"><button type="button" data-pf="open" data-p="${p.id}" data-k="${k}" data-id="${x.id}"><img src="${url(p,'f')}" alt="${esc(p.name||'Foto')}" loading="lazy"></button><small class="pfn">${esc(p.name||'')}</small></div>`).join('')}</div>`).join('')||`<div class="empty static">${ic('img')}<b>Noch keine Fotos</b><span>Öffne eine Hochzeit oder ein Shooting, geh auf „Bilder“ und markiere dort Fotos als frei.</span></div>`}
+   ${W.length?`<h3>Freigabe des Paares fehlt</h3><div class="card rl">${W.map(([k,x,t])=>`<div class="rp"><div><b>${esc(t)}</b><span>${pfN(x,'ok')} Foto${pfN(x,'ok')===1?'':'s'} markiert · ${csState(x)[0]}</span></div><button class="mini mapb" data-pf="go" data-k="${k}" data-id="${x.id}" aria-label="Öffnen">›</button></div>`).join('')}</div>`:''}`,true)}
 
 /* ---------- Büro: Zeitbudget, Steuer-Rücklage, Fahrtenbuch, Ausrüstung, Verfügbarkeit ---------- */
 Object.assign(IC,{brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'});
@@ -5063,7 +5123,7 @@ function renderHub(k){const H=HUBS[k];if(!H)return renderHome();S.view='hub';S.h
   const opS=()=>{try{if(!pkOn())return 'Papierkram verbinden';return S.bzOPd?bzOPsum():'Offene & überfällige Rechnungen'}catch(e){return 'Offene & überfällige Rechnungen'}};
   const row=t=>{const d=HTILES.find(x=>x[0]===t),x=HUBX[t],icn=d?d[1]:x[0],col=d?d[2]:x[1],lab=d?d[3]:x[2],sb=t==='op'?opS():sub[t]||'';let bd=0;try{bd=t==='belege'&&pkOn()?belOpen():0}catch(e){}
     return `<button type="button" class="hubr" data-hm="${t}" style="--mc:${col}"><span class="mi sm">${ic(icn)}</span><span class="hubt"><b>${esc(lab)}</b><small>${esc(sb)}</small></span>${bd?`<i class="mb">${bd}</i>`:''}${ic('chev')}</button>`};
-  const top=k==='geld'?(pkOn()?pkYearHTML():''):`<div class="hubq"><button class="btn" data-hq="spot">${ic('pin')} Spot hier speichern</button><button class="btn" data-hq="map">${ic('pin')} Karte</button></div>`;
+  const top=k==='geld'?(pkOn()?pkYearHTML():''):`<div class="hubq"><button class="btn" data-hq="spot">${ic('pin')} Spot hier speichern</button><button class="btn" data-hq="map">${ic('pin')} Karte</button><button class="btn" data-pf="list">${ic('img')} Freigegebene Fotos</button></div>`;
   showSheet(`<div class="hd"><button class="ib" data-act="close" aria-label="Schließen">${ic('back')}</button><div style="flex:1"><h2>${H[0]}</h2></div><button class="ib" data-hset aria-label="Einstellungen">${ic('gear')}</button></div>
    <div class="hubl">${H[3].map(row).join('')}</div>${top}`,true);
   if(k==='geld'&&pkOn()&&typeof bzOP==='function'&&!S.bzOPd)Promise.resolve(bzOP()).then(()=>{if(S.view==='hub'&&S.hubK==='geld'){const sc=body.scrollTop;renderHub('geld');body.scrollTop=sc}}).catch(()=>{})}
