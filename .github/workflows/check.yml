@@ -28,8 +28,9 @@ jobs:
           if [ "${NEW%.*}" != "${OLD%.*}" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "full=1" >> $GITHUB_OUTPUT; fi
       - name: Formular-Prüfung (Felder und Beschriftungen auf allen Bildschirmen)
         run: |
-          pip install playwright==1.* && python -m playwright install --with-deps chromium
+          pip install playwright==1.* cryptography && python -m playwright install --with-deps chromium
           python tests/smoke.py --formulare
+          python tests/backup.py
       - name: Smoke-Test (alle Bildschirme durchklicken)
         if: steps.v.outputs.full == '1'
         run: python tests/smoke.py --full

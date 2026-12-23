@@ -8,6 +8,7 @@ Single-File-PWA (`index.html` + `sw.js`), gehostet über GitHub Pages. Bei jeder
 - **Bevor eine neue Funktion gebaut wird, und vor jedem Push:** `python3 tests/smoke.py --formulare` (ca. 2 Min., ohne Klicks).
   Prüft auf allen Bildschirmen (hell und dunkel), ob Felder im weißen Browser-Look erscheinen oder Beschriftungen neben statt über dem Feld stehen.
   Meldet sie `FORMULAR`, erst das beheben, dann die neue Funktion bauen. Formulare immer in `<div class="f"><section class="grp">…` setzen.
+- **Änderungen an Backup, Teilen oder Speichern:** `python3 tests/backup.py` (stellt die iPhone-Regel nach, dass Teilen nur direkt nach einem Tipp geht).
 - **Größerer Versionssprung** (Minor/Major, z. B. 2.40.x → 2.41.0): zusätzlich vor dem Push
   `python3 tests/smoke.py --full` – öffnet alle Hauptbildschirme mit Testdaten (hell 390 px, dunkel 360 px, Tablet 1024 px),
   klickt alle ungefährlichen Buttons, meldet JS-Fehler und seitlich überstehende Elemente. Lokal ggf. `CHROME=/usr/bin/google-chrome`.

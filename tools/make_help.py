@@ -216,7 +216,7 @@ story += TABLE([['Sicherung', 'Wo', 'Wie oft', 'Wie'],
                 ['Verschlüsseltes Backup (.zwbk)', 'iCloud Drive', 'wöchentlich', 'Einstellungen → Backup & Export → „Verschlüsselt sichern“; App erinnert nach 7 Tagen'],
                 ['Unverschlüsseltes Backup (.json)', 'nach Wahl', 'bei Bedarf', 'Einstellungen → Backup & Export']], [44, 28, 27, 71])
 story += [H2('Verschlüsselt sichern')]
-story += N('Einstellungen → Backup & Export → <b>„Verschlüsselt sichern (.zwbk)“</b>.', 'Beim ersten Mal ein Passwort festlegen. Es bleibt nur auf diesem Gerät und steckt nie im Backup.', '„In Dateien sichern“ → iCloud Drive → Ordner „Zweistil-Backups“.')
+story += N('Einstellungen → Backup & Export → <b>„Verschlüsselt sichern (.zwbk)“</b>.', 'Beim ersten Mal ein Passwort festlegen. Es bleibt nur auf diesem Gerät und steckt nie im Backup.', 'Wenn „Backup ist bereit“ erscheint: <b>„Jetzt sichern“</b> → „In Dateien sichern“ → iCloud Drive → Ordner „Zweistil-Backups“.')
 story += [TIP('Ohne Passwort kann niemand die Datei lesen – auch ihr nicht. Passwort in den Passwort-Manager und auf Papier ins Notfall-Kuvert.', 'Wichtig', colors.HexColor('#B3402C'))]
 story += [H2('Was im Backup steckt')]
 story += [P('Alles aus der App: Spots und Fotos, Posen, Shootings, Hochzeiten mit Verträgen, Unterschriften und Dokumenten, Rechnungs-PDFs, Messen, Aufgaben mit Anhängen, Gutscheine, Ausrüstung und Einstellungen. Nicht enthalten: der Sync-Schlüssel und alles, was nur auf dem NAS liegt (Belege-Eingang, Papierkram-Zugang).')]
