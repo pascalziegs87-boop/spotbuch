@@ -169,7 +169,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wr
 /* Toast */
 #toast{position:fixed;left:50%;top:calc(var(--st) + 118px);transform:translate(-50%,-12px);opacity:0;z-index:950;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);transition:.2s;pointer-events:none;box-shadow:var(--shadow)}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toast button{border:0;background:none;color:var(--gold);font-weight:700;padding:4px}
+#toastT{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}#toast button{flex:none;border:0;background:none;color:var(--gold);font-weight:700;padding:4px}
 .note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute)}
 .busy{position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-weight:600}
 .busy[hidden]{display:none}
@@ -368,7 +368,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wr
 .csn textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card,#fff));color:var(--ink);font:inherit;font-size:16px;font-weight:400}
 .frsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}.frsel b{flex:1 1 100%}.frgh{display:flex;flex-direction:column;align-items:flex-start;margin-top:14px}.frgh .lnk{padding:0;margin:0;font-size:16px;color:var(--ink)}.frgh small{color:var(--mute);font-size:13px}.frgh i{font-style:normal;font-weight:650}.frp.no img{opacity:.35;filter:grayscale(1)}.frok{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2f8f6a;color:#fff}.frok .i{width:18px;height:18px}.frp [aria-pressed=true]{outline:3px solid #2f8f6a;outline-offset:-3px}
 .frf{margin-top:12px;padding-top:2px}.frg .tkaf{min-width:0;position:relative}.frg .tkaf small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.frsc{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0;background:var(--soft);border-radius:14px}.frsc button{border:0;background:none;color:var(--mute);border-radius:11px;padding:10px 6px;font-size:14px;font-weight:600}.frsc button.on{background:var(--accent,#e2553a);color:#fff}.frwarn{margin:10px 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#d64545 14%,transparent);color:var(--ink);font-weight:600}
+.frsolo{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);text-align:left}.frsolo span{flex:1;min-width:0;display:grid}.frsolo small,.frhit small{color:var(--mute);font-size:13px}.frhit{display:grid;gap:8px}.frhit>div{display:grid}.frinv{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.frinv:last-child{border-bottom:0}.frsc{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0;background:var(--soft);border-radius:14px}.frsc button{border:0;background:none;color:var(--mute);border-radius:11px;padding:10px 6px;font-size:14px;font-weight:600}.frsc button.on{background:var(--accent,#e2553a);color:#fff}.frwarn{margin:10px 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#d64545 14%,transparent);color:var(--ink);font-weight:600}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
 .pc{position:relative;border:2px solid transparent;background:var(--soft);border-radius:16px;padding:6px 6px 10px;text-align:left;display:grid;gap:6px;color:var(--ink)}
 .pc b{font-size:14px;line-height:1.25;padding:0 4px}
@@ -2440,8 +2440,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.63.1',APPV='v'+VERSION;
+const VERSION='2.64.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.64.0','Bildfreigaben gehören jetzt zum Auftrag: Eine Freigabe ohne Auftrag lässt sich mit einer Hochzeit oder einem Shooting in der App verbinden, Bilder, Nachweis und Einstellungen ziehen mit um. Gibt es den Auftrag noch nicht in der App, legt ihr ihn aus den vorhandenen Papierkram-Rechnungen des Kunden an, die Rechnungen sind dann gleich verknüpft. Passende Aufträge schlägt die App nach Name und Datum vor. In der Freigabe stehen jetzt auch die Papierkram-Rechnungen des Auftrags, neuer Filter „Ohne Auftrag“. In Papierkram wird dabei nichts verändert.'],
  ['2.63.1','Formulare repariert: „Neu im Netzwerk“ zeigt Beschriftungen wieder über den Feldern, und eingetippter Text ist im Dunkelmodus lesbar. Alle Eingabefelder der App haben jetzt ein gemeinsames Grund-Design, auch in Einstellungen, Aufgaben, Büro, Packliste und Gutscheinen. Eine neue automatische Prüfung findet solche Darstellungsfehler vor jeder Änderung. Backup repariert: Auf dem iPhone meldete die App ein fertiges Backup, obwohl nichts gespeichert wurde. Jetzt erscheint ein Fenster mit „Jetzt sichern“, und das Backup gilt erst als erledigt, wenn die Datei übergeben ist. Weil das letzte Datum falsch sein kann, erinnert die App einmal neu.'],
  ['2.63.0','Neu: Bereich „Bildfreigaben“ unter Kreativ. Pro Paar legt ihr die freigegebenen Bilder und die schriftliche Freigabe ab (Screenshot, Foto, PDF oder kopierter Text) und stellt ein, ob die Freigabe für alle oder nur für ausgewählte Bilder gilt. Dazu ein fertiger Text zum Anfragen der Freigabe. „Alle Bilder“ zeigt eine Galerie über alle Paare, aus der ihr mehrere Bilder auf einmal teilen oder sichern könnt. Auch Paare ohne Auftrag in der App lassen sich anlegen. Alles läuft über den NAS-Sync und ist im Backup enthalten. Behoben: Shootings ohne zugeordneten Spot ließen sich nicht bearbeiten.'],
  ['2.62.2','Content: die vier Sonntage im Januar (10., 17., 24. und 31.1.) sind jetzt Themen-Karussells statt Einzelbildern (nicht fotogen, First Look, Paarshooting, Valentinstag), mit neuen Captions. Beim Jahresabschluss (29.12.) steht jetzt die aktuelle Videodatei. Posts, die ihr schon selbst geändert habt, bleiben unverändert.'],
@@ -3499,8 +3500,8 @@ const frDocs=x=>csOf(x).docs||[];
 const frProof=x=>frDocs(x).length>0||!!String(csOf(x).txt||'').trim();
 const frName=(k,x)=>(k==='w'?x.couple:x.name)||(k==='w'?'Hochzeit':'Ohne Namen');
 const frSum=(k,x)=>{const n=frPics(k,x.id).length;return n?` (${n})`:''};
-const frFind=()=>{const q=(S.frQ||'').trim().toLowerCase(),f=S.frF||'';return frAll().filter(([k,x])=>{const st=frState(x);if(q&&!frName(k,x).toLowerCase().includes(q))return false;return !f||(f==='ohne'?(st==='ok'||st==='only')&&!frProof(x):st===f)})};
-const FR_F=[['','Alle'],['ok','Freigegeben'],['only','Nur ausgewählte'],['offen','Nicht geklärt'],['ohne','Nachweis fehlt'],['no','Gesperrt']];
+const frFind=()=>{const q=(S.frQ||'').trim().toLowerCase(),f=S.frF||'';return frAll().filter(([k,x])=>{const st=frState(x);if(q&&!frName(k,x).toLowerCase().includes(q))return false;return !f||(f==='solo'?k==='f':f==='ohne'?(st==='ok'||st==='only')&&!frProof(x):st===f)})};
+const FR_F=[['','Alle'],['ok','Freigegeben'],['only','Nur ausgewählte'],['offen','Nicht geklärt'],['ohne','Nachweis fehlt'],['solo','Ohne Auftrag'],['no','Gesperrt']];
 function frState(x){const t=csState(x)[0];return t==='widerrufen'||t==='keine Veröffentlichung'?'no':t==='nicht geklärt'?'offen':csOf(x).only?'only':'ok'}
 function frAll(){return [...S.weds.filter(w=>!['anfrage','angebot','abgesagt'].includes(w.status||'anfrage')).map(x=>['w',x]),...S.shoots.filter(x=>!x.wedDay&&!['anfrage','abgesagt'].includes(shootStatus(x))).map(x=>['s',x]),...(S.csf||[]).map(x=>['f',x])].sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||''))}
 function frGal(L){const G=L.map(([k,x])=>[k,x,frPics(k,x.id)]).filter(g=>g[2].length),sel=S.frSel;
@@ -3522,6 +3523,7 @@ function renderFrei(){S.view='frei';const lost=frLost();
    <div class="frsc" role="group" aria-label="Ansicht"><button type="button" class="${S.frV==='bilder'?'':'on'}" aria-pressed="${S.frV!=='bilder'}" data-fr="v" data-v="paare">Paare</button><button type="button" class="${S.frV==='bilder'?'on':''}" aria-pressed="${S.frV==='bilder'}" data-fr="v" data-v="bilder">Alle Bilder</button></div>
    <div class="f"><input type="search" id="frQ" value="${esc(S.frQ||'')}" placeholder="Paar suchen" aria-label="Paar suchen"></div>
    <div class="belt frf">${FR_F.map(([k,l])=>`<button type="button" class="chip ${(S.frF||'')===k?'on':''}" data-fr="f" data-v="${k}">${l}</button>`).join('')}</div>
+   ${S.csf.length&&S.frF!=='solo'?`<button type="button" class="frsolo" data-fr="f" data-v="solo"><span><b>${S.csf.length===1?'1 Freigabe':S.csf.length+' Freigaben'} ohne Auftrag</b><small>Mit Auftrag und Papierkram verbinden</small></span>${ic('chev')}</button>`:''}
    <div id="frL">${frList()}</div>
    ${lost.length?`<div class="card"><b>Bilder ohne Auftrag</b><p class="ex">${lost.length===1?'1 Bild gehört':lost.length+' Bilder gehören'} zu einem gelöschten Auftrag (${esc([...new Set(lost.map(p=>p.nm||'unbekannt'))].join(', '))}).</p><button type="button" class="btn sm" data-fr="lost">Bilder löschen</button></div>`:''}
    ${ogFab('data-fr="new"','Paar anlegen','#2b8a8a')}`,true)}
@@ -3530,6 +3532,7 @@ function frAsk(k,x){const w={w:'eurer Hochzeit',s:'eurem Shooting',f:'euch'}[k];
 function renderFreiItem(k,id){const x=csEnt(k,id)[0];if(!x)return renderFrei();S.view='freiItem';S.frK=k;S.frId=id;const c=csOf(x),P=frPics(k,id),D=frDocs(x),st=frState(x);
   showSheet(`<div class="hd"><button type="button" class="ib pback" data-fr="back">${ic('back')}<span>Bildfreigaben</span></button><div style="flex:1"></div>${k==='f'?'':`<button type="button" class="btn sm" data-og="${k==='w'?'wed':'shoot'}" data-id="${esc(id)}">Zum Auftrag</button>`}</div>
    ${k==='f'?`<div class="f"><label>Name<input type="text" data-frx="name" value="${esc(x.name||'')}" placeholder="z. B. Vornamen des Paares"></label><label>Datum<input type="date" data-frx="date" value="${x.date||''}"></label></div>`:`<h2 style="margin:4px 0">${esc(frName(k,x))}</h2><p class="ex" style="margin:0 0 10px">${x.date?fmtD(x.date):'Noch ohne Datum'}</p>`}
+   ${frJobHTML(k,x)}
    ${st==='no'&&P.length?`<p class="frwarn">Hier ist nichts freigegeben. Die ${P.length===1?'abgelegte Datei':P.length+' abgelegten Bilder'} bitte nicht posten.</p>`:''}
    <h3>Freigegebene Bilder${P.length?` (${P.length})`:''}</h3>
    ${P.length?`<div class="frg">${P.map(p=>`<div class="frp"><button type="button" data-fr="view" data-id="${p.id}" aria-label="${esc(p.name||'Bild')} öffnen"><img src="${url(p,'t')}" alt="" loading="lazy"></button><button type="button" class="tkatd" data-fr="pdel" data-id="${p.id}" aria-label="Bild entfernen">${ic('x')}</button></div>`).join('')}</div>`:`<p class="ex">${c.only?'Lege hier genau die Bilder ab, die das Paar freigegeben hat.':'Noch keine Bilder abgelegt.'}</p>`}
@@ -3565,6 +3568,10 @@ body.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if
   if(a==='new'){const id=uid(),x={k:'csf_'+id,id,name:'',date:'',consent:{},created:Date.now()};await saveFrei(x);renderFreiItem('f',id);const i=body.querySelector('[data-frx=name]');if(i)i.focus();return}
   if(a==='lost'){const L=frLost();if(!confirm(`${L.length===1?'1 Bild':L.length+' Bilder'} endgültig löschen?`))return;await frDelPics(L);return frRe()}
   if(S.view!=='freiItem')return;const k=S.frK,id=S.frId,[x,save]=csEnt(k,id);if(!x)return;
+  if(a==='link')return renderFrLink(id);
+  if(a==='take')return frTake(id,b.dataset.k,b.dataset.id);
+  if(a==='pklink')return renderPkInvLink(k,id,true);
+  if(a==='pkopen')return window.open(pkLink('inv',b.dataset.id),'_blank');
   if(a==='view'){const p=S.csp.find(q=>q.id===b.dataset.id);if(p)frView(p);return}
   if(a==='pdel'){const p=S.csp.find(q=>q.id===b.dataset.id);if(!p||!confirm('Dieses Bild aus den Freigaben entfernen?'))return;await frDelPics([p]);frRe();toast('Bild entfernt','Rückgängig',async()=>{await DB.put('kv',p);S.csp.push(p);if(S.view==='freiItem')frRe()},6000);return}
   if(a==='dopen'){const d=frDocs(x)[+b.dataset.i];if(d)tkOpenFile(d);return}
@@ -3575,6 +3582,68 @@ body.addEventListener('change',async e=>{const t=e.target;if(S.view!=='freiItem'
   if(t.id==='frPic'||t.id==='frDoc'){const L=[...t.files];t.value='';return t.id==='frPic'?frAddPics(L):frAddDocs(L)}
   if(t.dataset.frx){const x=frFree(S.frId);if(x){x[t.dataset.frx]=t.value.trim();await saveFrei(x)}}});
 body.addEventListener('input',e=>{if(S.view==='frei'&&e.target.id==='frQ'){S.frQ=e.target.value;$('#frL').innerHTML=frList()}});
+
+/* ---------- Freigabe mit Auftrag und Papierkram verbinden: der Auftrag ist die Klammer, Bilder/Nachweis (csp_, consent) und Rechnungen (pk.inv) hängen daran ---------- */
+const FR_STOP=new Set(['und','familie','paar','brautpaar','hochzeit','shooting','paarshooting','familienshooting','rechnung','anzahlung','anzahlungsrechnung','schlussrechnung','eure','vom','ohne','namen','auftrag']);
+const frTok=t=>[...new Set(String(t||'').toLowerCase().split(/[^a-zäöüßéèáóíçğşı]+/).filter(w=>w.length>2&&!FR_STOP.has(w)))];
+const frScore=(x,hay,dates)=>{const H=new Set(frTok(hay));return frTok(x.name).filter(w=>H.has(w)).length*2+(x.date&&dates.includes(x.date)?3:0)};
+const frInvCn=i=>String((i.customer&&i.customer.name)||(i.billing&&(i.billing.company||i.billing.contact_person))||'').trim();
+const frJobHay=(k,x)=>{const ids=new Set(((x.pk&&x.pk.inv)||[]).map(i=>String(i.id)));return [frName(k,x),x.clientName,k==='s'?x.clients:'',x.contract&&x.contract.names,...(S.pkInvAll||[]).filter(i=>ids.has(String(i.id))).map(frInvCn)].filter(Boolean).join(' ')};
+const frJobs=x=>frAll().filter(([k])=>k!=='f').map(([k,j])=>({k,j,n:frScore(x,frJobHay(k,j),[j.date])})).sort((a,b)=>b.n-a.n);
+/* Papierkram-Rechnungen je Kunde, ohne Stornos und ohne alles, was schon an einem Auftrag oder Gutschein hängt */
+function frPkGroups(x){const used=new Set([...S.weds,...S.shoots,...S.gs].flatMap(q=>((q.pk&&q.pk.inv)||[]).map(i=>String(i.id)))),G=new Map();
+  for(const i of S.pkInvAll||[]){if(['canceled','draft'].includes(i.state)||pkIsStorno(i)||used.has(String(i.id)))continue;const cn=frInvCn(i)||i.name||'Ohne Kunde',key=i.customer&&i.customer.id?'c'+i.customer.id:'n'+cn;if(!G.has(key))G.set(key,{key,cn,L:[]});G.get(key).L.push(i)}
+  return [...G.values()].map(g=>({...g,n:frScore(x,g.cn+' '+g.L.map(i=>i.name||'').join(' '),g.L.map(i=>pkDate(i.name)))})).sort((a,b)=>b.n-a.n)}
+const frJobIc=k=>k==='w'?'💍 ':'📷 ';
+function frJobHTML(k,x){
+  if(k==='f'){const h=frJobs(x).find(q=>q.n>0);return `<h3>Auftrag</h3><div class="card frhit">${h?`<div><b>${frJobIc(h.k)}${esc(frName(h.k,h.j))}</b><small>Passt vermutlich dazu${h.j.date?' · '+fmtD(h.j.date):''}</small></div><button type="button" class="btn acc" data-fr="take" data-k="${h.k}" data-id="${esc(h.j.id)}">Mit diesem Auftrag verbinden</button>`:'<p class="ex" style="margin:0">Noch keinem Auftrag zugeordnet.</p>'}<button type="button" class="btn ${h?'':'acc'}" data-fr="link">${h?'Anderen Auftrag suchen':'Auftrag zuordnen'}</button></div>`}
+  const L=((x.pk&&x.pk.inv)||[]),R=(x.docs||[]).filter(d=>d.kind==='rechnung');if(!L.length&&!R.length&&!pkOn())return '';
+  return `<h3>Papierkram</h3><div class="card pkc">${L.map(i=>`<div class="pkinv ${i.state}"><div><b>${k==='w'?KLAB[i.kind]||'Rechnung':'Rechnung'}${i.no?' · '+esc(i.no):''}</b><span>${eurV(+i.total||0)} · <i class="pkst">${PKINVST[i.state]||esc(i.state||'')}</i>${i.paid?' am '+fmtD(i.paid):''}</span></div><button type="button" class="mini mapb" data-fr="pkopen" data-id="${esc(String(i.id))}">Papierkram</button></div>`).join('')}${R.length?`<p class="ex">${R.length===1?'1 Rechnung liegt':R.length+' Rechnungen liegen'} als PDF beim Auftrag.</p>`:''}${L.length||R.length?'':'<p class="ex" style="margin:0">Noch keine Rechnung mit diesem Auftrag verknüpft.</p>'}${pkOn()?`<div class="vupb"><button type="button" class="chip" data-fr="pklink">${ic('list')} Rechnung verknüpfen</button></div>`:''}</div>`}
+function renderFrLink(id){const x=frFree(id);if(!x)return renderFrei();if(S.frLid!==id){S.frLid=id;S.frLq=''}S.view='freiLink';
+  showSheet(`<div class="hd"><button type="button" class="ib pback" data-frl="back">${ic('back')}<span>Bildfreigabe</span></button><div style="flex:1"></div></div>
+   <h2 style="margin:4px 0">Auftrag zuordnen</h2><p class="ex">${esc(frName('f',x))}${x.date?' · '+fmtD(x.date):''}. Bilder, Nachweis und Einstellungen ziehen zum gewählten Auftrag um.</p>
+   <div class="f"><input type="search" id="frLq" value="${esc(S.frLq||'')}" placeholder="Name oder Rechnungsnummer suchen" aria-label="Auftrag suchen"></div><div id="frLL">${frLinkList(x)}</div>`,true);
+  if(pkOn()&&!(S.pkInvAll&&Date.now()-S.pkInvAt<=120e3))pkInvLoad().then(()=>{S.frLerr=''},e=>{S.frLerr=e.message}).then(()=>{const l=$('#frLL'),y=frFree(id);if(l&&y&&S.view==='freiLink'&&S.frLid===id)l.innerHTML=frLinkList(y)})}
+function frLinkList(x){const q=(S.frLq||'').trim().toLowerCase(),J=frJobs(x).filter(h=>!q||frJobHay(h.k,h.j).toLowerCase().includes(q)),G=S.pkInvAll?frPkGroups(x).filter(g=>!q||[g.cn,...g.L.map(i=>(i.invoice_no||'')+' '+(i.name||''))].join(' ').toLowerCase().includes(q)):null;
+  const hit=n=>n>0?'<i style="color:#2f8f6a">passt vermutlich</i> · ':'',more=(n,m)=>n>m?`<p class="ex">${n-m} weitere. Such nach dem Namen, um sie zu sehen.</p>`:'';
+  return `<h3>In der App</h3>${J.length?`<div class="frl">${J.slice(0,12).map(({k,j,n})=>`<button type="button" class="frr" data-frl="job" data-k="${k}" data-id="${esc(j.id)}"><span class="frt"><b>${frJobIc(k)}${esc(frName(k,j))}</b><small>${hit(n)}${k==='w'?'Hochzeit':'Shooting'}${j.date?' · '+fmtD(j.date):''}</small></span>${ic('chev')}</button>`).join('')}</div>${more(J.length,12)}`:'<p class="ex">Kein passender Auftrag in der App.</p>'}
+   <h3>Aus Papierkram anlegen</h3><p class="ex">Für alte Aufträge, die es in der App noch nicht gibt. In Papierkram ändert sich nichts.</p>
+   ${!pkOn()?'<p class="ex">Papierkram ist auf diesem Gerät nicht verbunden (Einstellungen, Papierkram).</p>':S.frLerr&&!G?`<p class="ex">Papierkram antwortet nicht: ${esc(S.frLerr)}</p>`:!G?'<p class="ex">Lade Rechnungen …</p>':G.length?`<div class="frl">${G.slice(0,12).map(g=>`<button type="button" class="frr" data-frl="pk" data-id="${esc(g.key)}"><span class="frt"><b>${esc(g.cn)}</b><small>${hit(g.n)}${g.L.length===1?'1 Rechnung':g.L.length+' Rechnungen'} · ${eurV(g.L.reduce((a,i)=>a+pkNet(i),0))}</small><small>${esc(g.L.slice(0,3).map(i=>i.invoice_no).filter(Boolean).join(', '))}${g.L.length>3?' …':''}</small></span>${ic('chev')}</button>`).join('')}</div>${more(G.length,12)}`:'<p class="ex">Keine freie Rechnung gefunden.</p>'}
+   <div class="vadd"><button type="button" class="lnk" data-frl="blank">Auftrag ohne Papierkram anlegen</button></div>`}
+function renderFrNew(id,key){const x=frFree(id);if(!x)return renderFrei();S.view='freiNew';const g=key?frPkGroups(x).find(q=>q.key===key):null,L=g?g.L:[];S.frNew={id,L};
+  const t=[x.name,...L.map(i=>i.name||'')].join(' ').toLowerCase(),k=/hochzeit|braut|trauung|standesamt/.test(t)||!/shooting|familie|baby|portr/.test(t)?'w':'s',d=x.date||L.map(i=>pkDate(i.name)).find(Boolean)||'';
+  showSheet(`<div class="f"><div class="hd"><button type="button" class="ib pback" data-frl="list">${ic('back')}<span>Auftrag zuordnen</span></button><div style="flex:1"></div></div>
+   <h2 style="margin:4px 0">Auftrag anlegen</h2><p class="ex">${g?'Kunde in Papierkram: '+esc(g.cn)+'. ':''}Die Freigabe wird danach direkt damit verbunden.</p>
+   <section class="grp"><div class="lab">Art</div><div class="seg" data-frnk>${[['w','Hochzeit'],['s','Shooting']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>
+    <label>Name<input type="text" id="frNn" value="${esc(x.name||(g?g.cn:''))}" placeholder="z. B. Vornamen des Paares"></label><label>Termin<input type="date" id="frNd" value="${esc(d)}"></label></section>
+   ${L.length?`<section class="grp"><h4>Rechnungen, die dazugehören</h4>${L.map((i,n)=>`<div class="frinv"><label class="chk"><input type="checkbox" data-frni="${n}" checked> <span><b>${esc(i.invoice_no||'Rechnung')}</b> · ${eurV(pkNet(i))} · ${PKINVST[i.state]||esc(i.state||'')}${i.document_date?' · '+fmtD(i.document_date):''}${i.name?'<br>'+esc(i.name):''}</span></label><label>Art der Rechnung<select data-frnk2="${n}">${Object.entries(KLAB).map(([v,l])=>`<option value="${v}" ${pkGuessKind(i)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>`).join('')}</section>`:''}
+   <button type="button" class="btn acc big" data-frl="create">Anlegen und verbinden</button></div>`,true)}
+/* Zwei Einwilligungen zusammenführen. Bei Widerspruch gilt immer die engere Angabe. */
+function frMerge(t,f){const c={...t},clash=[];for(const [u,l] of CS_USE){const a=t[u],b=f[u],A=a===true||a===false,B=b===true||b===false;if(!B)continue;if(A&&a!==b){c[u]=false;clash.push(l)}else c[u]=b}
+  if(t.only||f.only)c.only=true;if(f.rev&&(!c.rev||f.rev<c.rev))c.rev=f.rev;
+  for(const q of ['via','date'])if(!c[q]&&f[q])c[q]=f[q];for(const [q,s] of [['note',' · '],['txt','\n\n']]){const a=String(t[q]||'').trim(),b=String(f[q]||'').trim();if(b&&a!==b)c[q]=[a,b].filter(Boolean).join(s)}
+  if((f.docs||[]).length)c.docs=(t.docs||[]).concat(f.docs);return {c,clash}}
+async function frTake(fid,k,id,fresh){const f=frFree(fid),[x,save]=csEnt(k,id);if(!f||!x)return;const old=x.consent,P=frPics('f',fid),{c,clash}=frMerge(csOf(x),csOf(f));
+  const move=async(ent,eid,nm)=>{for(const p of P){Object.assign(p,{ent,eid,nm});await DB.put('kv',p)}};
+  busy(true);try{x.consent=c;await save(x);await move(k,id,frName(k,x));await DB.del('kv',f.k);S.csf=S.csf.filter(q=>q!==f)}
+  catch(e){toast('Verbinden hat nicht geklappt: '+e.message,null,null,6000);return}finally{busy(false)}
+  renderFreiItem(k,id);
+  toast(`Mit „${frName(k,x)}“ verbunden${clash.length?`. Widerspruch bei ${clash.join(', ')}: gilt als nicht erlaubt`:''}`,'Rückgängig',async()=>{await saveFrei(f);await move('f',fid,frName('f',f));
+    if(fresh){await DB.del(k==='w'?'weddings':'shoots',id);if(k==='w')S.weds=S.weds.filter(q=>q!==x);else S.shoots=S.shoots.filter(q=>q!==x)}else{if(old)x.consent=old;else delete x.consent;await save(x)}
+    if(['frei','freiItem'].includes(S.view))renderFreiItem('f',fid)},10000)}
+async function frCreate(){const N=S.frNew,f=N&&frFree(N.id);if(!f)return;const name=$('#frNn').value.trim(),date=$('#frNd').value;if(!name){toast('Bitte einen Namen eintragen');return $('#frNn').focus()}
+  const k=(body.querySelector('[data-frnk] [aria-pressed="true"]')||{dataset:{v:'w'}}).dataset.v,I=N.L.map((i,n)=>[i,n]).filter(([,n])=>body.querySelector(`[data-frni="${n}"]`).checked).map(([i,n])=>pkInvRec(i,body.querySelector(`[data-frnk2="${n}"]`).value));
+  const src=N.L.find(i=>I.some(q=>q.id===i.id)),sum=L=>r2(L.reduce((a,i)=>a+num(i.total),0)),paid=L=>L.length>0&&L.every(i=>i.state==='paid'),past=!date||date<todayISO(),D=I.filter(i=>i.kind==='dep'),R=I.filter(i=>i.kind!=='dep'),id=uid(),base={id,date,time:'',notes:'',spots:[],created:Date.now()};
+  if(I.length)base.pk={inv:I,...(src&&src.customer&&src.customer.id?{cust:src.customer.id}:{})};
+  let x;if(k==='w'){x={...base,couple:name,status:!past?'zugesagt':R.some(i=>i.state!=='paid')?'geliefert':'abgeschlossen',venue:'',ceremony:'',timeline:[],todos:[],groups:[],contacts:[]};if(I.length)x.price=sum(I);if(D.length)x.deposit=sum(D);if(paid(D)||R.some(i=>i.kind==='all'&&i.state==='paid'))x.depPaid=true;if(paid(R))x.restPaid=true;if(past)x.care={ann:{},off:true}}
+  else{x={...base,name,type:'paar',duration:60,items:[],clients:src?frInvCn(src):'',status:past?'geliefert':'fix'};if(I.length){x.price=sum(I);x.paid=paid(I)}}
+  await (k==='w'?saveWed:saveShoot)(x);return frTake(N.id,k,id,true)}
+body.addEventListener('input',e=>{if(S.view==='freiLink'&&e.target.id==='frLq'){S.frLq=e.target.value;const x=frFree(S.frLid);if(x)$('#frLL').innerHTML=frLinkList(x)}});
+body.addEventListener('click',async e=>{const s=e.target.closest('[data-frnk] button');if(s){s.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===s)));return}
+  const b=e.target.closest('[data-frl]');if(!b)return;const a=b.dataset.frl;
+  if(a==='back')return renderFreiItem('f',S.frLid);if(a==='list')return renderFrLink(S.frLid);
+  if(a==='job')return frTake(S.frLid,b.dataset.k,b.dataset.id);if(a==='pk')return renderFrNew(S.frLid,b.dataset.id);if(a==='blank')return renderFrNew(S.frLid);
+  if(a==='create'){b.disabled=true;try{await frCreate()}finally{b.disabled=false}}});
 
 /* ---------- Büro: Zeitbudget, Steuer-Rücklage, Fahrtenbuch, Ausrüstung, Verfügbarkeit ---------- */
 Object.assign(IC,{brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'});
@@ -4858,24 +4927,27 @@ body.addEventListener('click',e=>{const b=e.target.closest('[data-rvgo]');if(b&&
 
 /* Bestehende Rechnungen: aus Papierkram verknüpfen oder als PDF hochladen */
 const PKINVST={draft:'Entwurf',unpaid:'offen',paid:'bezahlt',canceled:'storniert',overdue:'überfällig'};
-async function renderPkInvLink(k,id){const E=ENT[k];const x=E.get(id);if(!x)return;S.entK=k;S[E.idk]=id;S.view='pkInvLink';const q=S.pkInvQ||(S.pkInvQ=String(x.couple||x.clientName||x.clients||x.buyer||'').split(/[&,]| und /)[0].trim());
-  showSheet(`<div class="tke f"><div class="hd tkeh"><button type="button" class="ib pback" data-pki="back">${ic('back')}<span>${E.lab}</span></button><div style="flex:1"></div></div><h2 style="margin:4px 0">Rechnung verknüpfen</h2><p class="ex">${k==='g'?'Wähle die Rechnung, mit der der Gutschein verkauft wurde.':'Wähle eine Rechnung, die du schon in Papierkram geschrieben hast, und ob sie Anzahlung, Schlussrechnung oder die ganze Rechnung ist.'} Der Bezahlt-Status kommt dann automatisch.</p>
+async function pkInvLoad(){if(S.pkInvAll&&Date.now()-S.pkInvAt<=120e3)return S.pkInvAll;let all=[];for(let p=1;p<=10;p++){const r=await pkApi(`income/invoices?page=${p}&page_size=100&order_by=document_date&order_direction=desc`);all=all.concat(r.entries||[]);if(!r.has_more)break}S.pkInvAll=all;S.pkInvAt=Date.now();return all}
+const pkInvRec=(i,kind)=>({id:i.id,kind,no:i.invoice_no||'',state:i.state||'unpaid',total:pkNet(i),paid:i.paid_at_date||'',date:i.document_date||'',linked:true});
+const pkiShow=(k,id)=>{if(S.pkiFr){S.pkiFr=false;return renderFreiItem(k,id)}return ENT[k].show(id)};
+async function renderPkInvLink(k,id,fr){const E=ENT[k];S.pkiFr=!!fr;const x=E.get(id);if(!x)return;S.entK=k;S[E.idk]=id;S.view='pkInvLink';const q=S.pkInvQ||(S.pkInvQ=String(x.couple||x.clientName||x.clients||x.buyer||'').split(/[&,]| und /)[0].trim());
+  showSheet(`<div class="tke f"><div class="hd tkeh"><button type="button" class="ib pback" data-pki="back">${ic('back')}<span>${fr?'Bildfreigabe':E.lab}</span></button><div style="flex:1"></div></div><h2 style="margin:4px 0">Rechnung verknüpfen</h2><p class="ex">${k==='g'?'Wähle die Rechnung, mit der der Gutschein verkauft wurde.':'Wähle eine Rechnung, die du schon in Papierkram geschrieben hast, und ob sie Anzahlung, Schlussrechnung oder die ganze Rechnung ist.'} Der Bezahlt-Status kommt dann automatisch.</p>
    <input type="search" class="pkiq" data-pki="q" value="${esc(q)}" placeholder="Kunde oder Rechnungsnummer suchen"><div id="pkIL"><p class="ex">Lade Rechnungen …</p></div></div>`,true);
-  try{if(!S.pkInvAll||Date.now()-S.pkInvAt>120e3){let all=[];for(let p=1;p<=4;p++){const r=await pkApi(`income/invoices?page=${p}&page_size=100&order_by=document_date&order_direction=desc`);all=all.concat(r.entries||[]);if(!r.has_more)break}S.pkInvAll=all;S.pkInvAt=Date.now()}pkInvList()}
+  try{await pkInvLoad();pkInvList()}
   catch(err){const l=$('#pkIL');if(l)l.innerHTML=`<p class="ex">Fehler: ${esc(err.message)}</p>`}}
 function pkInvList(){const {x}=entCur(),l=$('#pkIL');if(!x||!l||!S.pkInvAll)return;const have=new Set(((x.pk&&x.pk.inv)||[]).map(i=>String(i.id))),q=String(S.pkInvQ||'').toLowerCase().trim();
   const L=S.pkInvAll.filter(i=>i.state!=='canceled'&&!pkIsStorno(i)&&!have.has(String(i.id))&&(!q||[i.invoice_no,i.name,i.customer&&i.customer.name,i.billing&&i.billing.company,i.billing&&i.billing.contact_person].join(' ').toLowerCase().includes(q))).slice(0,60);
   l.innerHTML=L.length?`<div class="pkil">${L.map(i=>`<div class="card pkir"><div><b>${esc((i.customer&&i.customer.name)||(i.billing&&i.billing.company)||i.name||'Rechnung')}</b><small>${esc(i.invoice_no||'Entwurf')} · ${i.document_date?fmtD(i.document_date):''} · ${eurV(pkNet(i))} · ${PKINVST[i.state]||esc(i.state||'')}</small>${i.name?`<small>${esc(i.name)}</small>`:''}</div><div class="pkik">${(entK()==='g'?[['all','Verknüpfen']]:[['dep','Anzahlung'],['fin','Schluss'],['all','Ganze']]).map(([k,l])=>`<button class="chip ${pkGuessKind(i)===k?'on':''}" data-pki="${k}" data-id="${i.id}">${l}</button>`).join('')}</div></div>`).join('')}</div>`:`<p class="ex">${q?'Nichts gefunden – Suchbegriff ändern oder leeren.':'Keine Rechnungen gefunden.'}</p>`}
 let pkIqT;body.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pki==='q'){S.pkInvQ=e.target.value;clearTimeout(pkIqT);pkIqT=setTimeout(pkInvList,200)}});
 body.addEventListener('click',async e=>{const b=e.target.closest('[data-pki]');if(!b||b.tagName==='INPUT')return;const {k:ek,E,x}=entCur();if(!x)return;const a=b.dataset.pki;
-  if(a==='back'){S.pkInvQ=null;S.entK=null;return E.show(x.id)}
+  if(a==='back'){S.pkInvQ=null;S.entK=null;return pkiShow(ek,x.id)}
   const i=(S.pkInvAll||[]).find(v=>String(v.id)===b.dataset.id);if(!i)return;
-  x.pk=x.pk||{};x.pk.inv=(x.pk.inv||[]).concat({id:i.id,kind:a,no:i.invoice_no||'',state:i.state||'unpaid',total:pkNet(i),paid:i.paid_at_date||'',date:i.document_date||'',linked:true});if(!x.pk.cust&&i.customer&&i.customer.id)x.pk.cust=i.customer.id;
+  x.pk=x.pk||{};x.pk.inv=(x.pk.inv||[]).concat(pkInvRec(i,a));if(!x.pk.cust&&i.customer&&i.customer.id)x.pk.cust=i.customer.id;
   if(ek==='g'){if(!num(x.value))x.value=pkNet(i);if(!x.buyer&&i.customer&&i.customer.name)x.buyer=i.customer.name;x.bill='rg';await E.save(x);S.pkInvQ=null;S.entK=null;E.show(x.id);return toast(`Rechnung ${i.invoice_no||''} verknüpft`)}
-  if(ek==='s'){if(!num(x.price))x.price=pkNet(i)||x.price;if(i.state==='paid')x.paid=true;await E.save(x);S.pkInvQ=null;S.entK=null;E.show(x.id);return toast(`Rechnung ${i.invoice_no||''} verknüpft`)}
+  if(ek==='s'){if(!num(x.price))x.price=pkNet(i)||x.price;if(i.state==='paid')x.paid=true;await E.save(x);S.pkInvQ=null;S.entK=null;pkiShow(ek,x.id);return toast(`Rechnung ${i.invoice_no||''} verknüpft`)}
   if(i.state==='paid'){if(a!=='fin')x.depPaid=true;if(a!=='dep')x.restPaid=true}
   if(!num(x.price)&&a==='all')x.price=pkNet(i)||x.price;if(!num(x.deposit)&&a==='dep')x.deposit=pkNet(i)||x.deposit;
-  await saveWed(x);S.pkInvQ=null;S.entK=null;if(i.state==='paid'&&a!=='dep'&&x.status!=='abgeschlossen')await wedPaid(x);renderWed(x.id);toast(`Rechnung ${i.invoice_no||''} verknüpft`)});
+  await saveWed(x);S.pkInvQ=null;S.entK=null;if(i.state==='paid'&&a!=='dep'&&x.status!=='abgeschlossen')await wedPaid(x);pkiShow(ek,x.id);toast(`Rechnung ${i.invoice_no||''} verknüpft`)});
 function invFacts(t){t=t.replace(/\s+/g,' ');const E=s=>num(String(s).replace(/\./g,'').replace(/\s/g,'')),f={};
   let m=t.match(/(?:Gesamtbetrag|Rechnungsbetrag|Gesamtsumme|Zu zahlen(?:der Betrag)?|Endbetrag|Gesamt)[^0-9€]{0,40}(\d{1,3}(?:\.\d{3})*,\d{2})\s*€?/i);if(m)f.total=E(m[1]);
   m=t.match(/Rechnungs?-?(?:nummer|nr\.?)\s*:?\s*([A-Z0-9][A-Z0-9\-\/]{2,20})/i);if(m)f.no=m[1];
@@ -5936,7 +6008,7 @@ body.addEventListener('input',e=>{if(S.view!=='content'&&S.view!=='cpPost')retur
   if(k==='thema'){const h=body.querySelector('.cpeh b');if(h)h.textContent=p.thema||'Neuer Post'}cpSaveSoon(p)});
 {let cw=cpWide();addEventListener('resize',()=>{const w=cpWide();if(w!==cw){cw=w;if(S.view==='content'||S.view==='cpPost'){if(!w&&S.cpSel&&S.view==='content'){const id=S.cpSel;S.cpSel=null;renderCpPost(id)}else cpRe()}}})}
 
-const DNV={frei:'frei',freiItem:'frei',content:'content',cpPost:'content',home:'home',settings:'settings',homeEdit:'home',orga:'orga',weds:'weds',wed:'weds',wedEdit:'weds',vtr:'weds',wedNach:'weds',invDoc:'weds',pkEst:'weds',pkEstPick:'weds',shoots:'shoots',shoot:'shoots',shootEdit:'shoots',gear:'shoots',mood:'shoots',fairs:'fairs',fair:'fairs',fairEdit:'fairs',tasks:'tasks',taskEdit:'tasks',tkimp:'tasks',gs:'gs',gsv:'gs',gsc:'gs',gss:'gs',rev:'rev',buero:'buero',belege:'belege',belRules:'belege',pkBeleg:'belege',list:'spots',spot:'spots',edit:'spots',wiz:'spots',welcome:'spots',poseLib:'poses',poseEdit:'poses',poseView:'poses',poseCrop:'poses',lib:'studio',setups:'studio',setup:'studio',shot:'studio',card:'card',net:'net',vnd:'net',vndEdit:'net',care:'weds',review:'weds',vndPick:'weds'};
+const DNV={frei:'frei',freiItem:'frei',freiLink:'frei',freiNew:'frei',content:'content',cpPost:'content',home:'home',settings:'settings',homeEdit:'home',orga:'orga',weds:'weds',wed:'weds',wedEdit:'weds',vtr:'weds',wedNach:'weds',invDoc:'weds',pkEst:'weds',pkEstPick:'weds',shoots:'shoots',shoot:'shoots',shootEdit:'shoots',gear:'shoots',mood:'shoots',fairs:'fairs',fair:'fairs',fairEdit:'fairs',tasks:'tasks',taskEdit:'tasks',tkimp:'tasks',gs:'gs',gsv:'gs',gsc:'gs',gss:'gs',rev:'rev',buero:'buero',belege:'belege',belRules:'belege',pkBeleg:'belege',list:'spots',spot:'spots',edit:'spots',wiz:'spots',welcome:'spots',poseLib:'poses',poseEdit:'poses',poseView:'poses',poseCrop:'poses',lib:'studio',setups:'studio',setup:'studio',shot:'studio',card:'card',net:'net',vnd:'net',vndEdit:'net',care:'weds',review:'weds',vndPick:'weds'};
 function dnGo(k){S.hub=null;if(k==='home')return renderHome();if(k==='orga')return renderOrga();if(k==='card')return renderCard();if(k==='settings')return $('#btnMenu').click();if(k==='search')return gxOpen();
   if(k==='content')return renderContent();if(k==='frei')return renderFrei();if(k==='weds')return renderWeds();if(k==='shoots')return renderShoots();if(k==='fairs')return renderFairs();if(k==='tasks')return renderTasks();if(k==='spots')return renderList();if(k==='poses'){S.libTypes=[];return renderPoseLib()}if(k==='studio')return renderLib();if(k==='belege')return renderBelege();if(k==='gs')return renderGs();if(k==='rev')return renderRev('open');if(k==='buero')return renderBuero();if(k==='net'){S.nwQ='';S.nwT='';return renderNet()}}
 let dnLast='';
