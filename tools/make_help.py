@@ -183,6 +183,7 @@ story += L('<b>Übersicht:</b> alle Hochzeiten und Shootings mit Stand der Freig
            '<b>Veröffentlichung:</b> pro Zweck (Website, Instagram, Blog, Dienstleister, Werbung) antippen und wählen, ob das für alle oder nur für die ausgewählten Bilder gilt. Dieselbe Karte steht im Auftrag unter „Bilder“.',
            '<b>Mit dem Auftrag verbinden:</b> Eine Freigabe ohne Auftrag öffnen und „Auftrag zuordnen“ wählen. Passende Hochzeiten und Shootings stehen oben. Bilder, Nachweis und Einstellungen ziehen zum Auftrag um. Widersprechen sich zwei Angaben, gilt die engere.',
            '<b>Auch beim Auftrag:</b> Die freigegebenen Bilder stehen zusätzlich bei jeder Hochzeit und jedem Shooting, als kleine Vorschau in der Liste und komplett unter „Bilder“. Es sind dieselben Bilder, nichts wird doppelt gespeichert.',
+           '<b>Als Posing-Karte:</b> „Posing-Karte“ unter einem Bild antippen, Titel und Anweisung ergänzen, speichern. Die Karte liegt mit eigener Bildkopie in der Posen-Bibliothek. Ein grüner Haken zeigt, dass es zu dem Bild schon eine Karte gibt. Bitte keine Namen in den Titel schreiben, die Karten seht nicht nur ihr.',
            '<b>Alte Aufträge aus Papierkram:</b> Fehlt der Auftrag in der App, wählt ihr unter „Aus Papierkram anlegen“ den Kunden und seine Rechnungen. Daraus entsteht eine abgeschlossene Hochzeit oder ein Shooting mit verknüpften Rechnungen. Hochzeitstag-Grüße sind dafür pausiert. In Papierkram ändert sich nichts.',
            '<b>Paar anlegen:</b> für Paare, zu denen es in der App keinen Auftrag gibt. Bilder und Nachweise werden mit dem NAS abgeglichen und sind im Backup enthalten.')
 story += AREA_HEAD('content', 'Content', 'Redaktionsplan, Ideen, Schreiben, Auswertung und Ziele')
@@ -208,7 +209,7 @@ story += L('<b>Buchungsprüfung:</b> Jeder Beleg wird mit früheren Belegen dess
 story += AREA_HEAD('spots', 'Spots & Karte', 'Eure Foto-Locations')
 story += [P('Spots mit Fotos samt Kameradaten, goldener und blauer Stunde, Parkplatz, Regen-Alternative und Notizen. Die Karte zeigt alle Spots; Export als GPX oder KML für Navi und Google My Maps.')]
 story += AREA_HEAD('poses', 'Posen & Studio', 'Bibliothek und Lichtaufbau')
-story += [P('<b>Posen:</b> Bibliothek mit Beispielbildern, nach Art gefiltert, für Shooting-Listen. <b>Studio:</b> Lichtaufbauten mit Skizze zum Nachbauen und Produktfotos.')]
+story += [P('<b>Posen:</b> Bibliothek mit Beispielbildern, nach Art gefiltert, für Shooting-Listen. Neue Karten legt ihr mit eigenem Foto an oder direkt aus den Bildfreigaben. <b>Studio:</b> Lichtaufbauten mit Skizze zum Nachbauen und Produktfotos.')]
 story += AREA_HEAD('card', 'Visitenkarte', 'Kontakt per QR-Code')
 story += [P('Zeigt eure digitale Visitenkarte als QR-Code – auf Messen einfach scannen lassen.')]
 

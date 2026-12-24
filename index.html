@@ -364,7 +364,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wr
 .mini{border:0;background:none;width:30px;height:30px;display:grid;place-items:center;color:var(--mute);padding:0}
 .mini svg.i{width:16px;height:16px}
 .frl{display:flex;flex-direction:column;gap:8px;margin-top:10px}.frr{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--soft));color:var(--ink);text-align:left}.frr img,.frph{width:64px;height:64px;flex:0 0 64px;border-radius:10px;object-fit:cover}.frph{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.frt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.frt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frt small{color:var(--mute);font-size:13px}.frt i{font-style:normal;font-weight:650}
-.frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:8px 0 12px}.frp{position:relative}.frp>button:first-child{display:block;width:100%;padding:0;border:0;background:none;aspect-ratio:4/5;border-radius:12px;overflow:hidden}.frp img{width:100%;height:100%;object-fit:cover;display:block}
+.frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:8px 0 12px}.frp{position:relative}.frpo{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:40px;padding:0 2px;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}.frpo .i{width:15px;height:15px;flex:none}.frpo.on{color:#2f8f6a}.frp>button:first-child{display:block;width:100%;padding:0;border:0;background:none;aspect-ratio:4/5;border-radius:12px;overflow:hidden}.frp img{width:100%;height:100%;object-fit:cover;display:block}
 .csn textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card,#fff));color:var(--ink);font:inherit;font-size:16px;font-weight:400}
 .frsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}.frsel b{flex:1 1 100%}.frgh{display:flex;flex-direction:column;align-items:flex-start;margin-top:14px}.frgh .lnk{padding:0;margin:0;font-size:16px;color:var(--ink)}.frgh small{color:var(--mute);font-size:13px}.frgh i{font-style:normal;font-weight:650}.frp.no img{opacity:.35;filter:grayscale(1)}.frok{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2f8f6a;color:#fff}.frok .i{width:18px;height:18px}.frp [aria-pressed=true]{outline:3px solid #2f8f6a;outline-offset:-3px}
 .frf{margin-top:12px;padding-top:2px}.frg .tkaf{min-width:0;position:relative}.frg .tkaf small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2030,15 +2030,15 @@ function renderPoseLib(){S.view='poseLib';S.libTypes=S.libTypes||[];const list=f
    `,true)}
 function renderPoseView(pid){const p=S.poses.get(pid);if(!p)return renderPoseLib();S.view='poseView';S.poseId=pid;
   showSheet(`<div class="hd"><div style="flex:1"><h2>${esc(p.title)}</h2><div class="meta">${(p.types||[]).map(t=>`<span class="tag">${esc(lab(PTYPES,t))}</span>`).join('')}</div></div><button class="ib" data-sh="pvback" aria-label="Zurück zur Bibliothek">${ic('back')}</button></div>
-   <button class="pvimg" data-sh="pvlb">${poseImg(p,true)}</button>
+   ${poseNo(p)}<button class="pvimg" data-sh="pvlb">${poseImg(p,true)}</button>
    <div class="qa"><button class="q pri" data-sh="pvedit">${ic('edit')}<span>Bearbeiten</span></button></div>
    ${p.guide?`<h3>So sagst du es dem Paar</h3><div class="card prose pvt">${esc(p.guide).replace(/\n/g,'<br>')}</div>`:''}
    ${p.tips?`<h3>Tipps für euch</h3><div class="card prose pvt">${esc(p.tips).replace(/\n/g,'<br>')}</div>`:''}
    ${!p.guide&&!p.tips?'<p class="ex">Noch keine Anleitung – über „Bearbeiten“ ergänzen.</p>':''}`,true)}
-function renderPoseEdit(pid,back){S.view='poseEdit';S.poseBack=back||S.poseBack;const p=pid?S.poses.get(pid):{id:'',title:'',types:S.pickTypes&&S.pickTypes.length?S.pickTypes.filter(t=>t!=='mine'):['paar'],guide:'',tips:'',sk:'custom'};
-  showSheet(`<form class="f" id="pf" data-id="${pid||''}" autocomplete="off"><div class="hd"><h2>${pid?'Pose bearbeiten':'Neue Pose'}</h2></div>
+function renderPoseEdit(pid,back,draft){S.view='poseEdit';S.poseBack=back||S.poseBack;S.poseNew=pid?null:draft||null;const p=pid?S.poses.get(pid):draft||{id:'',title:'',types:S.pickTypes&&S.pickTypes.length?S.pickTypes.filter(t=>t!=='mine'):['paar'],guide:'',tips:'',sk:'custom'};
+  showSheet(`<form class="f" id="pf" data-id="${pid||''}" autocomplete="off"><div class="hd"><h2>${pid?'Pose bearbeiten':draft?'Neue Posing-Karte':'Neue Pose'}</h2></div>${poseNo(p)}
    <div class="pprev">${poseImg(p,true)}</div>
-   <div class="row2"><button type="button" class="btn sm" data-sh="posephoto">${ic('cam')} ${p.blob?'Foto ersetzen':'Eigenes Beispielfoto'}</button>${p.blob?`<button type="button" class="btn sm" data-sh="cropopen">${ic('crop')} Zuschneiden</button><button type="button" class="btn sm" data-sh="posephotodel">${p.builtin?'Zurück zur Skizze':'Foto entfernen'}</button>`:''}</div>
+   <div class="row2">${draft?`<button type="button" class="btn sm" data-sh="cropopen">${ic('crop')} Zuschneiden</button>`:`<button type="button" class="btn sm" data-sh="posephoto">${ic('cam')} ${p.blob?'Foto ersetzen':'Eigenes Beispielfoto'}</button>`}${p.blob&&!draft?`<button type="button" class="btn sm" data-sh="cropopen">${ic('crop')} Zuschneiden</button><button type="button" class="btn sm" data-sh="posephotodel">${p.builtin?'Zurück zur Skizze':'Foto entfernen'}</button>`:''}</div>
    <section class="grp"><label>Titel<input type="text" name="title" value="${esc(p.title)}" placeholder="z. B. Stirn an Stirn"></label>
     <div class="lab">Passt zu${optsHTML(PTYPES,p.types,'types')}</div></section>
    <section class="grp"><label>Anweisung fürs Paar <span class="ex">– das sagst du vor Ort</span><textarea name="guide" placeholder="Stellt euch …">${esc(p.guide)}</textarea></label>
@@ -2048,7 +2048,7 @@ function renderPoseEdit(pid,back){S.view='poseEdit';S.poseBack=back||S.poseBack;
 function collectPose(f,p){const v=n=>f.querySelector(`[name=${n}]`).value.trim();p.title=v('title')||p.title||'Eigene Pose';p.guide=v('guide');p.tips=v('tips');
 
   const t=[...f.querySelectorAll('[data-multi=types] [aria-pressed=true]')].map(b=>b.dataset.v);p.types=t.length?t:(p.types&&p.types.length?p.types:['paar'])}
-function poseBack(){const b=S.poseBack;if(b&&b.startsWith('pick:'))renderPosePick(b.slice(5));else if(b&&b.startsWith('view:')&&S.poses.has(b.slice(5)))renderPoseView(b.slice(5));else renderPoseLib()}
+function poseBack(){const b=S.poseBack;if(b==='frei'&&S.frRet)S.frRet();else if(b&&b.startsWith('pick:'))renderPosePick(b.slice(5));else if(b&&b.startsWith('view:')&&S.poses.has(b.slice(5)))renderPoseView(b.slice(5));else renderPoseLib()}
 
 /* Zuschneiden */
 const CROP_AR=[['5:4','Kachel 5:4',5/4],['4:5','Hoch 4:5',4/5],['1:1','Quadrat',1],['3:2','Quer 3:2',3/2],['orig','Original',0]];
@@ -2145,10 +2145,11 @@ body.addEventListener('click',async e=>{
   if(a==='poseback')return poseBack();
   if(a==='posephoto'){pendingPose=true;return $('#fPose').click()}
   const f=$('#pf'),pid=f&&f.dataset.id,p=pid&&S.poses.get(pid);
+  if(a==='cropopen'&&!p&&S.poseNew){const q=S.poseNew;collectPose(f,q);await savePose(q);return renderPoseCrop(q.id)}
   if(a==='cropopen'&&p){collectPose(f,p);await savePose(p);return renderPoseCrop(p.id)}
   if(a==='cropcancel'){const id=S.crop&&S.crop.pid;if(S.crop)URL.revokeObjectURL(S.crop.url);S.crop=null;return renderPoseEdit(id)}
   if(a==='cropok')return cropApply();
-  if(a==='posephotodel'&&p){collectPose(f,p);p.blob=null;p.thumb=null;p.orig=null;p.crop=null;resetUrl(p.id);await savePose(p);return renderPoseEdit(p.id)}
+  if(a==='posephotodel'&&p){collectPose(f,p);p.blob=null;p.thumb=null;p.orig=null;p.crop=null;p.src='';resetUrl(p.id);await savePose(p);return renderPoseEdit(p.id)}
   if(a==='posereset'&&p&&confirm('Text und Foto dieser Pose auf den Standard zurücksetzen?')){await DB.del('poses',p.id);S.poses.set(p.id,{...PBI[p.id]});resetUrl(p.id);return renderPoseEdit(p.id)}
   if(a==='posehide'&&p){p.hidden=true;await savePose(p);toast(`„${p.title}“ ausgeblendet`);return poseBack()}
   if(a==='posedel'&&p&&confirm(`Pose „${p.title}“ löschen?`)){await DB.del('poses',p.id);S.poses.delete(p.id);for(const q of S.shoots){const l=q.items.length;q.items=q.items.filter(t=>t.pose!==p.id);if(q.items.length!==l)await saveShoot(q)}return poseBack()}
@@ -2159,13 +2160,13 @@ body.addEventListener('click',async e=>{
 body.addEventListener('submit',async e=>{const f=e.target;
   if(f.id==='sf'){e.preventDefault();return submitShoot(f)}
   if(f.id==='pf'){e.preventDefault();const id=f.dataset.id;let p=id&&S.poses.get(id);
-    if(!p){p={id:uid(),builtin:false,sk:'custom',created:Date.now(),types:[]};collectPose(f,p);await savePose(p);
+    if(!p){p=S.poseNew||{id:uid(),builtin:false,sk:'custom',created:Date.now(),types:[]};collectPose(f,p);await savePose(p);
       const bk=S.poseBack||'';if(bk.startsWith('pick:')){const x=shoot(bk.slice(5));if(x){x.items.push({kind:'pose',pose:p.id,done:false,min:5});await saveShoot(x)}}}
     else{collectPose(f,p);await savePose(p)}
-    toast('Pose gespeichert');poseBack()}});
+    toast(S.poseNew?'Posing-Karte angelegt':'Pose gespeichert');S.poseNew=null;poseBack()}});
 $('#fPose').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!pendingPose)return;pendingPose=null;const f=$('#pf');if(!f)return;
   let id=f.dataset.id,p=id&&S.poses.get(id),isNew=!p;if(!p){p={id:uid(),builtin:false,sk:'custom',created:Date.now(),types:[]};id=p.id}collectPose(f,p);
-  busy(true);try{const {full,thumb}=await shrink(file);p.blob=full;p.thumb=thumb;p.orig=null;p.crop=null;resetUrl(p.id);await savePose(p);
+  busy(true);try{const {full,thumb}=await shrink(file);p.blob=full;p.thumb=thumb;p.orig=null;p.crop=null;p.src='';resetUrl(p.id);await savePose(p);
     const bk=S.poseBack||'';if(isNew&&bk.startsWith('pick:')){const x=shoot(bk.slice(5));if(x){x.items.push({kind:'pose',pose:p.id,done:false,min:5});await saveShoot(x)}}}finally{busy(false)}renderPoseEdit(p.id)};
 /* Shooting-Modus */
 $('#run').addEventListener('click',e=>{const R=$('#run');if(R.classList.contains('client')){R.classList.remove('client');return}
@@ -2440,8 +2441,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.64.0',APPV='v'+VERSION;
+const VERSION='2.65.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.65.0','Aus freigegebenen Bildern werden Posing-Karten: Unter jedem Bild in den Bildfreigaben und im Auftrag unter „Bilder“ steht jetzt „Posing-Karte“. Ein Tipp öffnet das Formular mit dem Foto, ihr ergänzt Titel und Anweisung, die Karte liegt danach in der Posen-Bibliothek. Der grüne Haken zeigt, welche Bilder schon eine Karte haben, ein Tipp darauf öffnet sie. Gesperrte Bilder lassen sich nicht übernehmen, und nimmt ein Paar die Freigabe zurück, steht ein Hinweis auf der Karte.'],
  ['2.64.0','Bildfreigaben gehören jetzt zum Auftrag: Eine Freigabe ohne Auftrag lässt sich mit einer Hochzeit oder einem Shooting in der App verbinden, Bilder, Nachweis und Einstellungen ziehen mit um. Gibt es den Auftrag noch nicht in der App, legt ihr ihn aus den vorhandenen Papierkram-Rechnungen des Kunden an, die Rechnungen sind dann gleich verknüpft. Passende Aufträge schlägt die App nach Name und Datum vor. In der Freigabe stehen jetzt auch die Papierkram-Rechnungen des Auftrags, neuer Filter „Ohne Auftrag“. Umgekehrt findet ihr die freigegebenen Bilder jetzt auch bei jeder Hochzeit und jedem Shooting: als kleine Vorschau in der Liste und komplett im Auftrag unter „Bilder“. In Papierkram wird dabei nichts verändert.'],
  ['2.63.1','Formulare repariert: „Neu im Netzwerk“ zeigt Beschriftungen wieder über den Feldern, und eingetippter Text ist im Dunkelmodus lesbar. Alle Eingabefelder der App haben jetzt ein gemeinsames Grund-Design, auch in Einstellungen, Aufgaben, Büro, Packliste und Gutscheinen. Eine neue automatische Prüfung findet solche Darstellungsfehler vor jeder Änderung. Backup repariert: Auf dem iPhone meldete die App ein fertiges Backup, obwohl nichts gespeichert wurde. Jetzt erscheint ein Fenster mit „Jetzt sichern“, und das Backup gilt erst als erledigt, wenn die Datei übergeben ist. Weil das letzte Datum falsch sein kann, erinnert die App einmal neu.'],
  ['2.63.0','Neu: Bereich „Bildfreigaben“ unter Kreativ. Pro Paar legt ihr die freigegebenen Bilder und die schriftliche Freigabe ab (Screenshot, Foto, PDF oder kopierter Text) und stellt ein, ob die Freigabe für alle oder nur für ausgewählte Bilder gilt. Dazu ein fertiger Text zum Anfragen der Freigabe. „Alle Bilder“ zeigt eine Galerie über alle Paare, aus der ihr mehrere Bilder auf einmal teilen oder sichern könnt. Auch Paare ohne Auftrag in der App lassen sich anlegen. Alles läuft über den NAS-Sync und ist im Backup enthalten. Behoben: Shootings ohne zugeordneten Spot ließen sich nicht bearbeiten.'],
@@ -3499,12 +3501,23 @@ const frPics=(k,id)=>(S.csp||[]).filter(p=>p.ent===k&&p.eid===id).sort((a,b)=>a.
 const frDocs=x=>csOf(x).docs||[];
 const frProof=x=>frDocs(x).length>0||!!String(csOf(x).txt||'').trim();
 const frName=(k,x)=>(k==='w'?x.couple:x.name)||(k==='w'?'Hochzeit':'Ohne Namen');
+/* Posing-Karte aus einem freigegebenen Bild: die Karte bekommt eine eigene Kopie, p.src merkt sich das Bild */
+const frPoseOf=id=>[...S.poses.values()].find(q=>q.src===id);
+function frPose(p,no){const q=frPoseOf(p.id);if(no&&!q)return '';
+  return `<button type="button" class="frpo ${q?'on':''}" data-fr="pose" data-id="${p.id}" aria-label="${q?`Posing-Karte „${esc(q.title)}“ öffnen`:`${esc(p.name||'Bild')} als Posing-Karte anlegen`}">${ic(q?'check':'plus')}<span>Posing-Karte</span></button>`}
+const poseNo=p=>{const c=p.src&&(S.csp||[]).find(q=>q.id===p.src),x=c&&csEnt(c.ent,c.eid)[0];return x&&frState(x)==='no'?'<p class="frwarn">Das Paar hat seine Bilder nicht oder nicht mehr freigegeben. Bitte das Foto dieser Karte entfernen oder ersetzen.</p>':''};
+async function frToPose(id){const c=(S.csp||[]).find(q=>q.id===id);if(!c)return;const v=S.view,sc=body.scrollTop,k=c.ent,eid=c.eid,rk=S.frK,rid=S.frId;
+  S.frRet=()=>{if(v==='wed')renderWed(eid,'pics');else if(v==='shoot')renderShoot(eid,'pics');else if(v==='freiItem')renderFreiItem(rk,rid);else renderFrei();body.scrollTop=sc};
+  const q=frPoseOf(id);if(q)return renderPoseEdit(q.id,'frei');
+  busy(true);let im;try{im=await shrink(c.blob)}finally{busy(false)}
+  const x=csEnt(k,eid)[0],T=k==='w'?['hochzeit','paar']:relTypes(k==='s'&&x&&x.type||'paar').filter(t=>PTYPES.some(y=>y[0]===t));
+  renderPoseEdit(null,'frei',{id:uid(),builtin:false,sk:'custom',created:Date.now(),title:'',types:T.length?T:['paar'],guide:'',tips:'',blob:im.full,thumb:im.thumb,src:id})}
 /* Dieselben Bilder am Auftrag: Raster im Reiter „Bilder“, Streifen in Übersicht und Listen */
 function frStrip(k,x,m=4){const P=x?frPics(k,x.id):[];if(!P.length)return '';const no=frState(x)==='no';
   return `<span class="frst ${no?'no':''}">${P.slice(0,m).map(p=>`<img src="${url(p,'t')}" alt="" loading="lazy">`).join('')}<span>${no?'gesperrt':P.length+' freigegeben'}</span></span>`}
 function frJobPics(k,x){const P=frPics(k,x.id),no=frState(x)==='no';
   return `<div class="card frjp"><div class="bzavh"><b>Freigegebene Bilder${P.length?` (${P.length})`:''}</b><span>${frProof(x)?'Nachweis da':'kein Nachweis'}</span></div>${no&&P.length?'<p class="frwarn">Hier ist nichts freigegeben. Bitte nicht posten.</p>':''}
-   ${P.length?`<div class="frg">${P.map(p=>`<div class="frp ${no?'no':''}"><button type="button" data-fr="gview" data-id="${p.id}" aria-label="${esc(p.name||'Bild')} öffnen"><img src="${url(p,'t')}" alt="" loading="lazy"></button></div>`).join('')}</div>`:'<p class="ex">Noch keine Bilder abgelegt.</p>'}
+   ${P.length?`<div class="frg">${P.map(p=>`<div class="frp ${no?'no':''}"><button type="button" data-fr="gview" data-id="${p.id}" aria-label="${esc(p.name||'Bild')} öffnen"><img src="${url(p,'t')}" alt="" loading="lazy"></button>${frPose(p,no)}</div>`).join('')}</div>`:'<p class="ex">Noch keine Bilder abgelegt.</p>'}
    <button type="button" class="btn sm" data-fr="open" data-k="${k}" data-id="${esc(x.id)}">${ic('img')} ${P.length?'Bilder und Nachweis bearbeiten':'Bilder und Nachweis ablegen'}</button></div>`}
 const frFind=()=>{const q=(S.frQ||'').trim().toLowerCase(),f=S.frF||'';return frAll().filter(([k,x])=>{const st=frState(x);if(q&&!frName(k,x).toLowerCase().includes(q))return false;return !f||(f==='solo'?k==='f':f==='ohne'?(st==='ok'||st==='only')&&!frProof(x):st===f)})};
 const FR_F=[['','Alle'],['ok','Freigegeben'],['only','Nur ausgewählte'],['offen','Nicht geklärt'],['ohne','Nachweis fehlt'],['solo','Ohne Auftrag'],['no','Gesperrt']];
@@ -3514,7 +3527,7 @@ function frGal(L){const G=L.map(([k,x])=>[k,x,frPics(k,x.id)]).filter(g=>g[2].le
   if(!G.length)return `<div class="empty static">${ic('img')}<b>Keine Bilder in dieser Auswahl</b><span>Öffne ein Paar und lege dort die freigegebenen Bilder ab.</span></div>`;
   return `<div class="frsel">${sel?`<b>${sel.size===1?'1 Bild':sel.size+' Bilder'} ausgewählt</b><button type="button" class="btn sm acc" data-fr="gshare" ${sel.size?'':'disabled'}>Teilen oder sichern</button><button type="button" class="btn sm" data-fr="gsel">Abbrechen</button>`:`<button type="button" class="btn sm" data-fr="gsel">Mehrere auswählen</button>`}</div>`+
    G.map(([k,x,P])=>{const no=frState(x)==='no',[sl,sc]=csState(x);return `<div class="frgh"><button type="button" class="lnk" data-fr="open" data-k="${k}" data-id="${esc(x.id)}">${esc(frName(k,x))}</button><small><i style="color:${sc}">${sl}</i>${frProof(x)?' · Nachweis da':' · kein Nachweis'}</small></div>
-    <div class="frg">${P.map(p=>`<div class="frp ${no?'no':''}"><button type="button" data-fr="${sel?'pick':'gview'}" data-id="${p.id}" ${sel?`aria-pressed="${sel.has(p.id)}"`:''} ${sel&&no?'disabled':''} aria-label="${esc(p.name||'Bild')}"><img src="${url(p,'t')}" alt="" loading="lazy">${sel&&sel.has(p.id)?`<i class="frok">${ic('check')}</i>`:''}</button></div>`).join('')}</div>`}).join('')}
+    <div class="frg">${P.map(p=>`<div class="frp ${no?'no':''}"><button type="button" data-fr="${sel?'pick':'gview'}" data-id="${p.id}" ${sel?`aria-pressed="${sel.has(p.id)}"`:''} ${sel&&no?'disabled':''} aria-label="${esc(p.name||'Bild')}"><img src="${url(p,'t')}" alt="" loading="lazy">${sel&&sel.has(p.id)?`<i class="frok">${ic('check')}</i>`:''}</button>${sel?'':frPose(p,no)}</div>`).join('')}</div>`}).join('')}
 const frView=p=>tkOpenFile({blob:p.blob,mime:p.blob.type||'image/jpeg',name:p.name.replace(/\.\w+$/,'')+'.jpg'});
 async function frShare(L){const F=L.map((p,i)=>new File([p.blob],`${String(i+1).padStart(2,'0')}_${p.name.replace(/\.\w+$/,'')}.jpg`,{type:p.blob.type||'image/jpeg'}));
   try{if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F});return}}catch(e){if(e.name==='AbortError')return}
@@ -3541,7 +3554,7 @@ function renderFreiItem(k,id){const x=csEnt(k,id)[0];if(!x)return renderFrei();S
    ${frJobHTML(k,x)}
    ${st==='no'&&P.length?`<p class="frwarn">Hier ist nichts freigegeben. Die ${P.length===1?'abgelegte Datei':P.length+' abgelegten Bilder'} bitte nicht posten.</p>`:''}
    <h3>Freigegebene Bilder${P.length?` (${P.length})`:''}</h3>
-   ${P.length?`<div class="frg">${P.map(p=>`<div class="frp"><button type="button" data-fr="view" data-id="${p.id}" aria-label="${esc(p.name||'Bild')} öffnen"><img src="${url(p,'t')}" alt="" loading="lazy"></button><button type="button" class="tkatd" data-fr="pdel" data-id="${p.id}" aria-label="Bild entfernen">${ic('x')}</button></div>`).join('')}</div>`:`<p class="ex">${c.only?'Lege hier genau die Bilder ab, die das Paar freigegeben hat.':'Noch keine Bilder abgelegt.'}</p>`}
+   ${P.length?`<div class="frg">${P.map(p=>`<div class="frp"><button type="button" data-fr="view" data-id="${p.id}" aria-label="${esc(p.name||'Bild')} öffnen"><img src="${url(p,'t')}" alt="" loading="lazy"></button><button type="button" class="tkatd" data-fr="pdel" data-id="${p.id}" aria-label="Bild entfernen">${ic('x')}</button>${frPose(p,st==='no')}</div>`).join('')}</div>`:`<p class="ex">${c.only?'Lege hier genau die Bilder ab, die das Paar freigegeben hat.':'Noch keine Bilder abgelegt.'}</p>`}
    <div class="vupb"><label class="btn acc">${ic('img')} Bilder hinzufügen<input type="file" id="frPic" accept="image/*" multiple hidden></label></div>
    <p class="ex">Gespeichert wird eine Kopie mit bis zu 3000 Pixeln. Das reicht für Instagram, Website und kleine Drucke, die Originale bleiben, wo sie sind.</p>
    <h3>Schriftliche Freigabe</h3><div class="card">
@@ -3571,6 +3584,7 @@ body.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if
   if(a==='pick'){const id=b.dataset.id;if(!S.frSel)return;if(S.frSel.has(id))S.frSel.delete(id);else S.frSel.add(id);return frRe()}
   if(a==='gshare'){const L=(S.csp||[]).filter(p=>S.frSel&&S.frSel.has(p.id));if(L.length)await frShare(L);return}
   if(a==='gview'){const p=S.csp.find(q=>q.id===b.dataset.id);if(p)frView(p);return}
+  if(a==='pose')return frToPose(b.dataset.id);
   if(a==='new'){const id=uid(),x={k:'csf_'+id,id,name:'',date:'',consent:{},created:Date.now()};await saveFrei(x);renderFreiItem('f',id);const i=body.querySelector('[data-frx=name]');if(i)i.focus();return}
   if(a==='lost'){const L=frLost();if(!confirm(`${L.length===1?'1 Bild':L.length+' Bilder'} endgültig löschen?`))return;await frDelPics(L);return frRe()}
   if(S.view!=='freiItem')return;const k=S.frK,id=S.frId,[x,save]=csEnt(k,id);if(!x)return;
