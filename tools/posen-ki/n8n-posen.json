@@ -96,7 +96,7 @@
     "genericAuthType": "httpHeaderAuth",
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify((u => ({u, data:{k:'pai_q', id:$json.id, at:$json.at, u, state:'arbeit'}}))(Math.max(Date.now(), $json.u+1))) }}",
+    "jsonBody": "={{ JSON.stringify((u => ({u, data:{k:'pai_q', id:$json.id, at:$json.at, u, state:'arbeit'} }))(Math.max(Date.now(), $json.u+1))) }}",
     "options": {
      "timeout": 30000
     }
@@ -145,7 +145,7 @@
     "genericAuthType": "httpHeaderAuth",
     "sendBody": true,
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify((u => ({u, data:{k:'pai_q', id:$('Briefkasten lesen').first().json.id, at:$('Briefkasten lesen').first().json.at, u, state: $json.message && $json.message.content ? 'fertig' : 'fehler', res: $json.message ? $json.message.content : ''}}))(Math.max(Date.now(), $('Briefkasten lesen').first().json.u+2))) }}",
+    "jsonBody": "={{ JSON.stringify((u => ({u, data:{k:'pai_q', id:$('Briefkasten lesen').first().json.id, at:$('Briefkasten lesen').first().json.at, u, state: $json.message && $json.message.content ? 'fertig' : 'fehler', res: $json.message ? $json.message.content : ''} }))(Math.max(Date.now(), $('Briefkasten lesen').first().json.u+2))) }}",
     "options": {
      "timeout": 30000
     }

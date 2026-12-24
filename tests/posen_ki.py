@@ -6,7 +6,7 @@ ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));PORT=os.envir
 srv=subprocess.Popen([sys.executable,'-m','http.server',PORT,'--directory',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 FLOW={n['name']:n for n in json.load(open(ROOT+'/tools/posen-ki/n8n-posen.json',encoding='utf-8'))['nodes']}
 def expr(node,inp,job):  # wertet die Ausdrücke des echten n8n-Ablaufs aus
-    e=FLOW[node]['parameters']['jsonBody'][3:-2]
+    e=FLOW[node]['parameters']['jsonBody'][3:-2];assert '}}' not in e,'n8n beendet den Ausdruck beim ersten }}'
     js=f"const $json={json.dumps(inp)},J={json.dumps(job)},$=()=>({{first:()=>({{json:J}})}});console.log({e})"
     return json.loads(subprocess.run(['node','-'],input=js,capture_output=True,text=True,check=True).stdout)
 box={'d':None};log=[];mode={'a':{'gesehen':'x','personen':2,'ausschnitt':'nah','pose':'handkuss','zweite':'p_walk'},'fail':False,'dead':False};bad=[]
