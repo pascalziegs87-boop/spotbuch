@@ -120,7 +120,8 @@ async def run(p,SCHEME,W):
         try:
           await E(sc);await pg.wait_for_timeout(150)
           cur['s']=f"{sc} › {c['t'] or c['a'][:50]}"
-          ok=await E("(i)=>{const r=document.querySelector('#sheet:not([hidden])')||document.body;const L=[...r.querySelectorAll('button,[data-act],[data-og],[data-vt],[data-tk],[data-gsa],summary,a[href^=\"#\"]')].filter(e=>e.offsetParent!==null&&!e.disabled);const e=L[i];if(!e)return false;e.click();return true}",c['i'])
+          ok=await E("({i,bad})=>{const r=document.querySelector('#sheet:not([hidden])')||document.body;const L=[...r.querySelectorAll('button,[data-act],[data-og],[data-vt],[data-tk],[data-gsa],summary,a[href^=\"#\"]')].filter(e=>e.offsetParent!==null&&!e.disabled);const e=L[i];if(!e)return false;const s=((e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,40)+' '+[...e.attributes].map(a=>a.name+'='+a.value).join(' ').slice(0,120));if(new RegExp(bad,'i').test(s))return 'SKIP '+s.slice(0,60);e.click();return true}",{'i':c['i'],'bad':BAD.pattern})
+          if isinstance(ok,str): print('übersprungen (Reihenfolge der Knöpfe hat sich geändert):',cur['s'][-60:],'→',ok[5:]) if os.environ.get('LOG') else None  # sonst schaltet der Test z. B. den Sync aus
           await pg.wait_for_timeout(350)
           rf=await E(RAWFORM)
           if rf: problems.append((f"{SCHEME} {W}px: {cur['s']}",'FORMULAR',' | '.join(rf)))
