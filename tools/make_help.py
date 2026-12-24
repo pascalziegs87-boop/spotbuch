@@ -209,7 +209,7 @@ story += L('<b>Buchungsprüfung:</b> Jeder Beleg wird mit früheren Belegen dess
 story += AREA_HEAD('spots', 'Spots & Karte', 'Eure Foto-Locations')
 story += [P('Spots mit Fotos samt Kameradaten, goldener und blauer Stunde, Parkplatz, Regen-Alternative und Notizen. Die Karte zeigt alle Spots; Export als GPX oder KML für Navi und Google My Maps.')]
 story += AREA_HEAD('poses', 'Posen & Studio', 'Bibliothek und Lichtaufbau')
-story += [P('<b>Posen:</b> Bibliothek mit Beispielbildern, nach Art gefiltert, für Shooting-Listen. Neue Karten legt ihr mit eigenem Foto an oder direkt aus den Bildfreigaben. <b>Studio:</b> Lichtaufbauten mit Skizze zum Nachbauen und Produktfotos.')]
+story += [P('<b>Posen:</b> Bibliothek mit Beispielbildern, nach Art gefiltert, für Shooting-Listen. Neue Karten legt ihr mit eigenem Foto an oder direkt aus den Bildfreigaben. „Automatisch ausfüllen“ lässt die Bild-KI auf eurem Mac mini die Pose erkennen und trägt Titel, Art, Anweisung und Notizen als Vorschlag ein. Bitte immer kurz prüfen. <b>Studio:</b> Lichtaufbauten mit Skizze zum Nachbauen und Produktfotos.')]
 story += AREA_HEAD('card', 'Visitenkarte', 'Kontakt per QR-Code')
 story += [P('Zeigt eure digitale Visitenkarte als QR-Code – auf Messen einfach scannen lassen.')]
 

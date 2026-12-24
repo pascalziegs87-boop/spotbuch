@@ -364,7 +364,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wr
 .mini{border:0;background:none;width:30px;height:30px;display:grid;place-items:center;color:var(--mute);padding:0}
 .mini svg.i{width:16px;height:16px}
 .frl{display:flex;flex-direction:column;gap:8px;margin-top:10px}.frr{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--soft));color:var(--ink);text-align:left}.frr img,.frph{width:64px;height:64px;flex:0 0 64px;border-radius:10px;object-fit:cover}.frph{display:grid;place-items:center;background:var(--soft);color:var(--mute)}.frt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.frt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frt small{color:var(--mute);font-size:13px}.frt i{font-style:normal;font-weight:650}
-.frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:8px 0 12px}.frp{position:relative}.frpo{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:40px;padding:0 2px;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}.frpo .i{width:15px;height:15px;flex:none}.frpo.on{color:#2f8f6a}.frp>button:first-child{display:block;width:100%;padding:0;border:0;background:none;aspect-ratio:4/5;border-radius:12px;overflow:hidden}.frp img{width:100%;height:100%;object-fit:cover;display:block}
+.frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:8px 0 12px}.pkib{width:100%;margin:0 0 10px}#pkiO{margin:0 0 12px}#pkiO .ex{margin:4px 0 8px}.frp{position:relative}.frpo{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:40px;padding:0 2px;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}.frpo .i{width:15px;height:15px;flex:none}.frpo.on{color:#2f8f6a}.frp>button:first-child{display:block;width:100%;padding:0;border:0;background:none;aspect-ratio:4/5;border-radius:12px;overflow:hidden}.frp img{width:100%;height:100%;object-fit:cover;display:block}
 .csn textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card,#fff));color:var(--ink);font:inherit;font-size:16px;font-weight:400}
 .frsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}.frsel b{flex:1 1 100%}.frgh{display:flex;flex-direction:column;align-items:flex-start;margin-top:14px}.frgh .lnk{padding:0;margin:0;font-size:16px;color:var(--ink)}.frgh small{color:var(--mute);font-size:13px}.frgh i{font-style:normal;font-weight:650}.frp.no img{opacity:.35;filter:grayscale(1)}.frok{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2f8f6a;color:#fff}.frok .i{width:18px;height:18px}.frp [aria-pressed=true]{outline:3px solid #2f8f6a;outline-offset:-3px}
 .frf{margin-top:12px;padding-top:2px}.frg .tkaf{min-width:0;position:relative}.frg .tkaf small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1927,6 +1927,31 @@ const PKALL=()=>[...PB.map(p=>({...p,look:PKH[p.id]||p.title})),...PKX];
 const PKDIST={nah:'Nah und eng geschnitten.',halb:'Halbe Figur, etwa ab der Hüfte.',ganz:'Ganze Figur mit etwas Luft darum.',weit:'Viel Umgebung zeigen, Personen klein im Bild.'};
 const pkiJob=()=>({prompt:'Du siehst ein Foto aus einem Fotoshooting. Schau genau hin: Wie viele Personen sind zu sehen, wo sind Hände, Gesichter und Körper, was berühren sie, stehen, sitzen oder gehen sie, sind sie von vorn oder von hinten zu sehen, was halten sie?\nBeschreibe zuerst in "gesehen" in ein bis zwei kurzen deutschen Sätzen nur die Körperhaltung und Berührungen. Keine Namen, keine Vermutungen.\nWähle danach in "pose" die eine Kennung, deren Merkmal am besten passt, und in "zweite" die zweitbeste. Passt nichts, nimm "keine".\n"ausschnitt" ist der Bildausschnitt: nah, halb, ganz oder weit.\n\nKennungen und Merkmale:\n'+PKALL().map(p=>p.id+': '+p.look).join('\n')+'\nkeine: nichts davon passt',
  schema:{type:'object',properties:{gesehen:{type:'string'},personen:{type:'integer'},ausschnitt:{type:'string',enum:Object.keys(PKDIST)},pose:{type:'string',enum:[...PKALL().map(p=>p.id),'keine']},zweite:{type:'string',enum:[...PKALL().map(p=>p.id),'keine']}},required:['gesehen','personen','ausschnitt','pose','zweite']}});
+/* Briefkasten auf dem NAS: App legt ein kleines Bild ab, n8n auf dem Mac mini holt es, fragt Ollama und schreibt das Ergebnis hinein. Das Bild wird dabei wieder überschrieben. */
+const PKQ='/rec/ki/pai_q',PKW=[2500,150000];
+const pkiGet=async()=>{try{return await syGet(PKQ,'json',15000)}catch(e){if(/Fehler 404/.test(e.message))return null;throw e}};
+const pkiPut=(d,to)=>syApi(PKQ,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:d.u,data:d}),to});
+const b64=bl=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(bl)});
+async function pkiAsk(blob){if(!SY.on)throw new Error('Dafür muss der NAS-Sync eingerichtet sein');
+  const old=await pkiGet();if(old&&['neu','arbeit'].includes(old.state)&&Date.now()-old.at<PKW[1])throw new Error('Gerade wird schon ein Bild angesehen. Bitte gleich noch einmal versuchen');
+  const im=await shrink(blob,896,.85),id=uid(),u=Math.max(Date.now(),((old&&old.u)||0)+1),job=pkiJob();
+  await pkiPut({k:'pai_q',id,u,at:Date.now(),state:'neu',img:await b64(im.full),...job},60000);
+  const end=Date.now()+PKW[1];while(Date.now()<end){await new Promise(r=>setTimeout(r,PKW[0]));let q;try{q=await pkiGet()}catch(e){continue}
+    if(!q||q.id!==id)throw new Error('Der Auftrag wurde überschrieben. Bitte noch einmal versuchen');
+    if(q.state==='fehler')throw new Error('Die Bild-KI auf dem Mac mini hat nicht geantwortet');
+    if(q.state==='fertig'){let a;try{a=typeof q.res==='string'?JSON.parse(q.res):q.res}catch(e){}if(!a||!a.pose)throw new Error('Die Antwort war unvollständig. Bitte noch einmal versuchen');return a}}
+  try{const q=await pkiGet();if(q&&q.id===id)await pkiPut({k:'pai_q',id,u:Math.max(Date.now(),q.u+1),at:0,state:'abbruch'})}catch(e){}
+  throw new Error('Der Mac mini antwortet nicht. Läuft er, und ist n8n gestartet?')}
+/* Ergebnis ins Formular: a = Antwort des Modells, id = gewählte Pose */
+function pkiFill(f,a,id){const p=PKALL().find(q=>q.id===id),set=(n,v)=>{const e=f.querySelector(`[name=${n}]`);e.value=v};
+  if(p){set('title',p.title);set('guide',p.guide);set('tips',p.tips+(PKDIST[a.ausschnitt]?'\nBeispielbild: '+PKDIST[a.ausschnitt]:''));f.querySelectorAll('[data-multi=types] button').forEach(b=>b.setAttribute('aria-pressed',p.types.includes(b.dataset.v)))}
+  const L=[...new Set([a.pose,a.zweite])].map(i=>PKALL().find(q=>q.id===i)).filter(Boolean),twin=p&&[...S.poses.values()].find(q=>q.id!==f.dataset.id&&q.blob&&!q.hidden&&q.title.trim().toLowerCase()===p.title.toLowerCase());
+  const o=f.querySelector('#pkiO');o.hidden=false;f._pki=a;
+  o.innerHTML=`${p?`<p class="ex">Vorschlag eingetragen. Bitte kurz prüfen und bei Bedarf ändern.</p>`:'<p class="ex">Keine Pose sicher erkannt. Bitte selbst ausfüllen'+(L.length?' oder den Vorschlag antippen':'')+'.</p>'}${L.length?`<div class="opts">${L.map(q=>`<button type="button" data-sh="pkipick" data-p="${q.id}" aria-pressed="${q.id===id}">${esc(q.title)}</button>`).join('')}</div>`:''}${twin?`<p class="ex"><b>Diese Pose habt ihr schon:</b> Es gibt bereits eine Karte „${esc(twin.title)}“.</p>`:''}`}
+async function pkiRun(b){const f=$('#pf'),p=f&&(S.poses.get(f.dataset.id)||S.poseNew);if(!p||!p.blob||b.disabled)return;
+  if(['title','guide','tips'].some(n=>f.querySelector(`[name=${n}]`).value.trim())&&!confirm('Titel, Anweisung und Notizen durch den Vorschlag ersetzen?'))return;
+  const h=b.innerHTML;b.disabled=true;b.textContent='Bild wird angesehen …';
+  try{const a=await pkiAsk(p.orig||p.blob);if(f.isConnected)pkiFill(f,a,a.pose)}catch(e){if(f.isConnected)toast(e.message,null,null,6000)}finally{b.disabled=false;b.innerHTML=h}}
 S.poses=new Map();S.shoots=[];
 function mergePoses(rows){S.poses=new Map(PB.map(p=>[p.id,{...p}]));for(const r of rows){const b=PBI[r.id];S.poses.set(r.id,b?{...b,...r,builtin:true,sk:b.sk}:r)}}
 const poseList=types=>[...S.poses.values()].filter(p=>!p.hidden&&(!types||!types.length||p.types.some(t=>types.includes(t)))).sort((a,b)=>(a.order??999)-(b.order??999)||(a.created||0)-(b.created||0));
@@ -2079,6 +2104,7 @@ function renderPoseView(pid){const p=S.poses.get(pid);if(!p)return renderPoseLib
 function renderPoseEdit(pid,back,draft){S.view='poseEdit';S.poseBack=back||S.poseBack;S.poseNew=pid?null:draft||null;const p=pid?S.poses.get(pid):draft||{id:'',title:'',types:S.pickTypes&&S.pickTypes.length?S.pickTypes.filter(t=>t!=='mine'):['paar'],guide:'',tips:'',sk:'custom'};
   showSheet(`<form class="f" id="pf" data-id="${pid||''}" autocomplete="off"><div class="hd"><h2>${pid?'Pose bearbeiten':draft?'Neue Posing-Karte':'Neue Pose'}</h2></div>${poseNo(p)}
    <div class="pprev">${poseImg(p,true)}</div>
+   ${p.blob&&SY.on?`<button type="button" class="btn pkib" data-sh="pki">${ic('star')} Automatisch ausfüllen</button><div id="pkiO" aria-live="polite" hidden></div>`:''}
    <div class="row2">${draft?`<button type="button" class="btn sm" data-sh="cropopen">${ic('crop')} Zuschneiden</button>`:`<button type="button" class="btn sm" data-sh="posephoto">${ic('cam')} ${p.blob?'Foto ersetzen':'Eigenes Beispielfoto'}</button>`}${p.blob&&!draft?`<button type="button" class="btn sm" data-sh="cropopen">${ic('crop')} Zuschneiden</button><button type="button" class="btn sm" data-sh="posephotodel">${p.builtin?'Zurück zur Skizze':'Foto entfernen'}</button>`:''}</div>
    <section class="grp"><label>Titel<input type="text" name="title" value="${esc(p.title)}" placeholder="z. B. Stirn an Stirn"></label>
     <div class="lab">Passt zu${optsHTML(PTYPES,p.types,'types')}</div></section>
@@ -2183,6 +2209,8 @@ body.addEventListener('click',async e=>{
   if(a==='pvback')return renderPoseLib();
   if(a==='pvedit')return renderPoseEdit(S.poseId,'view:'+S.poseId);
   if(a==='pvlb'){const q=S.poses.get(S.poseId);if(q&&q.blob)openLB([{...q,exif:{},caption:q.title}],0);return}
+  if(a==='pki')return pkiRun(b);
+  if(a==='pkipick'){const f=$('#pf');if(f&&f._pki)pkiFill(f,f._pki,b.dataset.p);return}
   if(a==='poseback')return poseBack();
   if(a==='posephoto'){pendingPose=true;return $('#fPose').click()}
   const f=$('#pf'),pid=f&&f.dataset.id,p=pid&&S.poses.get(pid);
@@ -2482,8 +2510,9 @@ $('#fSt').onchange=async e=>{const files=[...e.target.files];e.target.value='';c
 addEventListener('resize',()=>{if(S.view==='setup')stDraw(false)});
 
 /* ---------- Bildschirm-Diagnose ---------- */
-const VERSION='2.65.0',APPV='v'+VERSION;
+const VERSION='2.66.0',APPV='v'+VERSION;
 const CHANGELOG=[
+ ['2.66.0','Posing-Karten füllen sich selbst aus: Im Formular mit Foto gibt es jetzt „Automatisch ausfüllen“. Die Bild-KI auf eurem Mac mini erkennt die Pose, die App trägt Titel, Art, Anweisung und Notizen ein. Passt der erste Vorschlag nicht, steht der zweitbeste daneben. Gibt es zu der Pose schon eine Karte, sagt die App das dazu. Ihr prüft und speichert wie gewohnt. Dafür kennt die App 32 weitere Posen. Das Foto bleibt in eurem Netz. Nötig sind der NAS-Sync und ein laufender Mac mini.'],
  ['2.65.0','Aus freigegebenen Bildern werden Posing-Karten: Unter jedem Bild in den Bildfreigaben und im Auftrag unter „Bilder“ steht jetzt „Posing-Karte“. Ein Tipp öffnet das Formular mit dem Foto, ihr ergänzt Titel und Anweisung, die Karte liegt danach in der Posen-Bibliothek. Der grüne Haken zeigt, welche Bilder schon eine Karte haben, ein Tipp darauf öffnet sie. Gesperrte Bilder lassen sich nicht übernehmen, und nimmt ein Paar die Freigabe zurück, steht ein Hinweis auf der Karte.'],
  ['2.64.0','Bildfreigaben gehören jetzt zum Auftrag: Eine Freigabe ohne Auftrag lässt sich mit einer Hochzeit oder einem Shooting in der App verbinden, Bilder, Nachweis und Einstellungen ziehen mit um. Gibt es den Auftrag noch nicht in der App, legt ihr ihn aus den vorhandenen Papierkram-Rechnungen des Kunden an, die Rechnungen sind dann gleich verknüpft. Passende Aufträge schlägt die App nach Name und Datum vor. In der Freigabe stehen jetzt auch die Papierkram-Rechnungen des Auftrags, neuer Filter „Ohne Auftrag“. Umgekehrt findet ihr die freigegebenen Bilder jetzt auch bei jeder Hochzeit und jedem Shooting: als kleine Vorschau in der Liste und komplett im Auftrag unter „Bilder“. In Papierkram wird dabei nichts verändert.'],
  ['2.63.1','Formulare repariert: „Neu im Netzwerk“ zeigt Beschriftungen wieder über den Feldern, und eingetippter Text ist im Dunkelmodus lesbar. Alle Eingabefelder der App haben jetzt ein gemeinsames Grund-Design, auch in Einstellungen, Aufgaben, Büro, Packliste und Gutscheinen. Eine neue automatische Prüfung findet solche Darstellungsfehler vor jeder Änderung. Backup repariert: Auf dem iPhone meldete die App ein fertiges Backup, obwohl nichts gespeichert wurde. Jetzt erscheint ein Fenster mit „Jetzt sichern“, und das Backup gilt erst als erledigt, wenn die Datei übergeben ist. Weil das letzte Datum falsch sein kann, erinnert die App einmal neu.'],

@@ -1,0 +1,229 @@
+{
+ "name": "Zweistil – Posen erkennen (Ollama)",
+ "nodes": [
+  {
+   "id": "pki1",
+   "name": "Alle 10 Sekunden",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "pki2",
+   "name": "Briefkasten lesen",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "url": "NAS_URL/rec/ki/pai_q",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 9000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "NAS_CRED_ID",
+     "name": "Zweistil NAS"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "pki3",
+   "name": "Neuer Auftrag?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.state === 'neu' && !!$json.img }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "pki4",
+   "name": "In Arbeit melden",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "method": "PUT",
+    "url": "NAS_URL/rec/ki/pai_q",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify((u => ({u, data:{k:'pai_q', id:$json.id, at:$json.at, u, state:'arbeit'}}))(Math.max(Date.now(), $json.u+1))) }}",
+    "options": {
+     "timeout": 30000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "NAS_CRED_ID",
+     "name": "Zweistil NAS"
+    }
+   }
+  },
+  {
+   "id": "pki5",
+   "name": "Ollama fragen",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://host.docker.internal:11434/api/chat",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({model:'qwen2.5vl:7b', stream:false, format:$('Briefkasten lesen').first().json.schema, options:{temperature:0, num_ctx:8192}, messages:[{role:'user', content:$('Briefkasten lesen').first().json.prompt, images:[$('Briefkasten lesen').first().json.img]}]}) }}",
+    "options": {
+     "timeout": 140000
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "pki6",
+   "name": "Ergebnis ablegen",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    300
+   ],
+   "parameters": {
+    "method": "PUT",
+    "url": "NAS_URL/rec/ki/pai_q",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify((u => ({u, data:{k:'pai_q', id:$('Briefkasten lesen').first().json.id, at:$('Briefkasten lesen').first().json.at, u, state: $json.message && $json.message.content ? 'fertig' : 'fehler', res: $json.message ? $json.message.content : ''}}))(Math.max(Date.now(), $('Briefkasten lesen').first().json.u+2))) }}",
+    "options": {
+     "timeout": 30000
+    }
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "NAS_CRED_ID",
+     "name": "Zweistil NAS"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 2000
+  }
+ ],
+ "connections": {
+  "Alle 10 Sekunden": {
+   "main": [
+    [
+     {
+      "node": "Briefkasten lesen",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Briefkasten lesen": {
+   "main": [
+    [
+     {
+      "node": "Neuer Auftrag?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Neuer Auftrag?": {
+   "main": [
+    [
+     {
+      "node": "In Arbeit melden",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "In Arbeit melden": {
+   "main": [
+    [
+     {
+      "node": "Ollama fragen",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ollama fragen": {
+   "main": [
+    [
+     {
+      "node": "Ergebnis ablegen",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "none",
+  "saveExecutionProgress": false,
+  "saveManualExecutions": false
+ }
+}
