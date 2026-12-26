@@ -231,6 +231,8 @@ m = Mac('mac-ablauf'); m.sql("insert into workflow_statistics values ('mail', 'p
 m.sql("update workflow_entity set active = 0 where id = '887AFK6PiZaXunpJ'"); m.lauf()
 m.hat('„Ablauf mail“: Letzter Lauf vor 1 Minuten fehlgeschlagen', 'Läuft nicht mehr: letzter Erfolg vor 3 Stunden', '(887AFK6PiZaXunpJ) ist ausgeschaltet')
 
+m = Mac('mac-verdeckt'); m.sql("insert into workflow_statistics values ('mail', 'production_error', ?)", m.vor(600)); m.lauf(); m.hat('[ACHTUNG] Ablauf „Ablauf mail“: Hatte vor 10 Stunden einen Fehler')
+
 m = Mac('mac-aus'); m.dienst = {}; (m.w / 'zustand').write_text('exited'); (m.w / 'kein-token').touch(); shutil.rmtree(m.w / 'icloud/Zweistil-Backups')
 f = m.w / 'n8n-backup/2026-12-26/a.json'; os.utime(f, (time.time() - 3 * 86400,) * 2); m.lauf()
 m.hat('Zustand „exited“', '(Ollama): Antwortet nicht', 'PDF-Hilfsdienst: Antwortet nicht', 'Kein verschlüsseltes Backup', 'n8n-Backup: Letzte Sicherung vor 3 Tagen', 'fehlt der Sync-Token')

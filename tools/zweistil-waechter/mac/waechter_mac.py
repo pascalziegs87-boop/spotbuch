@@ -14,7 +14,7 @@ Der Sync-Token liegt nur im Schlüsselbund (Dienst zweistil-waechter, Konto sync
 import glob, json, os, shutil, sqlite3, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 
-VER = '1.0.0'
+VER = '1.1.0'
 E = os.environ.get
 HEIM = os.path.expanduser('~')
 DIR = E('W_DIR', HEIM + '/Library/Application Support/Zweistil-Waechter')
@@ -105,6 +105,8 @@ def ablaeufe():
             melde('bad', 'n8n-' + wid, f'Ablauf „{name}“', f'Letzter Lauf vor {alter(time.time() - err)} fehlgeschlagen, seitdem kein Erfolg.', hilfe)
         elif wid in TAKT and time.time() - ok > TAKT[wid] * 60:
             melde('bad', 'n8n-' + wid, f'Ablauf „{name}“', f'Läuft nicht mehr: letzter Erfolg vor {alter(time.time() - ok)}.' if ok else 'Ist noch nie erfolgreich gelaufen.', hilfe)
+        elif time.time() - err < 86400:  # Läufe ohne Arbeit gelingen immer und würden den Fehler sonst verdecken
+            melde('warn', 'n8n-' + wid, f'Ablauf „{name}“', f'Hatte vor {alter(time.time() - err)} einen Fehler, danach lief er wieder. Der fehlgeschlagene Lauf wird nicht nachgeholt.', hilfe)
         else:
             gut += 1
     for wid in TAKT:
@@ -150,7 +152,7 @@ def app_backup():
         # nicht geladene Dateien heißen bei älterem macOS „.name.zwbk.icloud“
         d = [f for m in ('*.zwbk', '.*.zwbk.icloud') for o in ('', 'Zweistil-Backups/', 'Zweistil/', 'Zweistil/Zweistil-Backups/') for f in glob.glob(f'{ICLOUD}/{o}{m}')]
     except OSError:
-        return melde('info', 'app-backup', 'App-Backup in iCloud', 'Kein Zugriff auf iCloud Drive, nicht geprüft.')
+        return melde('info', 'app-backup', 'App-Backup in iCloud', 'macOS lässt Hintergrundprogramme nicht in iCloud Drive lesen, daher nicht geprüft.')
     if not d:
         return melde('warn', 'app-backup', 'App-Backup in iCloud', 'Kein verschlüsseltes Backup gefunden.', hilfe)
     s = time.time() - max(map(os.path.getmtime, d))
