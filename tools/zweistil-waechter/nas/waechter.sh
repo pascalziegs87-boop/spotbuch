@@ -2,7 +2,7 @@
 # Zweistil-Wächter (NAS) – läuft alle 15 Minuten als root über den DSM-Aufgabenplaner.
 #
 # Prüft: Docker, die drei Zweistil-Container, Sync-Server, verschlüsselten Ordner, Zertifikat, Tailscale,
-#        Speicherplatz, Festplattenverbund, Hyper Backup, Benachrichtiger, Kalender-Abgleich und Mac mini.
+#        Speicherplatz, Festplattenverbund, Hyper Backup, Time Machine, Benachrichtiger, Kalender-Abgleich und Mac mini.
 # Ändert: startet höchstens die unten genannten Container neu (max. 3 Mal in 24 Stunden je Container).
 #        Er löscht nichts, entsperrt nichts und ändert keine Einstellungen.
 # Ergebnis: bericht.txt (aktueller Stand), protokoll.txt (Verlauf), Push an Pascal bei Problemen,
@@ -11,7 +11,7 @@
 #
 # Reparaturen abschalten: im selben Ordner eine leere Datei „pause“ anlegen.
 
-VER=1.0.0
+VER=1.1.0
 PATH=${W_PATH:-/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/syno/bin:/var/packages/Tailscale/target/bin}
 export PATH
 umask 077
@@ -24,6 +24,7 @@ NTFY=${W_NTFY:-http://127.0.0.1:8090}
 VOLL_WARN=90          # Prozent belegt
 VOLL_BAD=96
 BACKUP_TAGE=8         # so alt darf die letzte erfolgreiche Hyper-Backup-Sicherung sein
+TM_TAGE=3             # so alt darf ein Time-Machine-Backup sein
 ZERT_TAGE=14
 MAX_REPARATUR=3       # je Container in 24 Stunden
 NACHT_VON=22; NACHT_BIS=7   # in dieser Zeit kein Push, er kommt am Morgen
@@ -197,7 +198,7 @@ if [ "$CODE" = 200 ]; then
     frische kv/ntf_hb notify "Benachrichtiger" 2700 "Container zweistil-notify → Protokoll ansehen."
     # Der Abgleich lädt nur bei Änderungen hoch, spätestens aber alle 12 Stunden
     frische kv/cal kalender "Kalender-Abgleich" 50400 "Mac mini an? Sonst dort im iCloud-Ordner Zweistil-Kalender in status.txt nachsehen."
-    if frische ki/waechter_mac mac "Mac mini" 3600 "Mac mini einschalten und anmelden. Danach meldet er sich innerhalb von 15 Minuten."; then
+    if frische ki/waechter_mac mac "Mac mini" 3600 "Mac mini einschalten und anmelden. Läuft er, dort bericht.txt unter ~/Library/Application Support/Zweistil-Waechter ansehen."; then
       if [ "$(sync_ruf /rec/ki/waechter_mac "$STAND/tmp.mac")" = 200 ]; then
         jq -r '(.data // .).pruefungen[]? | [.stufe, "mac-" + .id, "Mac: " + .name, .text, (.hilfe // "")] | map(gsub("[\t\n]"; " ")) | join("\t")' \
           "$STAND/tmp.mac" >> "$LISTE" 2>/dev/null
@@ -263,6 +264,20 @@ if [ -d "$ROOT/var/packages/HyperBackup" ]; then
 else
   melde info hb "Hyper Backup" "Auf diesem NAS nicht installiert, Sicherungen auf andere Ziele sind hier nicht prüfbar."
 fi
+
+# ------------------------------------------------------------ Time Machine (Macs sichern auf eine Freigabe des NAS)
+find "$ROOT"/volume[0-9]*/ -maxdepth 3 -name '@*' -prune -o -type d \( -name '*.sparsebundle' -o -name '*.backupbundle' \) -print 2>/dev/null > "$STAND/tmp.tm"
+while IFS= read -r b; do
+  # bands ändert sich bei jeder Sicherung; die plist-Dateien schreibt Time Machine am Ende
+  s=$(for f in "$b/bands" "$b"/com.apple.TimeMachine.*.plist; do [ -e "$f" ] && stat -c %Y "$f"; done | sort -n | tail -n 1)
+  [ -n "$s" ] || continue
+  n=$(basename "$b"); n=${n%.*}; a=$((JETZT - s))
+  if [ $a -gt $((60 * 86400)) ]; then melde info "tm-$n" "Time Machine $n" "Seit $(alter $a) nicht mehr benutzt, vermutlich ein altes Backup."
+  elif [ $a -gt $((TM_TAGE * 86400)) ]; then melde bad "tm-$n" "Time Machine $n" "Letzte Sicherung vor $(alter $a)." \
+    "Am Mac: Systemeinstellungen → Allgemein → Time Machine → „Backup jetzt erstellen“."
+  else melde ok "tm-$n" "Time Machine $n" "Zuletzt geschrieben vor $(alter $a)."; fi
+done < "$STAND/tmp.tm"
+[ -s "$STAND/tmp.tm" ] || melde info tm "Time Machine" "Kein Mac-Backup auf dem NAS gefunden."
 
 # ------------------------------------------------------------ Bericht
 nb=$(grep -c "^bad$TAB" "$LISTE"); nw=$(grep -c "^warn$TAB" "$LISTE")

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Prüft den NAS-Wächter (tools/zweistil-waechter) mit nachgestelltem Docker, Sync-Server und ntfy.
+"""Prüft den NAS- und den Mac-Wächter (tools/zweistil-waechter) mit nachgestelltem Docker, Sync-Server und ntfy.
 
 Jeder Fall stellt einen Ausfall nach und prüft Bericht, Reparatur und Push. Kein echtes NAS nötig.
 Aufruf: python3 tests/waechter.py
 """
-import http.server, json, os, re, shutil, ssl, subprocess, sys, tempfile, threading, time
+import http.server, json, os, re, shutil, sqlite3, ssl, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 SKRIPT = Path(__file__).resolve().parent.parent / 'tools/zweistil-waechter/nas/waechter.sh'
@@ -162,6 +162,78 @@ w.recs['ki/waechter_mac'] = {'u': int(time.time() * 1000), 'data': {'pruefungen'
 w.lauf()
 w.hat('Tailscale: Nicht verbunden', '97 % belegt', 'Backup [Local][Fotos]: Letzte erfolgreiche Sicherung vor 20 Tagen', '[Local][App]: Die letzte Sicherung ist am', 'vor 12 Tagen',
       'Benachrichtiger: Letztes Lebenszeichen vor 3 Stunden', 'Mac: n8n: Antwortet nicht')
+
+w = Welt('timemachine')
+for n, t in (('Mini', 1), ('MacBook Pascal', 5), ('Alt', 90)):
+    b = w.root / f'volume1/TimeMachine/{n}.sparsebundle/bands'; b.mkdir(parents=True); os.utime(b, (time.time() - t * 86400 - 60,) * 2)
+w.lauf(); w.hat('[OK] Time Machine Mini', '[STÖRUNG] Time Machine MacBook Pascal: Letzte Sicherung vor 5 Tagen', '[INFO] Time Machine Alt')
+
+# ------------------------------------------------------------ Mac-Teil
+MAC = SKRIPT.parent.parent / 'mac/waechter_mac.py'
+
+
+class Dienst(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def do_GET(self):
+        t = m.dienst.get(self.path)
+        self.send_response(200 if t is not None else 503 if self.path != '/ping' else 401); self.end_headers(); self.wfile.write((t or '').encode())
+
+    def do_PUT(self):
+        ok = self.headers.get('Authorization') == 'Bearer ' + TOKEN
+        if ok: m.bericht = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        self.send_response(200 if ok else 401); self.end_headers()
+
+
+class Mac:
+    pruefe, hat = Welt.pruefe, Welt.hat
+
+    def __init__(self, name):
+        self.name, self.bericht = name, None
+        self.w = TMP / name; b = self.w / 'bin'; self.db = self.w / 'database.sqlite'
+        for p in (b, self.w / 'icloud/Zweistil-Backups', self.w / 'n8n-backup/2026-12-26'): p.mkdir(parents=True)
+        (self.w / 'icloud/Zweistil-Backups/a.zwbk').write_text('x'); (self.w / 'n8n-backup/2026-12-26/a.json').write_text('{}')
+        (b / 'docker').write_text(f'#!/bin/sh\ncase $1 in cp) [ "${{2##*/}}" = database.sqlite ] && cp {self.db} "$3";; inspect) cat {self.w}/zustand;; esac\n')
+        (b / 'security').write_text(f'#!/bin/sh\n[ -e {self.w}/kein-token ] && exit 44\necho \'{TOKEN}\'\n')
+        for f in b.iterdir(): f.chmod(0o755)
+        self.dienst = {'/healthz': 'ok', '/api/tags': json.dumps({'models': [{'name': 'qwen2.5vl:7b'}]}), '/': 'bereit'}
+        d = sqlite3.connect(self.db)
+        d.execute('create table workflow_entity (id text, name text, active int)'); d.execute('create table workflow_statistics (workflowId text, name text, latestEvent text)')
+        for i in ('JMJ3gsYTajTPiEji', 'aiH8vPI7e33cax6v', '887AFK6PiZaXunpJ', 'mail'):
+            d.execute('insert into workflow_entity values (?,?,1)', (i, 'Ablauf ' + i)); d.execute("insert into workflow_statistics values (?, 'production_success', ?)", (i, self.vor(5)))
+        d.commit(); d.close()
+
+    @staticmethod
+    def vor(minuten): return time.strftime('%Y-%m-%d %H:%M:%S.000', time.gmtime(time.time() - minuten * 60))
+
+    def sql(self, q, *a):
+        d = sqlite3.connect(self.db); d.execute(q, a); d.commit(); d.close()
+
+    def lauf(self, *arg):
+        u = f'http://127.0.0.1:{mac_server.server_port}'
+        e = dict(os.environ, W_PATH=f'{self.w}/bin:/usr/bin:/bin', W_DIR=str(self.w / 'dir'), W_SYNC=u, W_N8N=u, W_OLLAMA=u, W_PDFBILD=u,
+                 W_N8N_BACKUP=str(self.w / 'n8n-backup'), W_ICLOUD=str(self.w / 'icloud'), TMPDIR=str(self.w))
+        r = subprocess.run([sys.executable, str(MAC), *arg], env=e, capture_output=True, text=True, timeout=60)
+        self.aus = r.stdout
+        self.pruefe(not r.stderr, r.stderr[-500:]); self.pruefe(TOKEN not in r.stdout, 'Token in der Ausgabe')
+        self.pruefe(not list(self.w.glob('zw-*')), 'Kopie der Datenbank nicht gelöscht')
+
+
+mac_server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Dienst)
+threading.Thread(target=mac_server.serve_forever, daemon=True).start()
+
+m = Mac('mac-gesund'); m.lauf(); m.pruefe('STÖRUNG' not in m.aus and 'ACHTUNG' not in m.aus, 'gesunder Mac meldet etwas'); m.hat('4 von 4', 'Bericht übergeben')
+m.pruefe(m.bericht and len(m.bericht['data']['pruefungen']) >= 7, 'Bericht nicht gesendet')
+
+m = Mac('mac-test'); m.lauf('--test'); m.pruefe(m.bericht is None and not (m.w / 'dir').exists(), '--test darf nichts senden oder speichern')
+
+m = Mac('mac-ablauf'); m.sql("insert into workflow_statistics values ('mail', 'production_error', ?)", m.vor(1)); m.sql("update workflow_statistics set latestEvent = ? where workflowId = 'aiH8vPI7e33cax6v'", m.vor(180))
+m.sql("update workflow_entity set active = 0 where id = '887AFK6PiZaXunpJ'"); m.lauf()
+m.hat('„Ablauf mail“: Letzter Lauf vor 1 Minuten fehlgeschlagen', 'Läuft nicht mehr: letzter Erfolg vor 3 Stunden', '(887AFK6PiZaXunpJ) ist ausgeschaltet')
+
+m = Mac('mac-aus'); m.dienst = {}; (m.w / 'zustand').write_text('exited'); (m.w / 'kein-token').touch(); shutil.rmtree(m.w / 'icloud/Zweistil-Backups')
+f = m.w / 'n8n-backup/2026-12-26/a.json'; os.utime(f, (time.time() - 3 * 86400,) * 2); m.lauf()
+m.hat('Zustand „exited“', '(Ollama): Antwortet nicht', 'PDF-Hilfsdienst: Antwortet nicht', 'Kein verschlüsseltes Backup', 'n8n-Backup: Letzte Sicherung vor 3 Tagen', 'fehlt der Sync-Token')
 
 shutil.rmtree(TMP)
 if fehler: print('\n\n'.join(fehler)); print(f'WAECHTER: {len(fehler)} Fehler'); sys.exit(1)

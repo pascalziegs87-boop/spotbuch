@@ -11,7 +11,7 @@ Single-File-PWA (`index.html` + `sw.js`), gehostet über GitHub Pages. Bei jeder
 - **Änderungen an Backup, Teilen oder Speichern:** `python3 tests/backup.py` (stellt die iPhone-Regel nach, dass Teilen nur direkt nach einem Tipp geht).
 - **Änderungen an Bildfreigaben oder Papierkram-Verknüpfung:** `python3 tests/freigaben.py`.
 - **Änderungen an der Posen-Erkennung:** `python3 tests/posen_ki.py`, nach Änderungen am Katalog vorher `node tools/posen-ki/erzeuge_auftrag.js`.
-- **Änderungen am NAS-Wächter (`tools/zweistil-waechter`):** `python3 tests/waechter.py`.
+- **Änderungen am Wächter für NAS und Mac mini (`tools/zweistil-waechter`):** `python3 tests/waechter.py`.
 - **Größerer Versionssprung** (Minor/Major, z. B. 2.40.x → 2.41.0): zusätzlich vor dem Push
   `python3 tests/smoke.py --full` – öffnet alle Hauptbildschirme mit Testdaten (hell 390 px, dunkel 360 px, Tablet 1024 px),
   klickt alle ungefährlichen Buttons, meldet JS-Fehler und seitlich überstehende Elemente. Lokal ggf. `CHROME=/usr/bin/google-chrome`.
